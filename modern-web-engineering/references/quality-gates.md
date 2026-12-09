@@ -15,7 +15,7 @@ Keep these evidence classes independent. Use **PASS**, **FAIL**, **BLOCKED**, **
 | Accessibility | Semantic names/roles, keyboard/focus order, contrast, reduced motion, zoom/text scaling and automated checks reviewed. Automated scans alone do not prove conformance. |
 | Visual | Rendered screenshot opened and human-reviewed at the required route/state/viewport. When a reference exists, every acceptance invariant is compared against it. |
 | Visual regression | Reviewed Playwright baseline/diff for critical routes and shared components under controlled viewport, theme, fonts, and fixture data. Never auto-accept a baseline to mask change. |
-| System-wide regression | Inventory source call sites and rendered repeated instances for the defect. Fix at its owning shared layer. A regression test fails on the pre-fix behavior and passes after the fix for every affected route, locale, theme, viewport, and component variant. |
+| System-wide regression | Inventory source call sites and rendered repeated instances across pagination pages, material filters, tabs/views, routes, locales, themes, and viewports. Fix at its owning shared layer. A regression test fails on the pre-fix behavior and passes after the fix for every affected instance class. |
 | Technical | Run applicable build, lint, type check, and existing tests. Record the command and output. |
 | Browser/runtime | Confirm the app is reachable. Review console errors, page exceptions, and failed network requests. |
 | Production deployment | When deployment is requested, confirm the deployed commit and successful deployment run, then exercise changed interactions on the live URL. |

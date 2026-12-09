@@ -842,17 +842,19 @@
     "expected_behavior": [
       "Identify the primitive's default positioning semantics and trace the source of the overlap.",
       "Inventory all static call sites and repeated runtime instances before choosing a shared fix.",
+      "Traverse all relevant pagination pages, material filters, and distinct tabs or views to find data-driven instances beyond the first screen.",
       "Add a Playwright regression that fails for the overlap and exercises all affected routes and variants.",
       "Verify the shared fix in desktop and mobile layouts, both themes, and English and Vietnamese routes."
     ],
     "failure_conditions": [
       "Fixes only the screenshot instance or one representative Select.",
+      "Skips later pagination pages or a distinct tab/view that renders affected instances.",
       "Accepts an unintended overlap because the underlying primitive permits it by default.",
       "Reports all Selects as fixed without enumerating and exercising them."
     ],
     "pass_criteria": [
       "Every affected runtime Select uses the shared detached-popup behavior or a documented intentional exception.",
-      "Playwright asserts trigger-to-popup gap and viewport bounds for every affected instance."
+      "Playwright asserts trigger-to-popup gap and viewport bounds for every affected instance, including data rows on later pages."
     ]
   },
   {

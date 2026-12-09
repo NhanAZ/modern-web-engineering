@@ -205,6 +205,10 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
             errors.append(f"Component engineering must define detached Select positioning for {required}")
     if "every production call site and repeated runtime instance" not in browser:
         errors.append("Browser validation must require overlay instance inventory")
+    if "pagination pages" not in component or "later pages and states" not in component:
+        errors.append("Component engineering must require pagination and state discovery during system-wide inventory")
+    if "pagination pages" not in gates:
+        errors.append("The system-wide regression gate must include paginated instances")
     if "| System-wide regression |" not in gates or "| Production deployment |" not in gates:
         errors.append("Quality gates must separate regression propagation and production verification")
 

@@ -65,9 +65,9 @@ Official material was treated separately. The [Codex prompting guide](https://de
 
 ## Follow-up system-wide regression enforcement
 
-A later Daymark check reproduced a Select overlap on production. The shared Radix wrapper defaulted to item-aligned positioning, while an earlier geometry assertion treated that overlap as expected and covered only one selector. The implementation had no route-wide runtime inventory or production revision check, so the earlier report of a fix did not establish coverage.
+A later Daymark check reproduced a Select overlap on production. The shared Radix wrapper defaulted to item-aligned positioning, while an earlier geometry assertion treated that overlap as expected, covered one selector, and did not enumerate later pagination pages. The implementation had no route-wide runtime inventory or production revision check, so the earlier report of a fix did not establish coverage.
 
-The skill now requires the full defect-propagation sequence, counting source call sites and repeated runtime instances, fixing the shared component, verifying each affected instance, and checking the deployed revision. The structural validator requires this guidance, separate system-wide regression and deployment gates, and the evaluation cases `propagate-shared-ui-fix-to-all-instances`, `keep-select-popup-outside-trigger`, and `verify-live-deployment-revision`.
+The skill now requires the full defect-propagation sequence, counting source call sites and repeated runtime instances across pagination pages, material filters, tabs/views, and responsive states, fixing the shared component, verifying each affected instance, and checking the deployed revision. The structural validator requires this guidance, separate system-wide regression and deployment gates, and the evaluation cases `propagate-shared-ui-fix-to-all-instances`, `keep-select-popup-outside-trigger`, and `verify-live-deployment-revision`.
 
 These checks make the acceptance process observable. The skill validator checks that the workflow and cases remain present; it cannot guarantee that an agent follows them or that a UI is correct. The Daymark-specific root cause and browser evidence are recorded in the demo report.
 

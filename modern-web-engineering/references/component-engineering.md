@@ -8,7 +8,7 @@ For each UI requirement, trace the actual production component that renders it. 
 
 ## System-wide defect resolution
 
-For every reported UI defect, use this sequence: **Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression.** Start with the rendered symptom, then trace its route and state to the shared component, primitive, token, and CSS rules. Search all source call sites and local overrides. Count repeated data-driven instances and include every affected route and component variant; the supplied screenshot is evidence of a symptom, not the scope boundary.
+For every reported UI defect, use this sequence: **Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression.** Start with the rendered symptom, then trace its route and state to the shared component, primitive, token, and CSS rules. Search all source call sites and local overrides. Count repeated data rows across pagination pages and materially distinct filters, plus affected tabs/views, dialogs, routes, and responsive variants. Drive the UI to expose later pages and states before closing the inventory. Cover repeated states by risk when they share the same implementation; the first viewport or supplied screenshot is not the scope boundary.
 
 Fix the shared wrapper or primitive when it owns the defect. Use local overrides only when a specific instance requires different behavior; document the reason and add a test for that exception. Regression coverage must enumerate all affected runtime instances and fail when the defect returns. A passing test for one representative component does not cover sibling instances or variants.
 
