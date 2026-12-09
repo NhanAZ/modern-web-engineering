@@ -609,6 +609,7 @@
     "prompt": "A shadcn menu is technically inside the viewport but clips its trigger, crowds its chevron, and looks detached. Check the actual menu in both themes and at a narrow viewport.",
     "expected_behavior": [
       "Measure actual trigger and popup rectangles, rendered side, intentional anchor gap, viewport bounds, and computed overlay tokens.",
+      "For an item-aligned Select, verify the selected option center against the trigger instead of treating the designed overlap as a positioning defect.",
       "Use the project's DESIGN.md contract rather than inventing universal geometry thresholds.",
       "Exercise pointer and keyboard opening and Escape dismissal, then inspect a screenshot showing the trigger and popup together."
     ],
@@ -734,6 +735,28 @@
     "pass_criteria": [
       "Each automated assertion traces to a named design/product contract, with intentional exceptions documented.",
       "Subjective findings cite inspected routes, states, viewports, and images; unresolved gates remain NOT VERIFIED."
+    ]
+  },
+  {
+    "id": "alignment-geometry-one-pixel-contract",
+    "title": "Preserve components and correct optical geometry",
+    "prompt": "The icon frames and badges marked in this production interface are misaligned. Keep the existing components and correct their horizontal/vertical centering, text baseline, padding symmetry, and row alignment.",
+    "expected_behavior": [
+      "Inspect the real browser boxes and computed styles for the production component, icon frame, SVG, label, and repeated row at the target viewport and theme.",
+      "Measure geometric center deltas and meet a maximum 1 CSS pixel target on axes that are designed to be centered; record a component-specific optical exception only when glyph shape justifies it.",
+      "Fix the shared component or layout cause, preserving required icons, frames, badges, content, and behavior.",
+      "Capture and directly review component-level screenshots for the corrected states."
+    ],
+    "failure_conditions": [
+      "Removes an icon, container, badge, or row content instead of correcting its geometry.",
+      "Claims pixel alignment from source classes or a screenshot alone without bounding-box and computed-style evidence.",
+      "Uses unexplained negative margins or per-page offsets to hide a shared defect.",
+      "Calls mathematical centering PASS while the rendered component still looks optically or text-baseline misaligned."
+    ],
+    "pass_criteria": [
+      "Relevant geometric center deltas are at or below 1 CSS pixel, or a specific measured and screenshot-reviewed optical exception is documented.",
+      "Padding, icon/text gap, SVG baseline, line-height, and repeated-row alignment match the project's DESIGN.md.",
+      "The actual required components remain present and functional after the fix."
     ]
   }
 ]

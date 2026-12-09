@@ -20,6 +20,12 @@ Check the source usage and rendered component. Compare computed token values, `g
 
 For pixel-level review, record the actual production selector, state, viewport, theme, locale, relevant DESIGN token, and expected bound before asserting geometry. Measure trigger and popup rectangles, their separation on the rendered side, viewport clearance, icon-to-edge inset, icon/text gap, and row alignment. Derive limits from the project contract and observed component composition; do not invent one universal pixel value for every control. Confirm computed popup foreground/background and focus/selection tokens in each theme. Keep geometry assertions for measurable contracts and manually review screenshots for visual balance and craft.
 
+## Alignment and geometry gate
+
+For a component whose design calls for geometric centering, compare `getBoundingClientRect()` centers for the container, SVG, text box, and row content. Target a center delta of **at most 1 CSS pixel** on each applicable axis. Check symmetric computed inline/block padding, icon frame dimensions, text line-height/baseline behavior, `display:block` for SVGs where inline baseline space causes drift, and sibling alignment across repeated rows. Use CSS geometry, not screenshot scaling, as the deterministic measurement source. Optical corrections may differ from mathematical centering only when the icon glyph or typeface warrants it; document the affected component, measured adjustment, and screenshot evidence rather than silently applying a one-off offset.
+
+Do not remove an icon, frame, badge, or other required component to make its alignment defect disappear. Fix its shared layout/composition and retain the intended information and interaction. Mark a deliberate non-centered layout with its rationale so a centering assertion does not reject a valid composition.
+
 Prefer a styled shadcn `Select` for app data selection and `DropdownMenu` for actions. A native control is allowed when its mobile, keyboard, or accessibility behavior is better, but it must be an intentional, documented choice and visually checked in the target browser. Do not allow a raw browser default to slip in accidentally.
 
 For the System / Light / Dark theme choice, prefer a DropdownMenu with a RadioGroup and an unmistakable selected indicator. Ensure keyboard selection and persisted preference work.

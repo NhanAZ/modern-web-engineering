@@ -34,6 +34,7 @@ Build the requested product, preserve its behavior, and verify the rendered inte
 - For a new project with no brand direction, start from the verified Base UI/Nova/Neutral/Geist/Lucide preset. A preset is a starting point, not a mandate for projects with established identity.
 - Do not choose or reject a palette by trend. Derive brand colors from approved inputs; use semantic tokens and verify their computed values and rendered surfaces.
 - Use shadcn/ui as the primary component system for new React work. Keep an existing compatible system and avoid overlapping libraries.
+- Preserve required UI components while fixing their geometry. Add the Alignment & Geometry gate for component-level work: measure computed boxes and target ≤1 CSS px center deltas when geometric centering is intended; document and screenshot-review any justified optical adjustment.
 - Preserve usable conventions and avoid novelty for its own sake. Minimalism must retain needed content, actions, and information density.
 - Use semantic HTML, keyboard access, visible focus, reduced motion, and WCAG 2.2 AA as the target. Prefer static rendering when compatible; preserve server-side authorization and input validation.
 - Keep source and documentation in English. Write product copy in the requested language.

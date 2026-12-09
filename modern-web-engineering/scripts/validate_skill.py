@@ -58,6 +58,7 @@ REQUIRED_EVALUATION_IDS = {
     "preserve-locale-options-and-long-copy",
     "inspect-actual-theme-tokens-and-overlays",
     "separate-measured-and-subjective-quality",
+    "alignment-geometry-one-pixel-contract",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -270,6 +271,9 @@ def check_ui_regression_template(errors: list[str]) -> None:
         "trigger and popup screenshot": "-anchor.png",
         "documented icon inset assertion": "minimumInset",
         "documented row alignment assertion": "target.tolerance",
+        "one-pixel center geometry assertion": "target.maxDelta ?? 1",
+        "center alignment targets": "centerAlignments",
+        "item-aligned Select geometry": 'positioning === "item-aligned"',
     }
     for label, probe in required_probes.items():
         if probe not in source:

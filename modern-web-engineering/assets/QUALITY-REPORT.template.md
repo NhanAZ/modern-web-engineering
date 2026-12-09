@@ -16,6 +16,7 @@
 | Architecture | [PASS / FAIL / BLOCKED / NOT VERIFIED] | [Stack and compatibility evidence] |
 | Design | [Status] | [Identity, hierarchy, responsive, rebuild independence] |
 | Components | [Status] | [Controls/states inspected] |
+| Alignment & geometry | [Status] | [Measured center deltas, padding, baselines, row alignment, inspected component screenshots, documented optical exceptions] |
 | Theme | [Status] | [System/Light/Dark, persistence, portals] |
 | Functionality | [Status] | [Routes and flows; parity spec if REBUILD] |
 | Interaction | [Status] | [Actions, keyboard, states, forms, overlays] |

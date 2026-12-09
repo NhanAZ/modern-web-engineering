@@ -7,6 +7,8 @@ type OverlayTarget = {
   trigger: string
   surface: string
   surfaceToken: "--popover" | "--card" | "--background"
+  positioning?: "side-offset" | "item-aligned"
+  selectedItem?: string // Required when an official Select uses item-aligned positioning.
   minimumAnchorGap?: number // From the app's documented component geometry; omit when adjacency is intentional.
 }
 type IconInsetTarget = {
@@ -25,6 +27,14 @@ type AlignmentTarget = {
   axis: "center-x" | "center-y"
   tolerance: number // Copy from the component contract in DESIGN.md.
 }
+type CenterAlignmentTarget = {
+  routeId: string
+  id: string
+  container: string
+  child: string
+  axis: "center-x" | "center-y"
+  maxDelta?: number // Defaults to the 1 CSS px quality target; document optical exceptions explicitly.
+}
 
 // Replace these examples with the app's important routes and unique overlays.
 // Keep fixtures deterministic; do not point tests at real user data.
@@ -32,6 +42,7 @@ const routes: RouteTarget[] = [{ id: "primary", path: "/" }]
 const overlays: OverlayTarget[] = []
 const iconInsets: IconInsetTarget[] = []
 const alignments: AlignmentTarget[] = []
+const centerAlignments: CenterAlignmentTarget[] = []
 const viewports = [
   { id: "mobile", width: 390, height: 844 },
   { id: "tablet", width: 768, height: 1024 },
@@ -158,16 +169,28 @@ for (const route of routes) {
           expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1)
           expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1)
 
-          const side = await surface.getAttribute("data-side")
-          const anchorGap = side === "top"
-            ? triggerBox!.y - (box!.y + box!.height)
-            : side === "left"
-              ? triggerBox!.x - (box!.x + box!.width)
-              : side === "right"
-                ? box!.x - (triggerBox!.x + triggerBox!.width)
-                : box!.y - (triggerBox!.y + triggerBox!.height)
-          expect(anchorGap, `overlay ${overlay.id} overlaps its trigger or violates the documented gap`)
-            .toBeGreaterThanOrEqual(overlay.minimumAnchorGap ?? -1)
+          if (overlay.positioning === "item-aligned") {
+            if (!overlay.selectedItem) throw new Error(`Overlay ${overlay.id} needs a selectedItem selector.`)
+            const selectedItem = surface.locator(overlay.selectedItem)
+            const selectedBox = await selectedItem.boundingBox()
+            expect(selectedBox, `overlay ${overlay.id} selected item must be visible`).not.toBeNull()
+            const triggerCenterY = triggerBox!.y + triggerBox!.height / 2
+            const itemCenterY = selectedBox!.y + selectedBox!.height / 2
+            expect(Math.abs(triggerCenterY - itemCenterY), `overlay ${overlay.id} selected item must align to its trigger`)
+              .toBeLessThanOrEqual(1)
+          } else {
+            const side = await surface.getAttribute("data-side")
+            expect(side, `overlay ${overlay.id} must expose its resolved side`).toMatch(/^(top|right|bottom|left)$/)
+            const anchorGap = side === "top"
+              ? triggerBox!.y - (box!.y + box!.height)
+              : side === "left"
+                ? triggerBox!.x - (box!.x + box!.width)
+                : side === "right"
+                  ? box!.x - (triggerBox!.x + triggerBox!.width)
+                  : box!.y - (triggerBox!.y + triggerBox!.height)
+            expect(anchorGap, `overlay ${overlay.id} overlaps its trigger or violates the documented gap`)
+              .toBeGreaterThanOrEqual(overlay.minimumAnchorGap ?? -1)
+          }
 
           const expectedSurface = await resolveTokenColor(page, overlay.surfaceToken)
           const actualSurface = await surface.evaluate((node) => getComputedStyle(node).backgroundColor)
@@ -233,6 +256,21 @@ for (const route of routes) {
           : subject!.y + subject!.height / 2
         expect(Math.abs(referenceCenter - subjectCenter), `${target.id} alignment exceeds DESIGN.md tolerance`)
           .toBeLessThanOrEqual(target.tolerance)
+      }
+
+      for (const target of centerAlignments.filter((item) => item.routeId === route.id)) {
+        const container = await page.locator(target.container).boundingBox()
+        const child = await page.locator(target.child).boundingBox()
+        expect(container, `${target.id} container must be visible`).not.toBeNull()
+        expect(child, `${target.id} child must be visible`).not.toBeNull()
+        const containerCenter = target.axis === "center-x"
+          ? container!.x + container!.width / 2
+          : container!.y + container!.height / 2
+        const childCenter = target.axis === "center-x"
+          ? child!.x + child!.width / 2
+          : child!.y + child!.height / 2
+        expect(Math.abs(containerCenter - childCenter), `${target.id} center alignment exceeds its documented tolerance`)
+          .toBeLessThanOrEqual(target.maxDelta ?? 1)
       }
 
       // Document intentional, environment-specific exceptions instead of suppressing all errors.

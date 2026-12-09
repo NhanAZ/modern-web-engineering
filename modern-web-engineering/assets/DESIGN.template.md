@@ -66,6 +66,8 @@
 | Table/list/data | [Row height/density] | [Cell inset] | [Alignment] | [Token] | [Selected/empty/loading] |
 
 - Icon library, stroke weight, optical alignment exceptions: [Record specifics]
+- Geometry contract: target no more than 1 CSS pixel center delta for geometrically centered icon/container/text/row pairs; document intentional optical offsets, expected axes, selectors, and measured exceptions.
+- Symmetry and text metrics: [Inline/block padding pairs, icon/text gap, control line-height, SVG baseline handling, repeated-row alignment]
 - Elevation/border rules: [Actual token values and where depth is appropriate]
 - Intentional platform-native controls: [Which controls, why, and browser evidence]
 
