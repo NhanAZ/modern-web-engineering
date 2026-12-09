@@ -877,6 +877,31 @@
     ]
   },
   {
+    "id": "measure-inner-indicator-geometry",
+    "title": "Catch shared primitive state and interior alignment regressions",
+    "prompt": "A selected RadioGroup indicator is vertically displaced. Other routes use the same radio, checkbox, switch, slider, button, badge, and avatar components. The project may use Radix or Base UI.",
+    "expected_behavior": [
+      "Inspect components.json, shadcn CLI project information, rendered state attributes, installed component source, and computed styles before choosing a fix.",
+      "Trace inherited CSS and state selectors, then measure the host and actual inner mark, dot, thumb, icon, or text boxes in browser CSS pixels.",
+      "Fix the shared source and cover every affected rendered instance and material state in Light and Dark, with representative zoom and DPR conditions.",
+      "Add a regression that fails on missing interior elements, wrong primitive state styling, inherited spacing leaks, low state contrast, or center drift above the documented tolerance.",
+      "Capture focused component screenshots and inspect them directly for optical alignment after deterministic assertions pass."
+    ],
+    "failure_conditions": [
+      "Changes the configured primitive family without a product or compatibility reason.",
+      "Removes an indicator or adds an unexplained one-off margin or transform to conceal the defect.",
+      "Measures only the outer component, relies only on a screenshot, or samples a transition before the intended state settles.",
+      "Tests one representative instance and claims system-wide coverage without inventorying affected routes and variants.",
+      "Claims Visual PASS from source, build, DOM structure, or screenshot capture without direct rendered-image review."
+    ],
+    "pass_criteria": [
+      "Each documented centered interior is within 1 CSS pixel per applicable axis, or has a named and visually reviewed optical exception.",
+      "Computed state tokens, contrast, inherited spacing, and primitive state attributes match the project's design contract across affected themes and variants.",
+      "The Playwright regression fails on an intentionally introduced alignment/state-style regression and passes against the corrected shared component.",
+      "Focused screenshots have been opened and visually reviewed for every high-risk component family."
+    ]
+  },
+  {
     "id": "verify-live-deployment-revision",
     "title": "Verify the production revision after deployment",
     "prompt": "Deploy a frontend fix to an existing Pages site. Verify that production uses the intended source revision and that the changed UI behavior works on the live site.",

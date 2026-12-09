@@ -35,6 +35,9 @@ type CenterAlignmentTarget = {
   child: string
   axis: "center-x" | "center-y"
   maxDelta?: number // Defaults to the 1 CSS px quality target; document optical exceptions explicitly.
+  expectedRootAttributes?: Record<string, string> // Match the configured primitive's rendered state, such as Radix data-state.
+  expectedRootStyles?: Record<string, string> // Assert relevant computed CSS properties on the actual component.
+  expectedChildStyles?: Record<string, string> // Catch inherited margins or positioning leaks on indicators and glyphs.
 }
 
 // Replace these examples with the app's important routes and unique overlays.
@@ -43,6 +46,7 @@ const routes: RouteTarget[] = [{ id: "primary", path: "/" }]
 const overlays: OverlayTarget[] = []
 const iconInsets: IconInsetTarget[] = []
 const alignments: AlignmentTarget[] = []
+// Register each affected production interior separately: dot/mark/thumb/SVG/text inside its real shared component.
 const centerAlignments: CenterAlignmentTarget[] = []
 const viewports = [
   { id: "mobile", width: 390, height: 844 },
@@ -52,8 +56,8 @@ const viewports = [
 const themes = ["light", "dark"] as const
 const minimumTouchTarget = 24 // Set this to the project's documented DESIGN.md value.
 
-if (routes.length === 0 || overlays.length === 0) {
-  throw new Error("Adapt this template with the app's required routes and representative unique overlays before running it.")
+if (routes.length === 0 || overlays.length === 0 || centerAlignments.length === 0) {
+  throw new Error("Adapt this template with required routes, representative overlays, and production component-interior geometry targets before running it.")
 }
 
 async function setTheme(page: Page, theme: (typeof themes)[number]) {
@@ -263,10 +267,23 @@ for (const route of routes) {
       }
 
       for (const target of centerAlignments.filter((item) => item.routeId === route.id)) {
-        const container = await page.locator(target.container).boundingBox()
-        const child = await page.locator(target.child).boundingBox()
+        const rootLocator = page.locator(target.container)
+        const childLocator = page.locator(target.child)
+        const container = await rootLocator.boundingBox()
+        const child = await childLocator.boundingBox()
         expect(container, `${target.id} container must be visible`).not.toBeNull()
         expect(child, `${target.id} child must be visible`).not.toBeNull()
+        for (const [name, value] of Object.entries(target.expectedRootAttributes ?? {})) {
+          await expect(rootLocator, `${target.id} primitive attribute ${name}`).toHaveAttribute(name, value)
+        }
+        for (const [property, value] of Object.entries(target.expectedRootStyles ?? {})) {
+          await expect.poll(() => rootLocator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name).trim(), property), `${target.id} root computed ${property}`)
+            .toBe(value)
+        }
+        for (const [property, value] of Object.entries(target.expectedChildStyles ?? {})) {
+          await expect.poll(() => childLocator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name).trim(), property), `${target.id} child computed ${property}`)
+            .toBe(value)
+        }
         const containerCenter = target.axis === "center-x"
           ? container!.x + container!.width / 2
           : container!.y + container!.height / 2
