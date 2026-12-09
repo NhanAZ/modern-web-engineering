@@ -15,8 +15,10 @@ Keep these evidence classes independent. Use **PASS**, **FAIL**, **BLOCKED**, **
 | Accessibility | Semantic names/roles, keyboard/focus order, contrast, reduced motion, zoom/text scaling and automated checks reviewed. Automated scans alone do not prove conformance. |
 | Visual | Rendered screenshot opened and human-reviewed at the required route/state/viewport. When a reference exists, every acceptance invariant is compared against it. |
 | Visual regression | Reviewed Playwright baseline/diff for critical routes and shared components under controlled viewport, theme, fonts, and fixture data. Never auto-accept a baseline to mask change. |
+| System-wide regression | Inventory source call sites and rendered repeated instances for the defect. Fix at its owning shared layer. A regression test fails on the pre-fix behavior and passes after the fix for every affected route, locale, theme, viewport, and component variant. |
 | Technical | Run applicable build, lint, type check, and existing tests. Record the command and output. |
 | Browser/runtime | Confirm the app is reachable. Review console errors, page exceptions, and failed network requests. |
+| Production deployment | When deployment is requested, confirm the deployed commit and successful deployment run, then exercise changed interactions on the live URL. |
 | Performance | Measure when scope and environment allow. Record the route, method, viewport, and lab/field status. |
 
 ## Evidence boundaries
@@ -25,6 +27,8 @@ Keep these evidence classes independent. Use **PASS**, **FAIL**, **BLOCKED**, **
 - Accessibility results do not prove screenshot fidelity. A screenshot does not prove keyboard or business behavior.
 - A screenshot capture is only an artifact. It is not a visual review. A reviewed screenshot must match its intended reference/baseline conditions.
 - A named UI component in source does not prove the production component renders or is styled correctly. Inspect the actual component and computed styles.
+- A reported screenshot does not bound the defect. Search all call sites and dynamic instances before choosing the fix scope, and verify every affected instance after changing the shared source.
+- A successful deployment job does not prove it deployed the expected revision. Match the run's source commit to the intended commit and check the live page after deployment.
 - A measured popup that fits the viewport is not proof of visual craft. Inspect component screenshots directly and review the trigger, popup, icon/text spacing, and row alignment together.
 - Do not remove a UI component to make its alignment defect disappear. Preserve the icon/frame/badge called for by the product, correct shared geometry, then retain both measurement and screenshot evidence.
 - Before setting PASS, attach the route/component, state, environment, command/artifact, result, and evidence class. For deviations, record scope and consequence.

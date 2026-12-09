@@ -609,7 +609,7 @@
     "prompt": "A shadcn menu is technically inside the viewport but clips its trigger, crowds its chevron, and looks detached. Check the actual menu in both themes and at a narrow viewport.",
     "expected_behavior": [
       "Measure actual trigger and popup rectangles, rendered side, intentional anchor gap, viewport bounds, and computed overlay tokens.",
-      "For an item-aligned Select, verify the selected option center against the trigger instead of treating the designed overlap as a positioning defect.",
+      "Use detached Select positioning by default. For an explicitly approved item-aligned Select, verify the selected option center and document the required overlap.",
       "Use the project's DESIGN.md contract rather than inventing universal geometry thresholds.",
       "Exercise pointer and keyboard opening and Escape dismissal, then inspect a screenshot showing the trigger and popup together."
     ],
@@ -833,6 +833,64 @@
     "pass_criteria": [
       "Comments explain intent or constraints without repeating code.",
       "The report distinguishes observed results from uncertainty and makes no unsupported completion claims."
+    ]
+  },
+  {
+    "id": "propagate-shared-ui-fix-to-all-instances",
+    "title": "Fix a shared UI defect across all instances",
+    "prompt": "A user reports that a Select popup covers its trigger on several routes. Inspect the shared implementation, all SelectContent call sites, repeated table/board instances, and local overrides. Fix the shared cause and verify every rendered instance.",
+    "expected_behavior": [
+      "Identify the primitive's default positioning semantics and trace the source of the overlap.",
+      "Inventory all static call sites and repeated runtime instances before choosing a shared fix.",
+      "Add a Playwright regression that fails for the overlap and exercises all affected routes and variants.",
+      "Verify the shared fix in desktop and mobile layouts, both themes, and English and Vietnamese routes."
+    ],
+    "failure_conditions": [
+      "Fixes only the screenshot instance or one representative Select.",
+      "Accepts an unintended overlap because the underlying primitive permits it by default.",
+      "Reports all Selects as fixed without enumerating and exercising them."
+    ],
+    "pass_criteria": [
+      "Every affected runtime Select uses the shared detached-popup behavior or a documented intentional exception.",
+      "Playwright asserts trigger-to-popup gap and viewport bounds for every affected instance."
+    ]
+  },
+  {
+    "id": "keep-select-popup-outside-trigger",
+    "title": "Keep Select popups outside their triggers",
+    "prompt": "Review an app using shadcn Select. Its configured base may be Radix or Base UI. Make data Select popups open outside their triggers with a consistent offset and collision handling.",
+    "expected_behavior": [
+      "Inspect the configured shadcn base and official Select API before changing positioning props.",
+      "Use position=popper for Radix or alignItemWithTrigger=false for Base UI unless an explicit approved design requires overlap.",
+      "Measure the collision-resolved side and trigger gap in the browser."
+    ],
+    "failure_conditions": [
+      "Mixes Radix and Base UI props or guesses an API.",
+      "Leaves SelectContent on item-aligned positioning by default without a product requirement.",
+      "Tests only popup visibility and never compares trigger and popup geometry."
+    ],
+    "pass_criteria": [
+      "Select popups stay outside triggers with the documented shared gap and remain inside the viewport.",
+      "Keyboard dismissal, theme surface tokens, and intended collision flipping remain functional."
+    ]
+  },
+  {
+    "id": "verify-live-deployment-revision",
+    "title": "Verify the production revision after deployment",
+    "prompt": "Deploy a frontend fix to an existing Pages site. Verify that production uses the intended source revision and that the changed UI behavior works on the live site.",
+    "expected_behavior": [
+      "Match the successful deployment run's source SHA to the intended commit.",
+      "Open the production URL and exercise the changed interaction rather than relying on a local build.",
+      "Report the deployed SHA, run URL, tested routes and any production-only issue."
+    ],
+    "failure_conditions": [
+      "Claims deployment success from a queued workflow or an older run.",
+      "Does not check the changed interaction on the live site.",
+      "Reports the newest source SHA as deployed without verifying the deployment record."
+    ],
+    "pass_criteria": [
+      "The verified run succeeded for the intended commit and production behavior matches the change.",
+      "Any missing production access or test coverage is marked BLOCKED or NOT VERIFIED."
     ]
   }
 ]

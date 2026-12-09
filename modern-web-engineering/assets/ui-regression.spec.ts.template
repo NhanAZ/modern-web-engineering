@@ -8,8 +8,9 @@ type OverlayTarget = {
   surface: string
   surfaceToken: "--popover" | "--card" | "--background"
   positioning?: "side-offset" | "item-aligned"
-  selectedItem?: string // Required when an official Select uses item-aligned positioning.
-  minimumAnchorGap?: number // From the app's documented component geometry; omit when adjacency is intentional.
+  selectedItem?: string // Required when an explicitly approved Select uses item-aligned positioning.
+  intentionalOverlapReason?: string // Required for item-aligned mode; record why the product needs it.
+  minimumAnchorGap?: number // From the documented component geometry; omit only for an approved overlap.
 }
 type IconInsetTarget = {
   routeId: string
@@ -171,6 +172,9 @@ for (const route of routes) {
 
           if (overlay.positioning === "item-aligned") {
             if (!overlay.selectedItem) throw new Error(`Overlay ${overlay.id} needs a selectedItem selector.`)
+            if (!overlay.intentionalOverlapReason?.trim()) {
+              throw new Error(`Overlay ${overlay.id} needs a documented intentionalOverlapReason.`)
+            }
             const selectedItem = surface.locator(overlay.selectedItem)
             const selectedBox = await selectedItem.boundingBox()
             expect(selectedBox, `overlay ${overlay.id} selected item must be visible`).not.toBeNull()

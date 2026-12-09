@@ -32,7 +32,7 @@ Official material was treated separately. The [Codex prompting guide](https://de
 | Component and theme defects | Configuration or source presence alone does not prove actual computed dimensions, colors, overlay behavior, or interaction states. | Compare computed styles with `DESIGN.md`. Adapt Playwright assertions for overflow, text fit, touch targets, themes, overlays, console/network, and screenshot baselines. See `component-engineering.md`, `theming.md`, and `ui-regression.spec.ts.template`. Existing and new component cases provide coverage. |
 | False PASS / evidence mixing | The user report in #42778 describes technical/accessibility checks standing in for visual acceptance. This remains an unverified report. The evidence-category failure is testable. | Independent gate statuses and explicit evidence boundaries. Visual PASS requires an inspected screenshot. Functional PASS requires exercised behavior. See `quality-gates.md`, `browser-validation.md`, and `QUALITY-REPORT.template.md`. Cases: `reject-unverified-completion` and `separate-visual-and-functional-pass`. |
 | Costly broad review | Repeated prompting and loading unrelated skill/repository context can waste tokens. The reported cost is one person's experience, not a benchmark. | Load references conditionally, inspect shared causes first, use risk-based viewports/states, and compare design options only when high-impact choices remain unresolved. See `SKILL.md` and `clean-slate-rebuild.md`. Case: `risk-based-limited-context-workflow`. |
-| Regression coverage gaps | A case list without enforced required IDs can silently lose important scenarios. | The validator requires the named evaluation suite and core Playwright probes. See `scripts/validate_skill.py`. Fifteen new cases supplement existing coverage. |
+| Regression coverage gaps | A case list without enforced required IDs can silently lose important scenarios. | The validator requires the named evaluation suite and core Playwright probes. See `scripts/validate_skill.py`. The suite now includes palette, composition, copy, theme, reference, gate, localization, state, functionality, external-skill, context-budget, and browser-contract cases. |
 
 ## Repository changes
 
@@ -43,7 +43,7 @@ Official material was treated separately. The [Codex prompting guide](https://de
 - Made `assets/DESIGN.template.md` require concrete tokens, typography, spacing, control geometry, icon metrics, themes, and acceptance evidence.
 - Added the adaptable Playwright template `assets/ui-regression.spec.ts.template` and linked it from the component/browser workflow.
 - Updated `assets/AGENTS.template.md`, `assets/QUALITY-REPORT.template.md`, `agents/openai.yaml`, `README.md`, and `tests/evaluation-protocol.md`.
-- Expanded `tests/evaluation-cases.json` from 14 to 29 scenarios. New cases cover palette convergence, generic composition, card nesting, copy/decor, computed themes, invariant drift, independent gates, responsive/long copy, Vietnamese expansion, states, fake functionality, external-skill boundaries, context limits, and deterministic browser contracts.
+- Expanded `tests/evaluation-cases.json` with scenarios for palette convergence, generic composition, card nesting, copy/decor, computed themes, invariant drift, independent gates, responsive/long copy, Vietnamese expansion, states, fake functionality, external-skill boundaries, context limits, and deterministic browser contracts.
 - Updated `scripts/validate_skill.py` to require report/templates, all evaluation IDs, evaluation structure, and core Playwright probe coverage.
 
 ## Consolidated or removed rules
@@ -56,15 +56,23 @@ Official material was treated separately. The [Codex prompting guide](https://de
 
 ## Validation results
 
-- `python scripts/validate_skill.py`: **PASS**. It checked 30 required files, 29 required evaluation cases, and a 49-line `SKILL.md` against the 500-line limit.
+- `python scripts/validate_skill.py`: **PASS**. It checked 31 required files, 45 required evaluation cases, and a 53-line `SKILL.md` against the 500-line limit.
 - Evaluation JSON parsing: **PASS**.
 - Python syntax check for `scripts/validate_skill.py`: **PASS** via Python AST parsing.
 - `git diff --check`: **PASS**. Git emitted line-ending conversion notices (LF to CRLF). It reported no whitespace errors.
-- Playwright template: **NOT RUN** against an application. It requires project-specific routes, selectors, theme behavior, and fixtures. Daymark was deliberately left as the baseline.
-- With/without-skill behavior, visual-quality, and token-cost comparison: **NOT RUN**. The 29 cases are evaluation specifications, not proof of efficacy.
+- Playwright template: **NOT RUN** directly against an application. It requires project-specific routes, selectors, theme behavior, and fixtures. A separate Daymark regression suite now tests the concrete overlay defect; its results are recorded in `examples/demo/DEMO-REPORT.md`.
+- With/without-skill behavior, visual-quality, and token-cost comparison: **NOT RUN**. The 45 cases are evaluation specifications, not proof of efficacy.
+
+## Follow-up system-wide regression enforcement
+
+A later Daymark check reproduced a Select overlap on production. The shared Radix wrapper defaulted to item-aligned positioning, while an earlier geometry assertion treated that overlap as expected and covered only one selector. The implementation had no route-wide runtime inventory or production revision check, so the earlier report of a fix did not establish coverage.
+
+The skill now requires the full defect-propagation sequence, counting source call sites and repeated runtime instances, fixing the shared component, verifying each affected instance, and checking the deployed revision. The structural validator requires this guidance, separate system-wide regression and deployment gates, and the evaluation cases `propagate-shared-ui-fix-to-all-instances`, `keep-select-popup-outside-trigger`, and `verify-live-deployment-revision`.
+
+These checks make the acceptance process observable. The skill validator checks that the workflow and cases remain present; it cannot guarantee that an agent follows them or that a UI is correct. The Daymark-specific root cause and browser evidence are recorded in the demo report.
 
 ## Context improvements and limits
 
 The entrypoint routes to task-specific references. The anti-slop taxonomy and visual-reference workflow load only when relevant. The workflow no longer forces multiple concepts for already-constrained work. The Playwright template asserts measurable conditions while leaving visual judgment to inspected screenshots. External skills are not auto-loaded. No token savings have been measured.
 
-The community evidence is not a representative sample, and no report here establishes overall AI-slop prevalence or a causal model deficiency. The changes make failures observable and testable. They do not guarantee that these failures will be eliminated. The Playwright template has not been executed against Daymark or another application.
+The community evidence is not a representative sample, and no report here establishes overall AI-slop prevalence or a causal model deficiency. The changes make failures observable and testable. They do not guarantee that these failures will be eliminated. The template itself has not been applied directly to Daymark or another application.

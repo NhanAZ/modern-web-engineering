@@ -14,10 +14,10 @@ Build the requested product, preserve its behavior, and verify the rendered inte
 3. For shadcn work, use [shadcn-ecosystem.md](references/shadcn-ecosystem.md). The official shadcn skill and current docs govern shadcn APIs. This skill governs product intent and validation.
 4. Record users, tasks, content, brand constraints, and layout density. If a visual reference is supplied, classify it and preserve its acceptance requirements using [visual-references.md](references/visual-references.md).
 5. Establish specific project tokens and component dimensions in `DESIGN.md` before building shared UI. For REBUILD, complete a functional spec and independent design stage first.
-6. Implement complete routes and interactions with the existing component system. Read only relevant references. Fix shared causes at their source.
+6. Implement complete routes and interactions with the existing component system. Read only relevant references. Fix shared causes at their source and verify every affected instance.
 7. Review anti-slop signals as contextual warnings, not bans. Keep patterns that serve product needs and remove unsupported defaults. See [anti-slop.md](references/anti-slop.md).
 8. Run technical, functional, interaction, accessibility, responsive, theme, visual, and performance checks as separate evidence classes. Use [browser-validation.md](references/browser-validation.md) and [quality-gates.md](references/quality-gates.md).
-9. Report each gate with evidence and a status. Never claim visual PASS without an inspected rendered result or functional PASS without exercised behavior.
+9. Report each gate with evidence and a status. Verify the deployed revision and live UI when deployment is requested. Never claim visual PASS without an inspected rendered result or functional PASS without exercised behavior.
 
 ## Modes
 
@@ -35,6 +35,7 @@ Build the requested product, preserve its behavior, and verify the rendered inte
 - Do not choose or reject a palette by trend. Derive brand colors from approved inputs. Use semantic tokens and verify their computed values and rendered surfaces.
 - Use shadcn/ui as the primary component system for new React work. Keep an existing compatible system and avoid overlapping libraries.
 - Preserve required UI components while fixing their geometry. Add the Alignment & Geometry gate for component-level work. Measure computed boxes and target ≤1 CSS px center deltas when geometric centering is intended. Document and screenshot-review any justified optical adjustment.
+- For a reported UI defect, follow Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression. Do not infer system-wide coverage from one screenshot or one representative instance.
 - Preserve usable conventions and avoid novelty for its own sake. Minimalism must retain needed content, actions, and information density.
 - Use semantic HTML, keyboard access, visible focus, reduced motion, and WCAG 2.2 AA as the target. Prefer static rendering when compatible. Preserve server-side authorization and input validation.
 - Keep source and documentation in English. Write product copy in the requested language.

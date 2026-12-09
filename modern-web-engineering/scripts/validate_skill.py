@@ -63,6 +63,9 @@ REQUIRED_EVALUATION_IDS = {
     "preserve-punctuation-exceptions",
     "review-localized-copy-without-changing-contract",
     "review-comments-and-reporting",
+    "propagate-shared-ui-fix-to-all-instances",
+    "keep-select-popup-outside-trigger",
+    "verify-live-deployment-revision",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -190,6 +193,22 @@ def check_writing_style_routing(errors: list[str]) -> None:
         errors.append("AGENTS template must route human-facing content to the writing style reference")
 
 
+def check_systemic_regression_guidance(errors: list[str]) -> None:
+    component = (ROOT / "references" / "component-engineering.md").read_text(encoding="utf-8")
+    browser = (ROOT / "references" / "browser-validation.md").read_text(encoding="utf-8")
+    gates = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8")
+    workflow = "Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression"
+    if workflow not in component:
+        errors.append("Component engineering must enforce the system-wide defect resolution sequence")
+    for required in ('position="popper"', "alignItemWithTrigger={false}"):
+        if required not in component:
+            errors.append(f"Component engineering must define detached Select positioning for {required}")
+    if "every production call site and repeated runtime instance" not in browser:
+        errors.append("Browser validation must require overlay instance inventory")
+    if "| System-wide regression |" not in gates or "| Production deployment |" not in gates:
+        errors.append("Quality gates must separate regression propagation and production verification")
+
+
 def check_local_markdown_links(errors: list[str]) -> None:
     markdown_files = [ROOT / "README.md", ROOT / "IMPROVEMENT-REPORT.md", SKILL_PATH]
     markdown_files.extend((ROOT / "references").glob("*.md"))
@@ -315,6 +334,7 @@ def check_ui_regression_template(errors: list[str]) -> None:
         "failed network request check": "failedRequests",
         "HTTP error response check": "badResponses",
         "overlay anchor geometry": "minimumAnchorGap",
+        "documented Select overlap exceptions": "intentionalOverlapReason",
         "rendered popup side": 'getAttribute("data-side")',
         "component-level screenshot assertions": "-surface.png",
         "trigger and popup screenshot": "-anchor.png",
@@ -334,6 +354,7 @@ def main() -> int:
     check_frontmatter(errors)
     check_required_files(errors)
     check_writing_style_routing(errors)
+    check_systemic_regression_guidance(errors)
     check_local_markdown_links(errors)
     check_evaluation_cases(errors)
     check_shadcn_default_preset(errors)
