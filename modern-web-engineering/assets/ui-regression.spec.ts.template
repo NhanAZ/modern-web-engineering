@@ -11,6 +11,10 @@ type OverlayTarget = {
   selectedItem?: string // Required when an explicitly approved Select uses item-aligned positioning.
   intentionalOverlapReason?: string // Required for item-aligned mode; record why the product needs it.
   minimumAnchorGap?: number // From the documented component geometry; omit only for an approved overlap.
+  minimumViewportClearance?: number // Defaults to 12 CSS px; values from 8-11 need a documented narrow-viewport reason.
+  viewportClearanceReason?: string
+  viewportException?: "full-screen" | "drawer" | "edge-attached"
+  viewportExceptionReason?: string // Required when a surface intentionally attaches to a viewport edge.
 }
 type IconInsetTarget = {
   routeId: string
@@ -185,10 +189,36 @@ for (const route of routes) {
           const triggerBox = await trigger.boundingBox()
           expect(box).not.toBeNull()
           expect(triggerBox).not.toBeNull()
-          expect(box!.x).toBeGreaterThanOrEqual(0)
-          expect(box!.y).toBeGreaterThanOrEqual(0)
-          expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width + 1)
-          expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height + 1)
+          const viewportBounds = await page.evaluate(() => {
+            const visible = window.visualViewport
+            const left = visible?.offsetLeft ?? 0
+            const top = visible?.offsetTop ?? 0
+            return {
+              left,
+              top,
+              right: left + (visible?.width ?? window.innerWidth),
+              bottom: top + (visible?.height ?? window.innerHeight),
+            }
+          })
+          const exception = overlay.viewportException
+          if (exception && !overlay.viewportExceptionReason?.trim()) {
+            throw new Error(`Overlay ${overlay.id} needs a documented viewportExceptionReason for ${exception}.`)
+          }
+          if (!exception) {
+            const clearance = overlay.minimumViewportClearance ?? 12
+            if (clearance < 12 && !overlay.viewportClearanceReason?.trim()) {
+              throw new Error(`Overlay ${overlay.id} needs a viewportClearanceReason when using less than 12px.`)
+            }
+            if (clearance < 8) throw new Error(`Overlay ${overlay.id} cannot use less than 8px viewport clearance without a full-screen or edge-attached surface exception.`)
+            expect(box!.x - viewportBounds.left, `overlay ${overlay.id} violates left viewport clearance`)
+              .toBeGreaterThanOrEqual(clearance - 0.01)
+            expect(box!.y - viewportBounds.top, `overlay ${overlay.id} violates top viewport clearance`)
+              .toBeGreaterThanOrEqual(clearance - 0.01)
+            expect(viewportBounds.right - (box!.x + box!.width), `overlay ${overlay.id} violates right viewport clearance`)
+              .toBeGreaterThanOrEqual(clearance - 0.01)
+            expect(viewportBounds.bottom - (box!.y + box!.height), `overlay ${overlay.id} violates bottom viewport clearance`)
+              .toBeGreaterThanOrEqual(clearance - 0.01)
+          }
 
           if (overlay.positioning === "item-aligned") {
             if (!overlay.selectedItem) throw new Error(`Overlay ${overlay.id} needs a selectedItem selector.`)

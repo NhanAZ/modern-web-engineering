@@ -67,6 +67,7 @@ REQUIRED_EVALUATION_IDS = {
     "keep-select-popup-outside-trigger",
     "verify-live-deployment-revision",
     "measure-content-inset-and-containment",
+    "enforce-overlay-viewport-clearance",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -213,8 +214,13 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     for required in ("first and last rendered content", "actual clipping", "computed padding and rendered clearance"):
         if required not in component.lower():
             errors.append(f"Micro-level visual QA must require {required}")
-    if "| Micro-level visual QA |" not in gates:
-        errors.append("Quality gates must require spatial content containment in Micro-level Visual QA")
+    if "## Micro-level visual QA: Spatial Integrity" not in component:
+        errors.append("Component engineering must consolidate geometry, containment, and overlay clearance under Spatial Integrity")
+    for required in ("12 CSS px viewport clearance", "8 CSS px as the documented hard floor", "collisionPadding", "collisionBoundary", "sideOffset", "alignOffset", "four visible viewport edges", "component-level screenshots"):
+        if required.lower() not in component.lower():
+            errors.append(f"Spatial Integrity must require {required}")
+    if "| Micro-level visual QA / Spatial Integrity |" not in gates:
+        errors.append("Quality gates must require unified Spatial Integrity evidence")
     if "| System-wide regression |" not in gates or "| Production deployment |" not in gates:
         errors.append("Quality gates must separate regression propagation and production verification")
 
@@ -344,6 +350,10 @@ def check_ui_regression_template(errors: list[str]) -> None:
         "failed network request check": "failedRequests",
         "HTTP error response check": "badResponses",
         "overlay anchor geometry": "minimumAnchorGap",
+        "overlay viewport clearance": "minimumViewportClearance",
+        "documented reduced-clearance rationale": "viewportClearanceReason",
+        "visible viewport geometry": "window.visualViewport",
+        "documented attached-surface exception": "viewportExceptionReason",
         "documented Select overlap exceptions": "intentionalOverlapReason",
         "rendered popup side": 'getAttribute("data-side")',
         "component-level screenshot assertions": "-surface.png",

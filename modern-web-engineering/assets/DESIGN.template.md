@@ -69,6 +69,8 @@
 - Icon library, stroke weight, optical alignment exceptions: [Record specifics]
 - Geometry contract: target no more than 1 CSS pixel center delta for geometrically centered icon/container/text/row pairs. Document intentional optical offsets, expected axes, selectors, and measured exceptions.
 - Content containment contract: [First/last item and inner-edge clearances for bordered surfaces; documented asymmetry, truncation, and scroll-axis exceptions]
+- Floating overlay contract: [Actual primitive and shared collision policy; default 12px viewport clearance, documented 8-11px narrow-viewport exception, anchor gap, boundary, and edge-attached/full-screen exceptions with reasons]
+- Spatial integrity evidence: [Playwright selectors, per-edge viewport/anchor/content bounds, runtime-instance inventory, computed positioning styles, scroll/clipping checks, theme/locale/viewport matrix, reviewed component screenshots]
 - Symmetry and text metrics: [Inline/block padding pairs, icon/text gap, control line-height, SVG baseline handling, repeated-row alignment]
 - Elevation/border rules: [Actual token values and where depth is appropriate]
 - Intentional platform-native controls: [Which controls, why, and browser evidence]

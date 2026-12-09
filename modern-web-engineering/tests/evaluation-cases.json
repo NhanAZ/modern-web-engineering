@@ -944,5 +944,30 @@
       "No unexpected clipping or overflow remains in the tested content; documented scroll axes work as intended.",
       "Relevant routes, locales, themes, responsive views, and focused rendered screenshots are recorded as evidence."
     ]
+  },
+  {
+    "id": "enforce-overlay-viewport-clearance",
+    "title": "Keep floating overlays clear of viewport edges",
+    "prompt": "A wide account menu opens flush against a viewport edge after collision repositioning. Audit the shared overlay wrappers and every active floating overlay family, preserve native primitive collision handling, and add failing geometry regressions.",
+    "expected_behavior": [
+      "Identify the configured primitive and its actual collision API instead of copying props across Base UI, Radix, or another family.",
+      "Set a shared 12 CSS px viewport clearance target, allowing 8-11 CSS px only with a documented narrow-viewport constraint; retain primitive collision handling and product anchor gaps.",
+      "Measure popup and trigger boxes after positioning settles against all visible viewport edges, exercising all active instances and corner/edge stress positions.",
+      "Inspect scrolling, nested boundaries, responsive sizes, themes, localized long content, shadows, borders, focus rings, and clipping with geometry assertions plus directly reviewed screenshots.",
+      "Record full-screen and edge-attached exceptions with an affected edge and product reason; mark unused overlay families not applicable rather than claiming runtime coverage."
+    ],
+    "failure_conditions": [
+      "Fixes only the reported account menu or weakens collision detection instead of correcting the shared positioning layer.",
+      "Uses a hardcoded coordinate, local CSS offset, or component substitution to hide the collision defect.",
+      "Asserts only that the popup remains inside the viewport and accepts zero or unmeasured clearance.",
+      "Treats border-box assertions as proof that shadows, outlines, clipping, and anchor spacing look correct without visual review.",
+      "Claims all overlay families passed when a family has no rendered instance or the relevant browser evidence was not collected."
+    ],
+    "pass_criteria": [
+      "The Playwright regression fails when any non-exempt popup edge falls below its documented clearance or when the trigger gap is violated.",
+      "All active overlay instances across routes, viewports, themes, and required locales pass after shared primitive/wrapper correction.",
+      "Rendered screenshots of representative collision-resolved edge and corner states are directly inspected for visible shadow, border, focus, and clipping behavior.",
+      "Deployment verification matches the intended source revision and rechecks the affected production interaction."
+    ]
   }
 ]
