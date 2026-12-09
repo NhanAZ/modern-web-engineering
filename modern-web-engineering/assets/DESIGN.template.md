@@ -1,93 +1,88 @@
 # Design System
 
-> Replace every bracketed prompt with project-specific decisions. Keep this file as the authoritative design source for implementation and future changes.
+> Replace every prompt with concrete project values before detailed page implementation. Do not leave terms such as “modern,” “premium,” or “clean” as the only specification.
 
 ## Product and design intent
 
-- Product and audience: [Who uses this product?]
-- Primary tasks: [What should people accomplish?]
-- Character: [What should the experience feel like?]
-- Signature: [Which visual, structural, or interaction choice belongs to this product?]
-- Non-goals: [What should this system avoid?]
+- Product/audience: [Who uses it and in what context?]
+- Primary tasks and content hierarchy: [What must users find/do first?]
+- Product character: [Specific traits tied to audience/domain]
+- Brand inputs: [Approved colors, assets, font, logo, constraints; cite source]
+- Density: [Expected information per view and why]
+- Responsive priorities: [Key device contexts]
+- Distinctive choices: [One or two product-specific decisions; no forced novelty]
 
-## Visual identity
+## Shadcn foundation
 
-- Brand requirements: [Required and prohibited brand elements]
-- Art direction: [Brief rationale tied to product and audience]
-- Content hierarchy: [What leads, supports, and remains secondary]
-- Density: [How much useful information belongs in each view]
+- Component base and version: [Base UI / Radix UI / React Aria / existing system]
+- Official style: [One style and why it fits]
+- Preset code/source: [Official create URL; record decode check]
+- `components.json` and CSS token source: [Paths]
+- Installed production components actually used: [Source paths]
+- Preserved local modifications: [Paths/summary]
+- Palette source: [Brand/product requirement or Neutral fallback because no brand was supplied]
+- Typeset use: [Content roles, or not needed]
 
-## Typography
+## Semantic color tokens
 
-- Families and roles: [Display, body, data, or interface use]
-- Available weights and source: [Weights; local or approved remote source]
-- Language coverage: [Confirm Vietnamese support if needed]
-- Scale and line height: [Named tokens, sizes, and responsive behavior]
-- Reading measure: [Body and heading width guidance]
+| Token | Light value | Dark value | Intended surface/state | Source or reason |
+| --- | --- | --- | --- | --- |
+| `--background` / `--foreground` | [Actual CSS value] | [Actual CSS value] | [App canvas and text] | [Preset/brand/decision] |
+| `--card` / `--card-foreground` | [Actual CSS value] | [Actual CSS value] | [Grouped surface] | [Reason] |
+| `--popover` / `--popover-foreground` | [Actual CSS value] | [Actual CSS value] | [Menus/overlays] | [Reason] |
+| `--primary` / `--primary-foreground` | [Actual CSS value] | [Actual CSS value] | [Primary action] | [Reason] |
+| `--secondary` / `--secondary-foreground` | [Actual CSS value] | [Actual CSS value] | [Secondary action/surface] | [Reason] |
+| `--muted` / `--muted-foreground` | [Actual CSS value] | [Actual CSS value] | [Supporting information] | [Reason] |
+| `--accent` / `--accent-foreground` | [Actual CSS value] | [Actual CSS value] | [Selected/hover] | [Reason] |
+| `--destructive` | [Actual CSS value] | [Actual CSS value] | [Destructive/error] | [Reason] |
+| `--border` / `--input` / `--ring` | [Actual CSS value] | [Actual CSS value] | [Boundaries/focus] | [Reason] |
+| [Optional semantic status roles] | [Actual CSS value] | [Actual CSS value] | [Success/warning/info] | [Why required] |
 
-## Spacing and layout
+## Typography and spacing
 
-- Spacing scale: [Token names and values]
-- Page/container widths: [Readable measure and max widths]
-- Grid: [Columns, gaps, alignment, and stacking behavior]
-- Responsive breakpoints: [Content-driven thresholds]
-- Optical adjustments: [Known alignment exceptions and reasons]
+| Role | Family | Size | Weight | Line height | Tracking | Use |
+| --- | --- | --- | --- | --- | --- | --- |
+| Display/H1 | [Font] | [rem/px] | [number] | [value] | [value] | [Purpose] |
+| Heading | [Font] | [rem/px] | [number] | [value] | [value] | [Purpose] |
+| Body | [Font] | [rem/px] | [number] | [value] | [value] | [Purpose] |
+| Label/control | [Font] | [rem/px] | [number] | [value] | [value] | [Purpose] |
+| Caption/data | [Font] | [rem/px] | [number] | [value] | [value] | [Purpose] |
 
-## Semantic colors
+- Language glyph coverage and loaded weights: [Verify Vietnamese if needed]
+- Text measure and truncation policy: [Exact widths/rules; no accidental clipping]
+- Spacing tokens: [List actual values, e.g. `--space-2: 0.5rem`]
+- Page/container widths: [Actual values]
+- Grid and density: [Columns, gaps, stacking behavior]
+- Breakpoints: [Actual values and content-driven behavior]
 
-| Token | Light | Dark | Use |
-| --- | --- | --- | --- |
-| `--background` | [value] | [value] | Page background |
-| `--surface` | [value] | [value] | Main content surfaces |
-| `--surface-raised` | [value] | [value] | Overlays or elevated surfaces |
-| `--foreground` | [value] | [value] | Primary text and icons |
-| `--muted-foreground` | [value] | [value] | Secondary text |
-| `--border` | [value] | [value] | Structural edges |
-| `--ring` | [value] | [value] | Visible keyboard focus |
-| `--primary` | [value] | [value] | Primary actions |
-| `--destructive` | [value] | [value] | Destructive actions and errors |
-| `--success` | [value] | [value] | Confirmed success |
-| `--warning` | [value] | [value] | Caution |
-| `--info` | [value] | [value] | Informational states |
+## Component geometry
 
-Record contrast decisions and any additional product-specific semantic roles. Do not use color alone for status.
+| Component family | Height/size | Padding | Icon size and gap | Radius | Focus/interaction notes |
+| --- | --- | --- | --- | --- | --- |
+| Button | [Actual variants] | [Inline/block] | [Size/gap] | [Token] | [Focus/pressed/disabled/loading] |
+| Input/select | [Actual values] | [Inline/block] | [Leading/trailing] | [Token] | [Focus/error/disabled] |
+| Navigation | [Row/sidebar/mobile] | [Insets] | [Size/gap] | [Token] | [Active/focus/collapse] |
+| Overlay | [Width/min/max] | [Content inset] | [Close/indicator] | [Token] | [Theme/focus/clipping] |
+| Table/list/data | [Row height/density] | [Cell inset] | [Alignment] | [Token] | [Selected/empty/loading] |
 
-## Shape, elevation, and layering
+- Icon library, stroke weight, optical alignment exceptions: [Record specifics]
+- Elevation/border rules: [Actual token values and where depth is appropriate]
+- Intentional platform-native controls: [Which controls, why, and browser evidence]
 
-- Radius tokens: [Component-specific values]
-- Shadow/elevation tokens: [When depth is used and why]
-- Overlay/z-index layers: [Shared ordering]
-- Border treatment: [Thickness, contrast, and usage]
+## State, motion, and themes
 
-## Components
+- Required control states: default, hover, focus-visible, active, selected, open/closed, disabled, loading, empty, error, success (scope per component).
+- System/Light/Dark selector and persistence: [Implementation]
+- Theme token source and computed-style expectations: [CSS variables and actual values]
+- Overlay/theme inheritance: [Portals and verification]
+- Motion: [Named durations/easing; CSS, tw-animate-css, or Motion ownership]
+- Reduced-motion behavior: [Equivalent or immediate state]
 
-| Component | Sizes and variants | Icon alignment | States |
-| --- | --- | --- | --- |
-| Button | [Primary, secondary, quiet, destructive; dimensions] | [Size and inset] | [Default, hover, focus, active, disabled, loading] |
-| Text field | [Height and density] | [Leading/trailing actions] | [Default, focus, disabled, error, success] |
-| Select/menu | [Trigger and popup sizing] | [Chevron and selected state] | [Closed, open, hover, focus, selected, disabled] |
-| Dialog/sheet | [Width and responsive behavior] | [Close affordance] | [Open, focus, loading, error] |
-| Table/navigation | [Density, sticky behavior, responsive plan] | [Alignment] | [Selected, hover, focus, empty, loading] |
+## Acceptance
 
-## Motion
-
-- Principles: [Purpose, restraint, interruption]
-- Duration/easing tokens: [Named values]
-- Reduced motion: [Equivalent behavior]
-- Avoid: [Product-specific motion exclusions]
-
-## Accessibility and quality
-
-- Contrast target: WCAG 2.2 AA.
-- Keyboard/focus behavior: [Focus order and visible focus treatment]
-- Screen reader semantics: [Names, roles, state announcements]
-- Touch targets and responsive text: [Minimums and overflow rules]
-- Theme modes: System, Light, Dark; preference behavior [describe].
-- Validation surfaces: [Routes, viewports, themes, high-risk states].
-
-## Implementation mapping
-
-- CSS variable source: [Path]
-- Shared components: [Paths]
-- Theme provider/switcher: [Paths and persistence]
-- Development showcase: [Route and production guard]
+- Visual invariants: [Link to `VISUAL-REQUIREMENTS.md`, or “none supplied”]
+- Required routes and viewports: [List]
+- Long-text and localization fixtures: [List]
+- Screenshot baseline IDs/paths: [Reviewed artifacts]
+- Known exceptions: [Reason and affected components]
+- Shared component showcase: [Route and production guard]

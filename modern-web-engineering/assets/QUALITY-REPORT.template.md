@@ -5,6 +5,9 @@
 - Date: [YYYY-MM-DD]
 - Changes: [Concise summary]
 - Design source: [Path to DESIGN.md]
+- Visual requirements: [Path to VISUAL-REQUIREMENTS.md or none supplied]
+- shadcn project context (when applicable): [Configured base, style, and `shadcn info --json` evidence]
+- Preset code/source (when used): [Official Create URL and `preset decode` result]
 
 ## Gate results
 
@@ -15,10 +18,16 @@
 | Components | [Status] | [Controls/states inspected] |
 | Theme | [Status] | [System/Light/Dark, persistence, portals] |
 | Functionality | [Status] | [Routes and flows; parity spec if REBUILD] |
-| Browser | [Status] | [Browser, viewports, console/network, screenshot review] |
+| Interaction | [Status] | [Actions, keyboard, states, forms, overlays] |
+| Responsive | [Status] | [Viewports and long-content cases] |
+| Browser/runtime | [Status] | [Reachability, console/network errors, environment] |
+| Visual | [Status] | [Inspected screenshot paths and invariant IDs reviewed] |
+| Visual regression | [Status] | [Routes/components, viewport/theme/font/fixture, baseline diff review] |
 | Accessibility | [Status] | [Keyboard, focus, labels, contrast, motion] |
 | Technical | [Status] | [Build/lint/type-check/existing test command and result] |
 | Performance | [Status] | [Lab or field method, route, environment] |
+
+Each row needs evidence from that category. Source or DOM checks do not establish visual PASS; screenshots do not establish functional PASS. Mark unsupported or missing evidence NOT VERIFIED or BLOCKED.
 
 ## Important changes and findings
 
@@ -32,6 +41,6 @@
 
 - Functional specification: [Path]
 - Independent design context: [Used / unavailable and how stages were separated]
-- Three concepts considered: [Short structural summaries]
+- Alternative structures considered (when requirements left material choices open): [Options and reason for selection, or why none was needed]
 - Parity evidence: [Flows/tests]
 - Old UI replacement status: [Retained / replaced after gates]

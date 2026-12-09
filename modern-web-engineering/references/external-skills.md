@@ -1,16 +1,24 @@
-# Optional External Skills
+# External Skills
 
-Read [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) before installing or invoking a referenced skill. It records reviewed scope, license observations, compatibility, and execution caveats. Recheck upstream before use because source, licenses, dependencies, hooks, and host support can change.
+The master skill works by itself. External skills are optional task-specific references, not dependencies and not a substitute for checking current official sources.
 
-Use external skills as optional specialists, not as a replacement for the master workflow. Load one relevant specialist per phase. Never load several competing design-system skills together. Do not execute an installer, hook, CLI, or script until its source, affected paths, network behavior, and expected side effects have been reviewed. Do not copy their text or source into this repository.
+## Technical authority: official shadcn skill
 
-Recommended routing:
+The [official shadcn skill](https://github.com/shadcn-ui/ui/tree/main/skills/shadcn) is the preferred technical companion for projects using shadcn/ui. It reads `components.json`, documents current CLI and registry workflows, and links to base-specific composition rules. If it is available, load it with only the relevant rule files. If it is absent, follow [shadcn-ecosystem.md](shadcn-ecosystem.md), use the project’s shadcn CLI context/docs or official documentation, and continue without installing anything.
 
-- Art direction: Taste Skill or Anthropic Frontend Design, selectively and before implementation.
-- Product-app consistency: Interface Design only for interactive product UI, not marketing pages; isolate from legacy visuals during REBUILD.
-- Researching patterns or one-component variants: UI/UX Pro Max or Variate only when the project's need justifies their extra tooling.
-- Motion: one focused Emil animation skill after the core interface is established.
-- Finish/audit: Impeccable or Hallmark, one at a time, after implementation. Inspect and manually judge each result.
-- Vercel guidelines: fetch and review the current rule source only when a scoped UI audit benefits from it; use this package's guidance offline.
+Do not copy or vendor the upstream skill. The `shadcn-ui/ui` repository is MIT licensed; this package links to it and does not redistribute its skill source. See [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
 
-No optional skill may override the user's brief, project constraints, functional requirements, security, accessibility, or verified evidence. If unavailable, continue with this package’s built-in principles.
+The master skill controls product requirements, execution mode, art direction, accessibility, security, and evidence gates. The official shadcn source controls shadcn component APIs, composition, presets, CLI behavior, and base-specific implementation. Optional skills cannot override either source.
+
+## Optional specialist skills
+
+Use at most one specialist skill for the current phase. Check its source, current license, dependencies, hooks, network behavior, and compatibility before installing or executing it. Do not install it automatically.
+
+| Skill | Use when | Boundary |
+| --- | --- | --- |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | Early art direction needs structured exploration beyond the product brief. | Use only for direction; do not import its hooks or fixed visual rules without review. |
+| [Emil Kowalski Skills](https://github.com/emilkowalski/skills) | Motion and micro-interactions are a substantial part of the requested work. | Load only the relevant animation skill after layout and interaction states are established. |
+| [Impeccable](https://github.com/pbakaus/impeccable) | A late-stage polish pass or visual language critique is requested. | Review its CLI, hooks, downloads, and telemetry behavior first; keep its changes within scope. |
+| [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | A targeted web-interface quality review is requested or needed. | Use its current source only; retain this package’s browser evidence gates if unavailable. |
+
+When two optional skills overlap, choose the one closest to the phase and skip the other. Never load the full set just because it is installed.

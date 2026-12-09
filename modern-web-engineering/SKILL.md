@@ -1,51 +1,49 @@
 ---
 name: modern-web-engineering
-description: Build, rebuild, refine, redesign, or audit production-ready websites and web applications. Use for frontend implementation, complete UI rebuilds, responsive design systems, component engineering, or comprehensive browser-based UI quality work.
+description: Build or rebuild production web interfaces, design systems, and accessible responsive applications. Use for new websites, complete frontend replacements, UI implementation, and evidence-based browser quality work.
 ---
 
 # Modern Web Engineering
 
-Build usable, distinctive, production-ready web experiences. Preserve product behavior while making deliberate presentation choices. A successful build, polished mockup, or screenshot alone is not completion.
+Build the requested product, preserve its behavior, and verify the rendered interface. Compilation alone does not establish visual or functional quality.
 
 ## Workflow
 
-1. Choose one mode from [execution-modes.md](references/execution-modes.md). Treat an explicit request to rebuild the whole frontend as **REBUILD**.
-2. Inspect the repository, current changes, product requirements, and existing stack before editing. Preserve working behavior and uncommitted user changes.
-3. Read only the relevant references. Read [preferred-stack.md](references/preferred-stack.md) before adding technology; keep an existing compatible stack and verify current official docs before version or compatibility decisions.
-4. Establish product intent and a design direction before coding. For REBUILD, follow [clean-slate-rebuild.md](references/clean-slate-rebuild.md) before looking at old visual decisions as design guidance.
-5. Create or update `DESIGN.md`, build shared foundations first, then implement complete pages and real interactions. Use [component-engineering.md](references/component-engineering.md) and the other references linked there as needed.
-6. Run an anti-slop and design consistency review. Use [external-skills.md](references/external-skills.md) only when an optional upstream skill is relevant and its current behavior has been reviewed.
-7. Validate the running product in a browser. Follow [browser-validation.md](references/browser-validation.md), then complete [quality-gates.md](references/quality-gates.md). Fix defects at their shared root cause and recheck affected flows.
-8. Report what changed, what was verified, and each blocked or unverified gate. Never claim a test, browser review, metric, or functional parity result without evidence.
+1. Choose one primary mode from [execution-modes.md](references/execution-modes.md). A complete frontend replacement is **REBUILD**.
+2. Inspect the repository, instructions, working tree, routes, contracts, stack, and actual installed UI components. Preserve user changes and compatible architecture.
+3. For shadcn work, use [shadcn-ecosystem.md](references/shadcn-ecosystem.md). The official shadcn skill and current docs govern shadcn APIs; this skill governs product intent and validation.
+4. Record users, tasks, content, brand constraints, and layout density. If a visual reference is supplied, classify it and preserve its acceptance requirements using [visual-references.md](references/visual-references.md).
+5. Establish specific project tokens and component dimensions in `DESIGN.md` before building shared UI. For REBUILD, complete a functional spec and independent design stage first.
+6. Implement complete routes and interactions with the existing component system. Read only relevant references; fix shared causes at their source.
+7. Review anti-slop signals as contextual warnings, not bans. Keep patterns that serve product needs; remove unsupported defaults. See [anti-slop.md](references/anti-slop.md).
+8. Run technical, functional, interaction, accessibility, responsive, theme, visual, and performance checks as separate evidence classes. Use [browser-validation.md](references/browser-validation.md) and [quality-gates.md](references/quality-gates.md).
+9. Report each gate with evidence and a status. Never claim visual PASS without an inspected rendered result or functional PASS without exercised behavior.
 
-## Mode routing
+## Modes
 
-- **CREATE:** New website or application. Establish requirements and a fresh design system.
-- **REFINE:** Improve selected details while preserving the established system and primary layout.
-- **REDESIGN:** Change hierarchy, layout, or flows while retaining suitable parts of the current system.
-- **REBUILD:** Replace the complete presentation layer through the clean-slate protocol; preserve product behavior and contracts.
-- **AUDIT:** Find and fix requested UI/UX, accessibility, responsive, motion, consistency, or performance defects. Keep scope bounded; do not redesign unrelated areas.
+- **CREATE:** Build a new website or application from requirements.
+- **REFINE:** Fix or polish scoped details while preserving the established system and main structure.
+- **REDESIGN:** Change hierarchy, layout, or flows while retaining useful product behavior and compatible parts.
+- **REBUILD:** Replace the complete presentation layer while preserving product behavior and contracts.
+- **AUDIT:** Find and repair scoped interface defects without unrelated redesign.
 
-## Shared requirements
+## Shared rules
 
-- Prefer a product-specific visual identity over familiar templates. The default direction is modern functional minimalism with intentional density, strong hierarchy, and restrained detail; adapt it to the product.
-- Use the project’s `DESIGN.md` as its design authority. For a REBUILD, author a new one from the independent design phase; do not inherit the old visual system.
-- Use shadcn/ui as the primary component system when starting fresh. Check actual rendered and source-used components, including spacing, alignment, focus, open/selected states, portals, clipping, and theme. A package dependency alone proves nothing.
-- Design Light and Dark themes to equal quality. Support System, Light, and Dark selection, prevent theme flash, and inspect portaled content in both themes.
-- Prefer native CSS for simple motion and Motion for interactions that need it. Respect reduced motion and keep controls immediately responsive.
-- Use semantic HTML, target WCAG 2.2 AA, design mobile through desktop, and keep server-side authorization and validation intact.
-- Write product UI copy in the language the user requests. Keep code identifiers, comments, and technical documentation in English unless the project already requires a different convention.
-- Keep implementation static-first where compatible, reduce client JavaScript, and avoid redundant dependencies. Do not force static export when runtime behavior requires a server.
-- Use actual browser evidence: interact with the product, inspect console/network failures, capture and view screenshots, then fix visual and functional defects.
+- Follow explicit product, brand, and approved reference requirements. Do not weaken them during planning or implementation.
+- Make `DESIGN.md` a concrete contract: actual token values, typography, spacing, control sizes, icon metrics, themes, and responsive rules.
+- For a new project with no brand direction, start from the verified Base UI/Nova/Neutral/Geist/Lucide preset. A preset is a starting point, not a mandate for projects with established identity.
+- Do not choose or reject a palette by trend. Derive brand colors from approved inputs; use semantic tokens and verify their computed values and rendered surfaces.
+- Use shadcn/ui as the primary component system for new React work. Keep an existing compatible system and avoid overlapping libraries.
+- Preserve usable conventions and avoid novelty for its own sake. Minimalism must retain needed content, actions, and information density.
+- Use semantic HTML, keyboard access, visible focus, reduced motion, and WCAG 2.2 AA as the target. Prefer static rendering when compatible; preserve server-side authorization and input validation.
+- Keep source and documentation in English. Write product copy in the requested language.
 
 ## Reference routing
 
-- [Execution modes](references/execution-modes.md): choose scope and outputs.
-- [Clean-slate rebuild](references/clean-slate-rebuild.md): required for REBUILD.
-- [Preferred stack](references/preferred-stack.md): new projects, dependency changes, and deployment choices.
-- [Design direction](references/design-direction.md) and [design system](references/design-system.md): all design work.
-- [Component engineering](references/component-engineering.md): shared controls, states, and showcase.
-- [Anti-slop](references/anti-slop.md): creation review and visual audit.
-- [Theming](references/theming.md), [motion](references/motion.md), and [accessibility](references/accessibility.md): when implementing those concerns.
-- [Performance](references/performance.md) and [security](references/security.md): when affected by scope or architecture.
-- [Browser validation](references/browser-validation.md) and [quality gates](references/quality-gates.md): required before completion.
+- [Shadcn ecosystem](references/shadcn-ecosystem.md): official skill, CLI, project context, presets, styles, and component APIs.
+- [Preferred stack](references/preferred-stack.md): new-project defaults and compatibility decisions.
+- [Execution modes](references/execution-modes.md) and [clean-slate rebuild](references/clean-slate-rebuild.md): scope and legacy behavior separation.
+- [Design direction](references/design-direction.md), [design system](references/design-system.md), and [visual references](references/visual-references.md): tokens, identity, and reference fidelity.
+- [Component engineering](references/component-engineering.md), [anti-slop](references/anti-slop.md), [theming](references/theming.md), and [motion](references/motion.md): UI implementation and review.
+- [Accessibility](references/accessibility.md), [performance](references/performance.md), and [security](references/security.md): scoped engineering checks.
+- [Browser validation](references/browser-validation.md) and [quality gates](references/quality-gates.md): independent evidence before completion.

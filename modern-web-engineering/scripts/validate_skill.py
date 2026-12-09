@@ -20,12 +20,53 @@ EXPECTED_CASE_FIELDS = {
     "failure_conditions",
     "pass_criteria",
 }
+REQUIRED_EVALUATION_IDS = {
+    "create-marketing-site",
+    "create-saas-dashboard",
+    "rebuild-legacy-frontend",
+    "audit-ai-slop",
+    "detect-native-dropdown",
+    "detect-padding-icon-alignment",
+    "detect-theme-inconsistency",
+    "detect-overlapping-libraries",
+    "reject-rebuild-reskin",
+    "reject-unverified-completion",
+    "follow-official-shadcn-context",
+    "verify-official-shadcn-preset",
+    "choose-one-shadcn-style",
+    "use-typeset-and-i18n-conditionally",
+    "avoid-unrequested-green-palette",
+    "avoid-generic-beige-editorial",
+    "choose-layout-from-product-content",
+    "reject-card-inception",
+    "remove-decorative-copy-and-status",
+    "verify-rendered-theme-tokens",
+    "preserve-visual-invariants",
+    "separate-visual-and-functional-pass",
+    "responsive-and-long-copy-contract",
+    "vietnamese-text-expansion",
+    "interaction-state-coverage",
+    "reject-fake-functionality",
+    "respect-external-skill-boundaries",
+    "risk-based-limited-context-workflow",
+    "automate-deterministic-ui-contracts",
+    "choose-components-by-intent",
+    "verify-overlay-anchor-geometry",
+    "review-component-level-screenshots",
+    "measure-documented-icon-and-row-contracts",
+    "retain-contextual-ui-patterns",
+    "preserve-locale-options-and-long-copy",
+    "inspect-actual-theme-tokens-and-overlays",
+    "separate-measured-and-subjective-quality",
+}
 REQUIRED_FILES = [
     "SKILL.md",
     "README.md",
+    "IMPROVEMENT-REPORT.md",
     "LICENSE",
     "agents/openai.yaml",
     "references/preferred-stack.md",
+    "references/shadcn-ecosystem.md",
     "references/execution-modes.md",
     "references/clean-slate-rebuild.md",
     "references/design-direction.md",
@@ -44,6 +85,9 @@ REQUIRED_FILES = [
     "assets/AGENTS.template.md",
     "assets/FUNCTIONAL-SPEC.template.md",
     "assets/QUALITY-REPORT.template.md",
+    "assets/shadcn-default-preset.json",
+    "assets/VISUAL-REQUIREMENTS.template.md",
+    "assets/ui-regression.spec.ts.template",
     "tests/evaluation-cases.json",
     "tests/evaluation-protocol.md",
 ]
@@ -71,12 +115,18 @@ def check_frontmatter(errors: list[str]) -> None:
     description_match = re.search(r"^description:\s*(\S.*)$", frontmatter, re.MULTILINE)
     if not name_match:
         errors.append("SKILL.md frontmatter needs a lowercase name")
+    elif len(name_match.group(1)) > 64:
+        errors.append("SKILL.md name exceeds 64 characters")
+    elif name_match.group(1).startswith("-") or name_match.group(1).endswith("-"):
+        errors.append("SKILL.md name cannot start or end with a hyphen")
     elif name_match.group(1) != ROOT.name:
         errors.append(f"Skill name {name_match.group(1)!r} must match folder {ROOT.name!r}")
     if not description_match:
         errors.append("SKILL.md frontmatter needs a non-empty description")
     elif len(description_match.group(1)) > 1024:
         errors.append("SKILL.md description exceeds 1024 characters")
+    elif not re.search(r"\bUse (?:for|when)\b", description_match.group(1), re.IGNORECASE):
+        errors.append("SKILL.md description must state when the skill should be used")
     if len(lines) > 500:
         errors.append(f"SKILL.md has {len(lines)} lines; maximum is 500")
 
@@ -91,7 +141,7 @@ def check_required_files(errors: list[str]) -> None:
 
 
 def check_local_markdown_links(errors: list[str]) -> None:
-    markdown_files = [ROOT / "README.md", SKILL_PATH]
+    markdown_files = [ROOT / "README.md", ROOT / "IMPROVEMENT-REPORT.md", SKILL_PATH]
     markdown_files.extend((ROOT / "references").glob("*.md"))
     markdown_files.extend((ROOT / "assets").glob("*.md"))
     markdown_files.extend((ROOT / "tests").glob("*.md"))
@@ -122,8 +172,8 @@ def check_evaluation_cases(errors: list[str]) -> None:
         errors.append(f"Evaluation case JSON is invalid: {exc}")
         return
 
-    if not isinstance(cases, list) or len(cases) < 10:
-        errors.append("Evaluation suite must contain at least 10 cases")
+    if not isinstance(cases, list) or len(cases) < len(REQUIRED_EVALUATION_IDS):
+        errors.append(f"Evaluation suite must contain at least {len(REQUIRED_EVALUATION_IDS)} cases")
         return
 
     seen_ids: set[str] = set()
@@ -142,11 +192,88 @@ def check_evaluation_cases(errors: list[str]) -> None:
             errors.append(f"Duplicate evaluation id: {case['id']}")
         else:
             seen_ids.add(case["id"])
+        for field in ("title", "prompt"):
+            if not isinstance(case[field], str) or not case[field].strip():
+                errors.append(f"{label} needs non-empty {field} text")
         for field in ("expected_behavior", "failure_conditions", "pass_criteria"):
             if not isinstance(case[field], list) or not case[field] or not all(
                 isinstance(item, str) and item.strip() for item in case[field]
             ):
                 errors.append(f"{label} needs a non-empty string list for {field}")
+
+    missing_ids = REQUIRED_EVALUATION_IDS - seen_ids
+    if missing_ids:
+        errors.append(f"Evaluation suite is missing required regression cases: {', '.join(sorted(missing_ids))}")
+
+
+def check_shadcn_default_preset(errors: list[str]) -> None:
+    preset_path = ROOT / "assets" / "shadcn-default-preset.json"
+    if not preset_path.is_file():
+        return
+    try:
+        preset = json.loads(preset_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"shadcn default preset JSON is invalid: {exc}")
+        return
+
+    if not isinstance(preset, dict):
+        errors.append("shadcn default preset must be a JSON object")
+        return
+
+    expected_values = {
+        "style": "nova",
+        "baseColor": "neutral",
+        "theme": "neutral",
+        "chartColor": "neutral",
+        "font": "geist",
+        "fontHeading": "inherit",
+        "iconLibrary": "lucide",
+        "radius": "default",
+        "menuAccent": "subtle",
+        "menuColor": "default",
+    }
+    values = preset.get("values")
+    if values != expected_values:
+        errors.append("shadcn default preset values do not match the verified official configuration")
+    if preset.get("base") != "base":
+        errors.append("shadcn default preset must record Base UI as base='base'")
+    if preset.get("template") != "next":
+        errors.append("shadcn default preset must record the Next.js template separately")
+    code = preset.get("code")
+    if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9]{4}", code):
+        errors.append("shadcn default preset must include a four-character generated preset code")
+    elif preset.get("url") != f"https://ui.shadcn.com/create?preset={code}":
+        errors.append("shadcn default preset URL must match its generated code")
+    if "preset decode" not in str(preset.get("verifiedWith", "")):
+        errors.append("shadcn default preset must record verification with the official preset decode command")
+
+
+def check_ui_regression_template(errors: list[str]) -> None:
+    template_path = ROOT / "assets" / "ui-regression.spec.ts.template"
+    if not template_path.is_file():
+        return
+    source = template_path.read_text(encoding="utf-8")
+    required_probes = {
+        "Playwright screenshot assertions": "toHaveScreenshot",
+        "computed semantic tokens": "--background",
+        "horizontal overflow": "scrollWidth",
+        "marked text-fit checks": 'data-visual-check="fit"',
+        "touch-target checks": 'data-visual-check="touch-target"',
+        "overlay keyboard dismissal": 'page.keyboard.press("Escape")',
+        "overlay surface token check": "surfaceToken",
+        "console error check": "consoleErrors",
+        "failed network request check": "failedRequests",
+        "HTTP error response check": "badResponses",
+        "overlay anchor geometry": "minimumAnchorGap",
+        "rendered popup side": 'getAttribute("data-side")',
+        "component-level screenshot assertions": "-surface.png",
+        "trigger and popup screenshot": "-anchor.png",
+        "documented icon inset assertion": "minimumInset",
+        "documented row alignment assertion": "target.tolerance",
+    }
+    for label, probe in required_probes.items():
+        if probe not in source:
+            errors.append(f"UI regression template is missing {label}")
 
 
 def main() -> int:
@@ -155,6 +282,8 @@ def main() -> int:
     check_required_files(errors)
     check_local_markdown_links(errors)
     check_evaluation_cases(errors)
+    check_shadcn_default_preset(errors)
+    check_ui_regression_template(errors)
 
     if errors:
         print("Skill validation failed:")
@@ -164,7 +293,11 @@ def main() -> int:
 
     line_count = len(SKILL_PATH.read_text(encoding="utf-8").splitlines())
     case_count = len(json.loads((ROOT / "tests" / "evaluation-cases.json").read_text(encoding="utf-8")))
-    print(f"Skill validation passed: {len(REQUIRED_FILES)} required files, {case_count} evaluation cases, SKILL.md {line_count}/500 lines.")
+    print(
+        f"Skill validation passed: {len(REQUIRED_FILES)} required files, "
+        f"{case_count} evaluation cases with required regression coverage, "
+        f"SKILL.md {line_count}/500 lines."
+    )
     return 0
 
 

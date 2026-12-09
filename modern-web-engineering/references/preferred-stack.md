@@ -10,9 +10,14 @@ Choose technology to fit product behavior. Before implementation, check the offi
 | Language | TypeScript | Use strict checking for application code when feasible. |
 | Rendering | Static generation/export first | Choose static output when routes/data can be built ahead of time. Use a runtime for dynamic rendering, authenticated server behavior, or APIs. |
 | UI components | shadcn/ui | The primary component system. Install or generate only components used by the product; inspect the resulting source. |
-| Styling | Tailwind CSS | Pair with CSS custom properties and semantic tokens. Respect the project’s existing version/configuration. |
-| Animation | Native CSS, then Motion | CSS for simple state transitions; Motion for complex orchestration, gestures, or layout transitions. |
+| Styling | Tailwind CSS v4 | Use the official shadcn Tailwind v4 integration and semantic CSS variables for new projects. Keep a compatible existing Tailwind version unless migration is required. |
+| Component primitives | Base UI through shadcn/ui | Use Base UI as the new-project default. Preserve the configured Base UI, Radix UI, or React Aria base in an existing project; do not mix primitive APIs. |
+| Typography | Geist | Use the official shadcn font setup. Verify actual language glyph coverage, weights, wrapping, and layout before release. |
+| Long-form typography | shadcn/typeset | Use for rendered Markdown, documentation, articles, or other long-form content when its owned CSS file and presets fit the project. |
+| Component animation | tw-animate-css | Use for component enter/exit recipes when compatible with the current shadcn setup. Do not add `tailwindcss-animate` as a duplicate. |
+| Advanced animation | Motion | Use for gestures, layout transitions, or coordinated state changes. Prefer native CSS and the component animation system for simpler effects. |
 | Icons | Lucide | Use icons with a clear affordance or meaning. Keep icon size and alignment systematic. |
+| Internationalization | next-intl | Add when the product requires multiple locales or localized routing. Do not impose i18n on a single-language product. |
 | Dynamic backend | Convex | Prefer when its reactive document/data model fits the product’s queries, mutations, and deployment needs. |
 | Relational backend | PostgreSQL, preferably Neon | Prefer for relational constraints, joins, transactions, or SQL ecosystem requirements. Integrate with the selected Next.js runtime. |
 | Authentication | Better Auth | Add only when account/session behavior is required. Preserve existing authentication if it works. |
@@ -40,8 +45,9 @@ Choose technology to fit product behavior. Before implementation, check the offi
 
 - [Agent Skills specification](https://agentskills.io/specification)
 - [Next.js support policy](https://nextjs.org/support-policy), [static exports](https://nextjs.org/docs/app/guides/static-exports), and [deployment](https://nextjs.org/docs/app/getting-started/deploying)
-- [shadcn/ui Next.js installation](https://ui.shadcn.com/docs/installation/next), [theming](https://ui.shadcn.com/docs/theming), and [component registry](https://ui.shadcn.com/docs/registry)
-- [Tailwind CSS documentation](https://tailwindcss.com/docs)
+- [shadcn ecosystem reference](shadcn-ecosystem.md), [Next.js installation](https://ui.shadcn.com/docs/installation/next), [components](https://ui.shadcn.com/docs/components), [theming](https://ui.shadcn.com/docs/theming), and [registry](https://ui.shadcn.com/docs/registry)
+- [Tailwind CSS v4](https://ui.shadcn.com/docs/tailwind-v4) and [Tailwind CSS documentation](https://tailwindcss.com/docs)
+- [shadcn typeset](https://ui.shadcn.com/docs/typeset), [Geist](https://vercel.com/font), [tw-animate-css](https://github.com/Wombosvideo/tw-animate-css), and [next-intl](https://next-intl.dev)
 - [Motion documentation](https://motion.dev/docs)
 - [Lucide documentation](https://lucide.dev/guide/packages/lucide-react)
 - [Convex documentation](https://docs.convex.dev/)

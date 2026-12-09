@@ -12,7 +12,7 @@ Do not put old layout descriptions, CSS, screenshots, color/type values, or visu
 
 Use a genuinely fresh context or independent design agent when the host supports one. Give it only the completed functional spec, audience and brand requirements, new references, and real technical constraints. Do not give it old UI source, screenshots, layout notes, CSS, themes, or the old `DESIGN.md`.
 
-Explore at least three concepts with materially different page structure, hierarchy, and navigation or interaction model. A palette or font change alone is not a new concept. Compare usability, originality, information architecture, responsive behavior, and product identity; choose and record a reasoned direction. Keep familiar interaction patterns where they remain usable.
+Explore alternative structures when product requirements leave meaningful design choices unresolved. For large or ambiguous products, compare a small number of materially different concepts across hierarchy, navigation, responsive behavior, usability, and product identity. A palette or font change alone is not a structural alternative. Do not spend time generating options when requirements already determine the right structure, and do not force novelty at the expense of familiar, useful patterns.
 
 If isolated context is unavailable, record that limit in the work log or final report. Separate the analysis and design files and work in distinct stages; minimize old visual material in the design phase. Do not claim independent-context isolation that did not happen.
 

@@ -1,17 +1,30 @@
 # Quality Gates
 
-Do not report completion until required gates have evidence. Use **PASS**, **FAIL**, **BLOCKED**, or **NOT VERIFIED** for each category. A blocked environment is a limitation, not a pass.
+Keep these evidence classes independent. Use **PASS**, **FAIL**, **BLOCKED**, **NOT VERIFIED**, or **NOT APPLICABLE** for each required category. Missing evidence is not a pass.
 
-| Gate | Minimum evidence |
+| Gate | Minimum evidence for PASS |
 | --- | --- |
-| Architecture | Supported compatible technology; no unnecessary overlap; no out-of-scope migration. |
-| Design | Product-specific identity, coherent hierarchy, responsive behavior, no unsupported visual defaults. In REBUILD, structural independence from the old UI. |
-| Components | Actual production controls inspected; padding/alignment, icons, state treatment, focus, portal layering, theme, and clipping checked. |
-| Theme | System, Light, and Dark preferences work, persist, avoid flash, and cover overlays and states. |
-| Functionality | Important routes, flows, forms, permissions, and business rules still work; no fake controls. REBUILD includes parity against `FUNCTIONAL-SPEC.md`. |
-| Browser | Running app, console/network review, key interactions, desktop/tablet/mobile, both themes, and visually inspected screenshots. |
-| Accessibility | Semantic/keyboard/focus/label/contrast/reduced-motion and responsive checks for scoped surfaces. |
-| Technical | Run applicable build, lint, type-check, and existing relevant tests. Report command and result accurately. |
-| Performance | Measure when environment and scope permit; label results as lab or field and avoid unsupported claims. |
+| Architecture | Compatible stack and APIs; no unjustified overlap, migration, contract, or security change. |
+| Design contract | Concrete `DESIGN.md` values are populated and implemented. Approved `VISUAL-REQUIREMENTS.md` invariants remain intact or have documented, approved deviations. |
+| Components | Semantic component choice fits the user intent; actual shared production components and risky states inspected; computed geometry (including trigger/popup relationship and documented icon inset), theme, alignment, focus, portal, and clipping match the design contract. Reviewed component-level screenshots exist for the high-risk controls. |
+| Functionality | Critical routes and actions exercised with observable outcomes; no fake enabled controls. REBUILD parity is checked against `FUNCTIONAL-SPEC.md`. |
+| Interaction | Pointer and keyboard flows, open/close, validation, selection, disabled/loading/error states tested where supported. |
+| Theme | System/Light/Dark selection, persistence, refresh, semantic tokens, overlays, and representative states work in the actual browser. |
+| Responsive | Actual browser checks at required viewports, with long/translated copy where relevant; no unintended overflow, clipping, overlap, or unusable targets. |
+| Accessibility | Semantic names/roles, keyboard/focus order, contrast, reduced motion, zoom/text scaling and automated checks reviewed. Automated scans alone do not prove conformance. |
+| Visual | Rendered screenshot opened and human-reviewed at the required route/state/viewport. When a reference exists, every acceptance invariant is compared against it. |
+| Visual regression | Reviewed Playwright baseline/diff for critical routes and shared components under controlled viewport, theme, fonts, and fixture data. Never auto-accept a baseline to mask change. |
+| Technical | Applicable build, lint, type check, and existing tests run; command and output recorded. |
+| Browser/runtime | App reachable; console, page exceptions, and failed network requests reviewed. |
+| Performance | Measured when scope/environment permit; route, method, viewport, and lab/field status recorded. |
 
-For each gate record status, evidence, and the remaining limitation. Do not add tests unrelated to the product; use existing checks first and add targeted coverage when the user’s requirements or a confirmed regression warrant it. Never fabricate passing output or claim WCAG/CWV compliance from a single automated scan or local run.
+## Evidence boundaries
+
+- Build/lint/type-check/source/DOM evidence may support Technical or Architecture; it does not satisfy Visual, Interaction, or Functional.
+- Accessibility results do not prove screenshot fidelity. A screenshot does not prove keyboard or business behavior.
+- A screenshot capture is only an artifact; it is not visual review. A reviewed screenshot must match its intended reference/baseline conditions.
+- A named UI component in source does not prove the production component renders or is styled correctly. Inspect the actual component and computed styles.
+- A measured popup that fits the viewport is not proof of visual craft. Inspect component screenshots directly and review the trigger, popup, icon/text spacing, and row alignment together.
+- Before setting PASS, attach the route/component, state, environment, command/artifact, result, and evidence class. For deviations, record scope and consequence.
+
+Do not claim production-ready while required gates are FAIL, BLOCKED, or NOT VERIFIED. If a task does not need a category, mark NOT APPLICABLE with a reason. Keep final reporting concise but specific.

@@ -2,6 +2,8 @@
 
 A portable Agent Skill for designing, building, rebuilding, refining, and auditing production web frontends. It combines a concise workflow with on-demand references, reusable project templates, and explicit quality gates.
 
+The skill is shadcn-first for new React interfaces. It directs agents to the current official shadcn skill, CLI, component docs, registries, and theme system without bundling a copy of upstream guidance. A verified Base UI/Nova/Neutral/Geist/Lucide starter preset is included for new Next.js projects; existing projects keep their compatible base and architecture.
+
 ## Supported agents
 
 The skill uses the open Agent Skills layout: a folder with `SKILL.md`, optional `references/`, `assets/`, and `scripts/`. It is intended for agents that read this format, including Codex, Claude Code, Cursor, and Google Antigravity. Discovery paths and support for optional metadata differ by client; check that client’s current documentation.
@@ -41,12 +43,21 @@ Use modern-web-engineering in AUDIT mode to inspect the theme switcher and dropd
 
 For REBUILD, the skill requires a functional specification and a design phase isolated from legacy visual decisions. If the agent cannot create a genuinely isolated context, it records that limitation and separates the functional and design stages.
 
+## shadcn workflow
+
+For a new Next.js project, use the verified starter preset in `assets/shadcn-default-preset.json` and the instructions in `references/shadcn-ecosystem.md`. The preset was generated in [shadcn/create](https://ui.shadcn.com/create) and verified with `shadcn preset decode`. Its Base UI selection is a separate `--base base` option; the base is not encoded in the preset code.
+
+For existing projects, inspect `components.json`, actual installed component source, and the configured base before using CLI or adding components. The default preset does not authorize migrating or overwriting an existing design system.
+
 ## Repository contents
 
 - `SKILL.md` — short router and core workflow.
-- `references/` — mode, architecture, design, accessibility, browser, and quality guidance loaded only when needed.
-- `assets/` — templates for `DESIGN.md`, `AGENTS.md`, `FUNCTIONAL-SPEC.md`, and quality reports.
-- `tests/evaluation-cases.json` — ten behavioral evaluation cases and pass criteria.
+- `IMPROVEMENT-REPORT.md` — evidence classifications, enforcement map, tests, and remaining limitations for this hardening pass.
+- `references/` — mode, shadcn, architecture, design, accessibility, browser, and quality guidance loaded only when needed.
+- `assets/` — templates for `DESIGN.md`, `AGENTS.md`, `FUNCTIONAL-SPEC.md`, quality reports, and the verified shadcn preset.
+- `assets/VISUAL-REQUIREMENTS.template.md` — preserve supplied screenshot/mockup acceptance invariants across plan and implementation changes.
+- `assets/ui-regression.spec.ts.template` — adapt Playwright screenshot, theme-token, overflow, text-fit, touch-target, overlay, console, and request assertions to a project's routes.
+- `tests/evaluation-cases.json` — behavioral evaluation cases for design, shadcn implementation, rebuilds, and verification.
 - `scripts/validate_skill.py` — standard-library structural validation for this skill package.
 - `THIRD_PARTY_NOTICES.md` — upstream research, attribution, license notes, and review date.
 
@@ -62,7 +73,7 @@ Requires Python 3.10 or later and no third-party packages:
 python scripts/validate_skill.py
 ```
 
-The validator checks frontmatter essentials, the entrypoint line limit, local Markdown links, required files, and evaluation-case structure. It does not prove behavioral quality, browser rendering, accessibility, or external-link availability.
+The validator checks frontmatter essentials, the entrypoint line limit, local Markdown links, required files, evaluation-case structure and required regression coverage. It does not prove behavioral quality, browser rendering, accessibility, or external-link availability. The Playwright file is a project template and must be adapted and run inside the target application; it is not executed against the skill repository.
 
 ## License
 

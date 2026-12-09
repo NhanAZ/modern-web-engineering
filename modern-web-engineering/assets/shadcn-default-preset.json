@@ -1,0 +1,22 @@
+{
+  "generatedAt": "2026-12-09",
+  "generatedWith": "https://ui.shadcn.com/create",
+  "verifiedWith": "npx shadcn@latest preset decode b2fA --json",
+  "shadcnCliVersionAtVerification": "4.24.1",
+  "code": "b2fA",
+  "url": "https://ui.shadcn.com/create?preset=b2fA",
+  "base": "base",
+  "template": "next",
+  "values": {
+    "style": "nova",
+    "baseColor": "neutral",
+    "theme": "neutral",
+    "chartColor": "neutral",
+    "font": "geist",
+    "fontHeading": "inherit",
+    "iconLibrary": "lucide",
+    "radius": "default",
+    "menuAccent": "subtle",
+    "menuColor": "default"
+  }
+}

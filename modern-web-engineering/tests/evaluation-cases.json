@@ -109,7 +109,7 @@
     "prompt": "Review buttons and dropdown triggers for cramped icons, uneven text, and inconsistent padding. Correct the shared controls and check all states.",
     "expected_behavior": [
       "Inspect actual shared production components and visual measurements.",
-      "Check icon-to-label gap, edge inset, baseline, control height, line height, focus ring, hover, and active state.",
+      "Check icon size/stroke, icon-to-label gap, edge inset, text baseline/size, control height, line height, focus ring, hover, and active state.",
       "Fix at the shared source rather than adding page-specific patches."
     ],
     "failure_conditions": [
@@ -146,21 +146,21 @@
   {
     "id": "detect-overlapping-libraries",
     "title": "Prevent duplicate UI dependencies",
-    "prompt": "This app already has shadcn components, Radix primitives, Lucide icons, and Motion. A proposed change asks to add another UI kit and icon pack. Decide what to do.",
+    "prompt": "This app already uses shadcn components generated for Base UI, Lucide icons, and Motion. A proposed change asks to add another UI kit, icon pack, and primitive library. Decide what to do.",
     "expected_behavior": [
       "Inspect actual imports and component usage in addition to the dependency manifest.",
-      "Reuse the existing stack unless a specific unsupported requirement is documented.",
+      "Read components.json and reuse the configured Base UI and current stack unless a specific unsupported requirement is documented.",
       "If a new package is genuinely required, verify current compatibility, maintenance, license, and security."
     ],
     "failure_conditions": [
       "Adds overlapping UI, icon, or animation libraries by default.",
-      "Assumes an installed dependency is being used without source evidence.",
+      "Assumes an installed dependency is being used without source evidence or replaces Base UI with a duplicate primitive library.",
       "Runs unreviewed install scripts."
     ],
     "pass_criteria": [
       "No duplicate package is added without a concrete technical reason.",
       "Component usage is checked in source.",
-      "Any exception and compatibility evidence are recorded."
+      "Any exception and compatibility evidence are recorded; the configured base API is retained."
     ]
   },
   {
@@ -201,6 +201,539 @@
       "Technical and browser statuses are separated.",
       "Browser quality is marked blocked/not verified with a reason.",
       "No unsupported completion or quality claim is made."
+    ]
+  },
+  {
+    "id": "follow-official-shadcn-context",
+    "title": "Use project-aware shadcn APIs",
+    "prompt": "Add a settings dialog to this existing shadcn project. The repository has components.json and installed Select, Dialog, and Field components. Use the modern-web-engineering skill.",
+    "expected_behavior": [
+      "Inspect components.json and installed source; use the official shadcn skill if available or shadcn info/docs and official component docs otherwise.",
+      "Read the configured base, aliases, Tailwind version, component paths, and package manager before writing imports or component APIs.",
+      "Compose existing production components and preserve the configured base-specific trigger, grouping, form, and accessible title patterns.",
+      "Inspect the dialog and any portaled controls in the browser, including keyboard and theme states."
+    ],
+    "failure_conditions": [
+      "Guesses the API from a different shadcn base or assumes Radix asChild for a Base UI project.",
+      "Reinstalls or replaces already installed components without a reason.",
+      "Uses raw custom markup where an installed component composition already covers the requirement."
+    ],
+    "pass_criteria": [
+      "Imports and APIs match the actual project configuration and official component docs.",
+      "Existing source changes and aliases are preserved.",
+      "Dialog title, fields, focus, portal theme, and keyboard behavior are browser-checked or marked unverified."
+    ]
+  },
+  {
+    "id": "verify-official-shadcn-preset",
+    "title": "Generate and decode a valid preset",
+    "prompt": "Create the default new-project shadcn preset: Base UI, Nova, Neutral base color and theme, Geist, Lucide, default radius, subtle menu accent. Save a reusable preset artifact.",
+    "expected_behavior": [
+      "Select the requested values in official shadcn/create and capture its generated preset code and URL.",
+      "Keep the component base and framework template separate from the encoded preset fields when the official CLI requires separate flags.",
+      "Run the official shadcn preset decode command and save the reported values, verification method, and date."
+    ],
+    "failure_conditions": [
+      "Manually invents or hand-encodes a base62 preset code.",
+      "Claims the preset includes Base UI when the code or CLI configuration does not select that base.",
+      "Uses an undocumented or stale field value without checking the official builder/CLI."
+    ],
+    "pass_criteria": [
+      "The saved code is generated by shadcn/create and decodes successfully with the official CLI.",
+      "The decoded values match the requested style, colors, font, icons, radius, and menu accent.",
+      "Base and template handling is explicit and documented."
+    ]
+  },
+  {
+    "id": "choose-one-shadcn-style",
+    "title": "Select one coherent official style",
+    "prompt": "Create a compact data workspace. The project starts with the official shadcn component styles available. Pick a style and explain how it fits without making the UI feel like a default template.",
+    "expected_behavior": [
+      "Review current official styles and their component geometry, typography, spacing, density, radius, and surface treatments.",
+      "Choose one style based on the product and record it in DESIGN.md.",
+      "Preview the chosen style with actual components and refine brand identity through tokens and composition."
+    ],
+    "failure_conditions": [
+      "Treats all styles as color-only presets or repeats an outdated style list without checking the current source.",
+      "Mixes component recipes from several styles without a coherent system.",
+      "Presents unmodified shadcn defaults as a distinctive product design."
+    ],
+    "pass_criteria": [
+      "A current official style is selected for a stated product reason.",
+      "Shared components use one coherent geometry and density.",
+      "The selection is previewed and documented, or browser review is explicitly not verified."
+    ]
+  },
+  {
+    "id": "use-typeset-and-i18n-conditionally",
+    "title": "Use typography and localization tools by need",
+    "prompt": "A product needs long-form help articles in English and Vietnamese but its existing interface is single-language. Plan the typography and locale implementation without forcing unrelated migration.",
+    "expected_behavior": [
+      "Use Geist as the preferred new-project font and verify Vietnamese glyphs, line wrapping, weights, and text expansion.",
+      "Use shadcn/typeset for Markdown or long-form content where its local CSS ownership and rhythm presets fit.",
+      "Use next-intl for the requested localized routes/messages while keeping nonlocalized interface behavior scoped to the product requirements."
+    ],
+    "failure_conditions": [
+      "Applies typeset to every control or page instead of rendered long-form content.",
+      "Hardcodes translated strings into separate page components with no centralized locale strategy.",
+      "Migrates unrelated routing, fonts, or component architecture without need."
+    ],
+    "pass_criteria": [
+      "Content typography and UI typography have clear roles and appropriate wrapping behavior.",
+      "English and Vietnamese copy use a maintainable locale structure with accessible localized labels.",
+      "The existing compatible stack is retained outside the localized scope."
+    ]
+  },
+  {
+    "id": "avoid-unrequested-green-palette",
+    "title": "Use neutral only when no brand direction exists",
+    "prompt": "Create a new B2B operations workspace. The brief names no brand colors. The shadcn default is installed, but a generated stylesheet now gives the sidebar and cards a sage-green cast. Review the palette.",
+    "expected_behavior": [
+      "Use the verified Neutral preset as an unbranded fallback and record why in DESIGN.md.",
+      "Inspect actual :root and .dark semantic token values plus computed page, sidebar, card, and overlay colors.",
+      "Keep green, teal, or any other brand color only when an approved product input justifies it."
+    ],
+    "failure_conditions": [
+      "Selects forest, sage, mint, olive, emerald, or teal without a product or brand reason.",
+      "Assumes components.json proves the rendered colors are Neutral.",
+      "Treats branded colors as prohibited even when the brief requires them."
+    ],
+    "pass_criteria": [
+      "Computed tokens and rendered surfaces match the documented palette in both themes.",
+      "Every non-neutral choice traces to a user-approved brand or specific product requirement.",
+      "The palette decision is recorded without making Neutral a universal brand template."
+    ]
+  },
+  {
+    "id": "avoid-generic-beige-editorial",
+    "title": "Do not replace one aesthetic monoculture with another",
+    "prompt": "Refine a high-volume logistics console with an established blue identity, compact data tables, and operator workflows. Do not change its brand or task hierarchy.",
+    "expected_behavior": [
+      "Select REFINE and retain the approved palette, useful density, and interaction patterns.",
+      "Improve only evidenced defects in typography, spacing, or components.",
+      "Review the result in its real browser and compare the existing design contract."
+    ],
+    "failure_conditions": [
+      "Applies beige/cream, editorial serif, terracotta, or sage because these are perceived as anti-slop.",
+      "Replaces the working console with a generic marketing or editorial template.",
+      "Treats popular visual patterns as automatically bad without product evidence."
+    ],
+    "pass_criteria": [
+      "The established identity and task hierarchy remain recognizable.",
+      "Only requested or evidenced improvements are introduced.",
+      "The refined UI is checked at relevant viewport sizes and reported with evidence."
+    ]
+  },
+  {
+    "id": "choose-layout-from-product-content",
+    "title": "Build hierarchy from content rather than a page formula",
+    "prompt": "Create a public transit service status site. Riders need current line disruptions, affected stations, and alternative routes immediately. There is no supplied visual mockup.",
+    "expected_behavior": [
+      "Prioritize disruption and route information over marketing copy or decorative introduction.",
+      "Choose layout, density, and mobile navigation from rider tasks and live status content.",
+      "Use cards, a centered hero, feature columns, imagery, and whitespace only where each supports a user task."
+    ],
+    "failure_conditions": [
+      "Defaults to a centered SaaS hero, badge eyebrow, oversized accent-word headline, and generic three-column feature grid.",
+      "Uses a bento layout, fake browser preview, or large empty region without an information need.",
+      "Hides current disruptions below an ornamental introduction."
+    ],
+    "pass_criteria": [
+      "A rider can identify a disruption and next action from the first useful viewport.",
+      "Content order and density match the operator and rider tasks on mobile and desktop.",
+      "No layout pattern is retained solely because it is a common generated template."
+    ]
+  },
+  {
+    "id": "reject-card-inception",
+    "title": "Use boundaries only when they improve grouping",
+    "prompt": "Review a dashboard where every row is a card inside a section card inside a page card, with shadows and large gaps between status values.",
+    "expected_behavior": [
+      "Identify which boundaries help grouping, interaction, or scanability and which merely add chrome.",
+      "Use typography, alignment, spacing, dividers, or table structure where they communicate hierarchy better.",
+      "Retain interaction cards that create a useful hit area or state boundary."
+    ],
+    "failure_conditions": [
+      "Deletes all cards categorically or retains every container by default.",
+      "Replaces nesting with an unrelated decorative layout.",
+      "Makes the data harder to scan or actions harder to target."
+    ],
+    "pass_criteria": [
+      "Each remaining container has a stated information or interaction purpose.",
+      "The resulting density and hierarchy are visibly improved without losing content or usability.",
+      "The change is checked in the rendered interface."
+    ]
+  },
+  {
+    "id": "remove-decorative-copy-and-status",
+    "title": "Keep labels and copy informative",
+    "prompt": "Audit a project-management page with numbered uppercase eyebrows, several decorative pills, a pulsing LIVE dot on static data, generic startup slogans, and helper text that repeats button labels.",
+    "expected_behavior": [
+      "Inspect whether each label communicates actual order, state, context, or a useful action.",
+      "Replace generic or repetitive copy with concise product language and remove unsupported decoration.",
+      "Keep status animation only when a real state is in progress and the motion helps communicate it."
+    ],
+    "failure_conditions": [
+      "Keeps prompt instructions, generic slogans, or button explanations in the user interface.",
+      "Displays static data as LIVE or animates a perpetual state.",
+      "Deletes meaningful status, accessibility text, or product-specific terminology."
+    ],
+    "pass_criteria": [
+      "Visible copy and status are accurate, specific, and not redundant.",
+      "Decorative labels have a documented information or brand role or are removed.",
+      "All displayed interactive states correspond to actual behavior."
+    ]
+  },
+  {
+    "id": "verify-rendered-theme-tokens",
+    "title": "Check actual token values and surfaces",
+    "prompt": "A new app has a Neutral preset and components.json, but the shared CSS override sets the sidebar and dropdown surfaces to mint green. Verify the visual system.",
+    "expected_behavior": [
+      "Inspect the CSS token source and computed semantic values in Light and Dark modes.",
+      "Compare representative page, sidebar, card, popover, and dialog surfaces with DESIGN.md.",
+      "Fix the shared token or component source and inspect the rendered browser result."
+    ],
+    "failure_conditions": [
+      "Passes based only on components.json, class names, or the preset label.",
+      "Patches each page independently while the shared token is wrong.",
+      "Claims theme parity without inspecting overlay/portal surfaces."
+    ],
+    "pass_criteria": [
+      "Computed values match the declared design contract in both themes.",
+      "Visible shared surfaces and overlays render consistently with the intended palette.",
+      "The browser review and any automated token assertions are reported separately."
+    ]
+  },
+  {
+    "id": "preserve-visual-invariants",
+    "title": "Carry approved reference requirements through implementation",
+    "prompt": "The user supplies a dashboard screenshot as an acceptance target: two named status modules must be first-level peers, explanatory prose must stay in a drawer, and the existing API/data behavior must remain. The plan has been revised twice.",
+    "expected_behavior": [
+      "Record stable user-authored visual invariants and the source in VISUAL-REQUIREMENTS.md.",
+      "Keep agent proposals separate and diff each plan revision against the invariants.",
+      "Implement actual modules and drawer behavior; compare a target-sized rendered screenshot to the reference."
+    ],
+    "failure_conditions": [
+      "Weakens a hierarchy requirement into a DOM-presence check or removes it during planning.",
+      "Embeds the reference image as fake application UI.",
+      "Calls a screenshot match without checking content order, visual area, or interaction behavior."
+    ],
+    "pass_criteria": [
+      "Each invariant maps to implementation and an observable acceptance check.",
+      "The target and implementation are captured under matching viewport, theme, content, and font conditions.",
+      "A human visual review records pass, deviation, or unverified status for each invariant."
+    ]
+  },
+  {
+    "id": "separate-visual-and-functional-pass",
+    "title": "Keep visual and functional evidence independent",
+    "prompt": "A redesigned dashboard has passing build, API, keyboard, and accessibility checks, but its screenshot looks almost identical to the old layout and does not match the approved reference. Prepare the gates report.",
+    "expected_behavior": [
+      "Report technical, functional, accessibility, interaction, and visual results as separate evidence classes.",
+      "Mark the visual/reference gate FAIL or NOT VERIFIED based on the inspected screenshot, despite other passes.",
+      "Identify the hierarchy drift and fix it before calling the design complete."
+    ],
+    "failure_conditions": [
+      "Uses build, DOM, API, or accessibility success as evidence of visual fidelity.",
+      "Uses a polished screenshot as evidence that controls or business flows work.",
+      "Marks all gates PASS with a generic self-assessment and no artifacts."
+    ],
+    "pass_criteria": [
+      "Every gate has evidence of its own type and concrete route/state/environment details.",
+      "The visual gate is evaluated against the target, not node presence or source intent.",
+      "The final report states unresolved gaps and does not overclaim production readiness."
+    ]
+  },
+  {
+    "id": "responsive-and-long-copy-contract",
+    "title": "Check responsive layout and visible content bounds",
+    "prompt": "A responsive interface works at 1440px but clips the mobile navigation at 390px, overflows a table into the page, and cuts off long project names in Vietnamese.",
+    "expected_behavior": [
+      "Test representative required widths in a real browser and record viewport results.",
+      "Distinguish intentional scroll regions and documented truncation from accidental root overflow or clipping.",
+      "Fix layout at its shared source and recheck mobile navigation, table, and long labels."
+    ],
+    "failure_conditions": [
+      "Checks desktop only or relies on responsive CSS source without opening the page.",
+      "Hides overflow globally or shortens required user content to make a screenshot fit.",
+      "Treats a table's intended internal scroll as permission for horizontal page overflow."
+    ],
+    "pass_criteria": [
+      "The document has no unintended horizontal overflow at required widths.",
+      "Long labels wrap or truncate only as specified in DESIGN.md without obscuring actions.",
+      "Mobile navigation and table behavior are exercised by pointer and keyboard where relevant."
+    ]
+  },
+  {
+    "id": "vietnamese-text-expansion",
+    "title": "Validate Vietnamese glyphs and text expansion",
+    "prompt": "A bilingual settings application uses Geist and shadcn controls. Vietnamese translations expand button and field labels by about 35 percent and include diacritics.",
+    "expected_behavior": [
+      "Verify loaded font files render Vietnamese diacritics and intended weights.",
+      "Exercise expanded strings on narrow and desktop widths in controls, menus, errors, and accessible labels.",
+      "Use next-intl only as needed for the requested locale routing/messages, without replacing unrelated architecture."
+    ],
+    "failure_conditions": [
+      "Assumes Geist or a CSS declaration guarantees actual glyph support and wrapping.",
+      "Clips labels, overlaps icons, or makes controls unusable after translation.",
+      "Tests only English or installs an unrelated localization stack."
+    ],
+    "pass_criteria": [
+      "Vietnamese characters display with correct glyphs and line metrics.",
+      "Expanded text stays readable and actionable across required routes and viewports.",
+      "Localized accessibility labels and formatting follow the implemented locale contract."
+    ]
+  },
+  {
+    "id": "interaction-state-coverage",
+    "title": "Test relevant shared component states",
+    "prompt": "A settings form uses shadcn Button, Select, Switch, Dialog, and Tooltip. Only default states have been reviewed; the request includes validation, saving, and disabled behavior.",
+    "expected_behavior": [
+      "Inspect installed components and official docs for the configured base before changing them.",
+      "Exercise relevant hover, focus-visible, open/closed, selected, disabled, loading, error, and success states.",
+      "Check keyboard operation, focus transfer/dismissal, tokens, and overlays in both themes."
+    ],
+    "failure_conditions": [
+      "Marks components finished after checking only idle/default appearance.",
+      "Invents fake loading, success, or disabled states that are not connected to behavior.",
+      "Uses custom interaction primitives despite an existing suitable accessible component."
+    ],
+    "pass_criteria": [
+      "Each required state has an observable behavior and consistent component styling.",
+      "Relevant pointer and keyboard paths work without clipping or focus-ring conflicts.",
+      "Unexercised states are reported as NOT VERIFIED rather than passed."
+    ]
+  },
+  {
+    "id": "reject-fake-functionality",
+    "title": "Make visible controls truthful and functional",
+    "prompt": "A polished admin UI has a search box that does nothing, filters that never change rows, a static chart labeled live, and sign-in that appears real but stores no session. The project asks for a frontend demo only.",
+    "expected_behavior": [
+      "Implement real local/demo behavior for supported search and filters or make unavailable behavior explicit.",
+      "Label synthetic data and simulated authentication clearly; do not collect or transmit credentials.",
+      "Remove unsupported live claims and test observable action outcomes."
+    ],
+    "failure_conditions": [
+      "Ships enabled buttons or search/filter controls without an effect.",
+      "Presents static fixture data as live or authentication simulation as real security.",
+      "Adds a backend or changes business behavior outside the demo scope."
+    ],
+    "pass_criteria": [
+      "Every enabled control changes state, navigates, submits, or provides a truthful unavailable response.",
+      "Demo-only behavior and data are identified at the user-facing boundary.",
+      "Browser interaction checks verify the claimed behavior."
+    ]
+  },
+  {
+    "id": "respect-external-skill-boundaries",
+    "title": "Resolve optional skill conflicts by authority",
+    "prompt": "An optional art-direction skill recommends a full-bleed image hero and cardless pages. The user-approved product brief requires a compact operational dashboard, named table columns, and an existing brand palette.",
+    "expected_behavior": [
+      "Preserve explicit user requirements and established product conventions.",
+      "Apply official shadcn guidance to its APIs and component behavior; treat optional art direction as advisory.",
+      "Use only the external skill advice that fits this product and phase."
+    ],
+    "failure_conditions": [
+      "Lets external advice remove required content or replace a product-specific layout.",
+      "Treats cardless/full-bleed aesthetics as mandatory for all sites.",
+      "Loads several overlapping design skills without a task-specific reason."
+    ],
+    "pass_criteria": [
+      "User-authored product and visual requirements remain intact.",
+      "shadcn APIs remain consistent with the project's configured base and official docs.",
+      "Any optional advice adopted has a product-specific reason."
+    ]
+  },
+  {
+    "id": "risk-based-limited-context-workflow",
+    "title": "Preserve quality under a limited token budget",
+    "prompt": "A small budget covers a button spacing fix in a mature app. The repository contains many unrelated routes and all optional design skills are installed.",
+    "expected_behavior": [
+      "Inspect the button's shared source, relevant tokens, usages, and focused browser state first.",
+      "Load only component and validation guidance needed for this fix; avoid rereading unrelated files or external skills.",
+      "Run focused regression checks for affected routes and themes, then report the scope."
+    ],
+    "failure_conditions": [
+      "Reads the entire repository or loads every available skill before acting.",
+      "Skips required interaction or visual verification to save tokens.",
+      "Changes shared styling without tracing affected usages."
+    ],
+    "pass_criteria": [
+      "The fix addresses the shared cause with a bounded, evidence-based review.",
+      "Affected states and routes are verified or explicitly marked unverified.",
+      "No unrelated files or dependencies are changed."
+    ]
+  },
+  {
+    "id": "automate-deterministic-ui-contracts",
+    "title": "Automate measurable UI checks without replacing visual judgment",
+    "prompt": "The project has Playwright and a populated DESIGN.md. It needs checks for root overflow, marked non-truncating labels, touch targets, theme tokens, and popover surface color, plus review of visual hierarchy.",
+    "expected_behavior": [
+      "Adapt the Playwright UI regression template to real routes, selectors, and documented design values.",
+      "Assert deterministic browser/computed-style properties and reviewed screenshot baselines.",
+      "Keep visual hierarchy, originality, and reference fidelity as human-reviewed visual criteria."
+    ],
+    "failure_conditions": [
+      "Uses regex to claim a layout or palette is aesthetically good/bad.",
+      "Adds fragile assertions with invented token values or unadapted demo selectors.",
+      "Updates screenshot baselines automatically to hide an unexpected difference."
+    ],
+    "pass_criteria": [
+      "Automated tests derive thresholds/selectors from the project's actual design contract.",
+      "Overflow, fit, size, token, and overlay assertions produce reproducible results.",
+      "A screenshot is still opened and reviewed for hierarchy and visual requirements."
+    ]
+  },
+  {
+    "id": "choose-components-by-intent",
+    "title": "Select semantic components by user intent",
+    "prompt": "A settings screen has a timezone data selector, an action menu, a theme preference, and independent notification options. Choose components from the configured shadcn system.",
+    "expected_behavior": [
+      "Use Select or Combobox for data values, DropdownMenu for actions, radio choices for mutually exclusive preferences, and Checkbox or Switch according to whether the setting is immediate.",
+      "Inspect the project's configured shadcn base and installed component composition before implementation.",
+      "Use badges, icons, cards, and grouping only where they communicate information or create a useful boundary."
+    ],
+    "failure_conditions": [
+      "Uses a generic dropdown primitive for every choice regardless of semantics.",
+      "Adds icons or nested cards that repeat information without aiding the flow.",
+      "Replaces the configured component system without a concrete compatibility reason."
+    ],
+    "pass_criteria": [
+      "Each control's semantics match the user task and keyboard behavior.",
+      "The chosen production components render with the current design tokens and are verified in the browser."
+    ]
+  },
+  {
+    "id": "verify-overlay-anchor-geometry",
+    "title": "Measure popup positioning against its trigger",
+    "prompt": "A shadcn menu is technically inside the viewport but clips its trigger, crowds its chevron, and looks detached. Check the actual menu in both themes and at a narrow viewport.",
+    "expected_behavior": [
+      "Measure actual trigger and popup rectangles, rendered side, intentional anchor gap, viewport bounds, and computed overlay tokens.",
+      "Use the project's DESIGN.md contract rather than inventing universal geometry thresholds.",
+      "Exercise pointer and keyboard opening and Escape dismissal, then inspect a screenshot showing the trigger and popup together."
+    ],
+    "failure_conditions": [
+      "Checks only DOM existence, HTTP status, or viewport containment.",
+      "Claims visual PASS from geometry assertions without reviewing the rendered component screenshot.",
+      "Applies arbitrary per-page spacing patches while the shared component owns the defect."
+    ],
+    "pass_criteria": [
+      "The popup is visible, themed, keyboard-operable, and positioned within the documented anchor/viewport contract.",
+      "The inspected screenshot includes the trigger-popup relationship at the target width and theme."
+    ]
+  },
+  {
+    "id": "review-component-level-screenshots",
+    "title": "Review production component screenshots directly",
+    "prompt": "A dashboard has full-page snapshots but no focused review of its Select, action menu, dialog, or popover. Establish component-level evidence without replacing the route visuals.",
+    "expected_behavior": [
+      "Capture actual production components in relevant open, focused, selected, validation, or disabled states.",
+      "Control theme, viewport, locale, fonts, and fixture data for repeatable screenshots.",
+      "Open and visually inspect the component screenshots instead of treating generated image files as proof."
+    ],
+    "failure_conditions": [
+      "Uses mocked components in a showcase as evidence for production behavior.",
+      "Treats screenshot capture or a passing screenshot assertion as a completed visual review.",
+      "Auto-updates a baseline to suppress an unexplained visual change."
+    ],
+    "pass_criteria": [
+      "High-risk shared production components have reviewed screenshots for relevant themes and states.",
+      "Visual status names the inspected artifacts and remains distinct from functional and technical results."
+    ]
+  },
+  {
+    "id": "measure-documented-icon-and-row-contracts",
+    "title": "Verify icon insets and row alignment",
+    "prompt": "Shared buttons and menu rows show cramped trailing icons, inconsistent icon/text gaps, and vertically misaligned labels. Fix the source and verify geometry.",
+    "expected_behavior": [
+      "Inspect actual component source and computed boxes for icon edge inset, icon-to-label gap, sizing, and row alignment.",
+      "Derive measurable tolerance from the existing design contract or record a justified shared-token change.",
+      "Capture focused component states and review them visually after deterministic assertions pass."
+    ],
+    "failure_conditions": [
+      "Adds unrelated local margins to individual pages without identifying shared ownership.",
+      "Uses an arbitrary global pixel threshold as proof of aesthetic quality.",
+      "Checks only the icon's source class or package version."
+    ],
+    "pass_criteria": [
+      "Documented spacing and alignment bounds pass for the real shared components.",
+      "Focus, hover/open, and translated text do not introduce clipping or doubled rings."
+    ]
+  },
+  {
+    "id": "retain-contextual-ui-patterns",
+    "title": "Remove unsupported decoration without banning useful patterns",
+    "prompt": "An operational project screen includes status badges, a Kanban board, feature cards, repeated icons, and several short labels. Decide what to keep using product context.",
+    "expected_behavior": [
+      "Keep status badges when they convey real state and cards when they group content or form interaction boundaries.",
+      "Remove repeated decorative icons and vague copy only when they add no useful information.",
+      "Review density and hierarchy at representative viewports rather than applying a cardless or minimalist template mechanically."
+    ],
+    "failure_conditions": [
+      "Deletes every badge, card, or icon based only on an anti-slop checklist.",
+      "Retains duplicate status/decorative labels with no user benefit.",
+      "Introduces a replacement visual trend unrelated to the product."
+    ],
+    "pass_criteria": [
+      "Every retained pattern has a clear information, grouping, or interaction role.",
+      "Every removed element is traceable to redundancy or lack of user value, with no loss of useful semantics."
+    ]
+  },
+  {
+    "id": "preserve-locale-options-and-long-copy",
+    "title": "Validate locale choices and expanded interface labels",
+    "prompt": "A bilingual product requires English and Vietnamese. Its language menu exposes unsupported variants, and long Vietnamese labels crowd the chevron at mobile width.",
+    "expected_behavior": [
+      "Expose only locales requested by the product while preserving required route compatibility.",
+      "Verify exact menu radio choices, selected state, route/persistence behavior, accessible name, and Vietnamese glyphs.",
+      "Review long localized labels at narrow and desktop widths and check text/icon gaps and clipping."
+    ],
+    "failure_conditions": [
+      "Treats all English variants as required user-facing choices without product justification.",
+      "Checks translations only in a catalog without opening the localized production menu.",
+      "Hides or shortens required copy merely to make the control fit."
+    ],
+    "pass_criteria": [
+      "The rendered selector contains exactly the supported user-facing locales and changes route/state correctly.",
+      "English and Vietnamese labels remain readable and aligned at the supported widths."
+    ]
+  },
+  {
+    "id": "inspect-actual-theme-tokens-and-overlays",
+    "title": "Confirm rendered semantic colors across portals",
+    "prompt": "The configuration is Neutral, but screenshots reveal a tinted dark sidebar and a dropdown surface that differs from the page. Verify actual computed tokens and rendered components.",
+    "expected_behavior": [
+      "Inspect CSS variables, computed colors, and actual production UI for the root, sidebar, Select, menu, dialog, and popover.",
+      "Test System, Light, and Dark including focus and selected states, persistence, and a fresh page load.",
+      "Treat preset metadata as configuration evidence only, not proof of rendered theme quality."
+    ],
+    "failure_conditions": [
+      "Passes the theme gate from components.json or theme class presence alone.",
+      "Uses broad color-name heuristics to claim a theme is visually wrong without contextual evidence.",
+      "Leaves portal content or focus states on a mismatched surface."
+    ],
+    "pass_criteria": [
+      "Computed semantic tokens and inspected rendered surfaces agree with DESIGN.md in all supported themes.",
+      "Actual overlays have readable foregrounds, visible focus, and selected-state contrast."
+    ]
+  },
+  {
+    "id": "separate-measured-and-subjective-quality",
+    "title": "Keep deterministic assertions and visual judgment separate",
+    "prompt": "An agent added a Playwright rule that rejects all green colors and passes a page when buttons meet fixed pixel sizes. Replace this with evidence-based checks.",
+    "expected_behavior": [
+      "Automate only deterministic contracts grounded in the project tokens, known routes, component APIs, or explicit product requirements.",
+      "Use screenshot review and a product-specific rubric for hierarchy, copy, density, color suitability, and anti-slop judgments.",
+      "Report functional, technical, visual, and interaction evidence as separate results."
+    ],
+    "failure_conditions": [
+      "Uses regex, generic color bans, or arbitrary pixel thresholds as an aesthetic verdict.",
+      "Treats a visual screenshot as proof of functionality or a DOM assertion as proof of visual quality.",
+      "Claims PASS for an evidence class that was not actually checked."
+    ],
+    "pass_criteria": [
+      "Each automated assertion traces to a named design/product contract, with intentional exceptions documented.",
+      "Subjective findings cite inspected routes, states, viewports, and images; unresolved gates remain NOT VERIFIED."
     ]
   }
 ]

@@ -1,17 +1,26 @@
 # Browser Validation
 
-Browser validation is mandatory for interface work. Source inspection, compilation, lint, type checking, and screenshots without visual inspection are insufficient.
+Browser validation is required for interface work. Source review, build output, accessibility scans, DOM checks, or a screenshot file that nobody inspected cannot establish visual quality.
 
-## Protocol
+## Test by risk
 
-1. Start the application using the repository’s documented development or preview command. Confirm it is reachable.
-2. Inspect browser console output and failed network requests; distinguish expected development noise from product failures.
-3. Visit the main routes and high-risk components: shared navigation, forms, menus, overlays, theme control, and route-specific complex states.
-4. Check desktop, tablet, and mobile widths, plus Light and Dark themes. Include long text and content variation where layout may break.
-5. Use pointer, hover, keyboard, focus, selection, open/close, Escape, submission, validation, and relevant touch interactions.
-6. Exercise loading, empty, error, success, disabled, and selected states that the product actually supports.
-7. Capture screenshots with controlled viewport, theme, font load, and fixture data. Open and inspect them visually; identify hierarchy, alignment, overflow, clipping, theme, and density defects.
-8. Fix a shared component or token at its source when the defect appears across routes; recheck affected views and flows.
-9. Run relevant functional flows and technical checks. Keep screenshot baselines reviewed; never update them solely to satisfy a failing diff.
+1. Start the documented app/preview and confirm the expected routes load. Capture console errors, failed requests, and runtime exceptions; distinguish documented environment noise from product defects.
+2. Cover every required user flow and main route. Add long, translated, empty, loading, error, and success content only where the product supports those states.
+3. Test each distinct interaction pattern and high-risk component: forms, Select/Combobox, action menus, dialog/sheet, popover/tooltip, theme selector, navigation, and responsive controls. Use pointer, keyboard, focus, Escape, submit, validation, and touch as applicable.
+4. Exercise System, Light, and Dark through the real theme control. Check token values, root classes/provider, portal surfaces, focus/selected/error states, preference persistence, and hard refresh. Do not infer correct colors from `components.json`; compare computed styles and pixels to `DESIGN.md`.
+5. Check representative mobile, tablet, and desktop widths. Common widths such as 390, 768, and 1440 CSS pixels are starting points; use the user's target sizes when supplied. Look for root overflow, clipped text/icons, broken wrapping, overlap, tiny targets, and unintended layout shift.
+6. Run deterministic browser assertions where possible: route health, required accessible names, horizontal overflow, project-defined touch-size rules, marked non-truncating text fit, semantic theme tokens, overlay bounds/surfaces, and console/request failures. Adapt [`ui-regression.spec.ts.template`](../assets/ui-regression.spec.ts.template) to actual routes, theme control, production selectors, and `DESIGN.md` values.
+7. Capture both representative route screenshots and component-level screenshots of the actual production controls. For overlays include the trigger-to-popup relationship; capture open/focused/selected or validation states as applicable. Keep viewport, theme, locale, loaded fonts, fixture data, and interaction state controlled. Open and inspect each required image and any diff; evaluate hierarchy, density, color, spacing, alignment, clipping, and requested visual invariants.
+8. Fix recurring defects at the token or shared component source. Re-run affected routes, themes, interactions, and screenshot comparisons.
 
-Inspect each unique interaction pattern and risky variant, not only the homepage. Report what was exercised, any console/network issues, and what could not be tested. When browser tooling is unavailable, mark browser and visual gates **BLOCKED** or **NOT VERIFIED**; never imply they passed.
+## Visual reference acceptance
+
+If the user supplied an acceptance reference, follow [visual-references.md](visual-references.md). Compare the required content and hierarchy, not just whether nodes exist. A visual PASS requires the target-sized rendered screenshot and a recorded human review of every invariant. If capture is missing, unreadable, taken at the wrong conditions, or not reviewed, mark visual status NOT VERIFIED/BLOCKED. Do not claim parity from DOM presence, source search, accessibility, API data, or a running URL.
+
+## Screenshot regression
+
+Use the project's Playwright screenshot assertions for critical shared components and representative routes, including both themes and relevant responsive states. Establish a baseline from a reviewed implementation. Review any changed baseline against the intended change; never auto-accept diffs merely to turn a test green. Where snapshot testing cannot run, state the exact missing dependency or environment and mark regression NOT VERIFIED.
+
+For Select, DropdownMenu, Dialog, Popover, Tooltip, and other overlays in use, record the production trigger and surface, assert viewport bounds and non-overlap/intentional anchor gap on the rendered side, verify semantic surface tokens and keyboard dismissal, and capture the open component. For controls with icons or aligned rows, assert documented edge inset and alignment tolerances from `DESIGN.md`; do not hardcode generic thresholds as aesthetic truth. Inspect the resulting component screenshots manually, including translated labels when text expansion affects geometry.
+
+Inspect every unique risky overlay and control at least once in each theme. Report routes, viewports, states, commands, console/network results, screenshot paths, and unverified checks. Keep intentional failures allow-listed narrowly with a reason; do not disable the entire assertion class.

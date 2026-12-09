@@ -2,7 +2,7 @@
 
 Motion should explain change, confirm an action, preserve spatial context, or express character. Responsiveness comes from immediate feedback and efficient rendering, not from animating everything.
 
-- Prefer native CSS for simple hover, focus, color, and state transitions. Use Motion for complex state transitions, gestures, or layout animation when it improves behavior.
+- Use native CSS for simple hover, focus, color, and state transitions. Use `tw-animate-css` for compatible component enter/exit recipes where the current shadcn setup uses it. Use Motion for gestures, layout transitions, or coordinated interactions that need an animation engine.
 - Prefer `transform` and `opacity` when suitable. Avoid `transition: all`, animating layout geometry unnecessarily, and repeated ornamental effects.
 - Let animations be interrupted when a user acts again. Never block input while an animation completes.
 - Respect `prefers-reduced-motion`; provide a reduced or immediate equivalent.

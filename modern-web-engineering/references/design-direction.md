@@ -1,31 +1,30 @@
 # Design Direction
 
-Use design as product communication, not decoration. Translate audience, tasks, content, domain, and brand into an interface with a recognizable point of view.
+Use design to organize real tasks and content, not to maximize novelty. The default craft is modern functional minimalism: clear hierarchy, purposeful density, precise typography and spacing, semantic color, and responsive interaction. This is a starting point, not a universal page template.
 
-## Default direction
+## Choose direction from evidence
 
-- **Style:** modern functional minimalism.
-- **Structure:** a disciplined grid with clear alignment and optical adjustment.
-- **Surface:** quiet, barely-there chrome where hierarchy remains legible.
-- **Interaction:** immediate, native-feeling feedback.
-- **Themes:** complete light and dark palettes.
+Before implementation, capture a short brief in `DESIGN.md`: audience, key tasks, primary content, product character, brand constraints, density, device context, and any approved visual requirements. Identify what the user needs to notice and do first.
 
-These are starting points, not a universal template. Select content density and visual tone for the product. Avoid making every app resemble a reference product or every marketing page resemble the same editorial theme.
+Use this decision order:
 
-## Before implementation
+1. Preserve explicit user requirements and approved brand or reference choices.
+2. Follow an established product identity when the task is REFINE or feature work.
+3. In CREATE/REBUILD, derive composition, color, typography, and density from the audience, content, and product tasks.
+4. When these inputs leave the palette unbranded, use the verified Neutral shadcn preset as the default. Do not automatically introduce forest, sage, mint, olive, emerald, teal, beige, cream, terracotta, or purple-blue colors; do not ban them when a real product input supports them.
+5. Record the decision and its source in `DESIGN.md`. Do not choose colors from trend avoidance alone.
 
-Write a compact design brief: audience, primary tasks, highest-value content, product character, brand constraints, density, and device context. Identify one or two memorable decisions that could belong specifically to this product. Explore three structurally distinct concepts for a REBUILD; for other work, explore options proportional to the scope. Compare hierarchy, usability, responsive behavior, accessibility, and identity.
+## Composition and density
 
-Use design references (for example, Linear, Attio, Geist, Raycast, Mobbin, Refero, or Animations.dev) to study specific patterns. State what behavior or craft is useful; do not reproduce an entire screen, palette, or brand.
+- Start from information hierarchy and relationships, then choose components.
+- Use type, alignment, spacing, rules, columns, tables, lists, and imagery where each best serves the content.
+- Use a card only when a boundary improves grouping, scanability, or interaction. Do not put every item in a card or nest surfaces without a clear reason.
+- Choose a hero structure based on the product and available assets. Centered, split, image-led, or text-led can all fit; none is mandatory.
+- Keep useful content and actions visible. Do not create blank space, oversized type, extra sections, or decorative elements just to look premium.
+- Use familiar patterns where they reduce learning cost. Structural difference is valuable only when it improves the task or identity.
 
-## Craft priorities
+## References and style sources
 
-- Strong visual hierarchy and content-first layouts.
-- Refined typography, appropriate line lengths, and Vietnamese glyph coverage when the product needs Vietnamese.
-- Purposeful whitespace and information density.
-- Consistent spacing with optical alignment.
-- Restrained, semantic colors and subtle depth.
-- Intuitive navigation and meaningful product identity.
-- Responsive layouts that preserve relationships between content and actions.
+Use screenshots and products such as shadcn/ui, Geist, Linear, Attio, or Stripe to learn specific qualities: hierarchy, density, alignment, interaction, or craft. Record the aspect borrowed, and adapt it to this product. For user-supplied references, use [visual-references.md](visual-references.md) to distinguish inspiration from acceptance criteria.
 
-Minimal does not mean empty, vague, or hard to use. Keep essential actions visible, labels clear, and dense information scannable. Each decoration must help hierarchy, action, understanding, or identity.
+Avoid copying full-page compositions, branded palettes, or components wholesale. Do not turn shadcn's default preset into every product's brand. Inspect the project's chosen style and tokens, then give the interface product-specific structure through its information architecture, content, state model, and carefully chosen visual details.

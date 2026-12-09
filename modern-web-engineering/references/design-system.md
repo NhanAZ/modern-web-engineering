@@ -1,30 +1,32 @@
 # Design System
 
-Maintain `DESIGN.md` as the project’s source of visual truth. Use [the reusable template](../assets/DESIGN.template.md). Keep token values in shared CSS variables or the design-system source and reference semantic roles from components.
+Maintain `DESIGN.md` as the project's concrete visual contract. Use [the template](../assets/DESIGN.template.md). Start from the active official shadcn preset and project configuration; record every intentional deviation with its reason. Do not leave decisions at “modern,” “premium,” or “clean.”
 
-## Required decisions
+## Contract before pages
 
-- Design philosophy, product identity, and content hierarchy.
-- Font families, available weights, Vietnamese glyph support when needed, type scale, line heights, and measure.
-- Spacing scale and page/container grid.
-- Semantic color roles with light and dark values: page, surface, elevated surface, text, muted text, border, focus, primary, destructive, success, warning, and informational states.
-- Border-radius scale, elevation/shadows, and overlay layers.
-- Layout widths, grid behavior, and responsive breakpoints based on content needs.
-- Component dimensions, variants, and icon sizes/alignment.
-- Default, hover, focus-visible, active, selected, open, disabled, loading, empty, error, and success states as applicable.
-- Motion durations/easing and reduced-motion behavior.
-- Keyboard, contrast, screen-reader, and touch-target requirements.
+Before detailed page implementation, record actual values or explicit component-derived references for:
 
-## Token rules
+- Semantic colors for Light and Dark, plus any branded/accent and status roles.
+- Font families, weights, type sizes, line heights, and tracking for named roles.
+- Spacing scale and key page/layout gaps.
+- Control heights and horizontal padding for actual component sizes.
+- Icon sizes, stroke conventions, and icon-to-label gaps.
+- Radius, border, elevation, and overlay tokens.
+- Responsive breakpoints, density rules, and overflow behavior.
+- Focus, hover, active, selected, disabled, error, loading, empty, and success states.
+- Motion duration/easing and reduced-motion behavior.
 
-- Use semantic names such as `--background`, `--surface`, `--foreground`, `--muted-foreground`, `--border`, `--ring`, and `--destructive`; avoid names whose meaning is only a palette position.
-- Define both themes using CSS custom properties. Ensure portaled components inherit or receive the active theme.
-- Use the existing token for a repeated value; add a token only when it represents a deliberate reusable role.
-- Avoid per-page arbitrary color, gap, radius, and shadow values when a shared token applies.
-- Update shared components at their source. Do not fork components to hide inconsistencies.
-- Do not use pure black/white mechanically; choose for contrast, context, and brand.
-- Document intentional exceptions with a reason.
+For shadcn, document the base, style, preset code/source, `components.json`, token file, installed components used, and any local modifications. The preset is a baseline, not the brand. Use the official theme tokens (`background`, `foreground`, `card`, `popover`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`) and add semantic product roles only where needed.
 
-## Governance
+## Implementation rules
 
-Before page work, define the token foundation and shared primitives. When changing shared tokens or components, check all affected routes and both themes. Do not let generated component defaults become the design system without review.
+- Read the configured values from the CSS/token source and component implementations; do not assume a style name alone proves actual dimensions or appearance.
+- Reuse a token for repeated values. Avoid random per-page color, spacing, radius, icon, height, or shadow overrides when a shared decision exists.
+- Define both Light and Dark tokens. Choose colors from approved brand/product inputs; Neutral is the default only when those inputs are absent.
+- Record deliberate exceptions (for example, a platform-native control or data visualization color) and check them in both themes.
+- Use one shared component source. Fix repeated padding, icon sizing, focus, or overlay defects there and recheck its usages.
+- Verify CSS variables and computed colors, font metrics, control dimensions, popup surfaces, and clipping in the actual browser. Source declarations alone are not proof of rendered appearance.
+
+## Change control
+
+When tokens or a shared component change, identify affected routes and states. Re-run applicable functional tests and reviewed screenshot comparisons in both themes and relevant viewports. Keep the design contract synchronized with intentional code changes.
