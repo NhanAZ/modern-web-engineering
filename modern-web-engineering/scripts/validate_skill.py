@@ -59,6 +59,10 @@ REQUIRED_EVALUATION_IDS = {
     "inspect-actual-theme-tokens-and-overlays",
     "separate-measured-and-subjective-quality",
     "alignment-geometry-one-pixel-contract",
+    "write-specific-project-copy",
+    "preserve-punctuation-exceptions",
+    "review-localized-copy-without-changing-contract",
+    "review-comments-and-reporting",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -74,6 +78,7 @@ REQUIRED_FILES = [
     "references/design-system.md",
     "references/component-engineering.md",
     "references/anti-slop.md",
+    "references/writing-style.md",
     "references/motion.md",
     "references/theming.md",
     "references/accessibility.md",
@@ -139,6 +144,50 @@ def check_required_files(errors: list[str]) -> None:
             errors.append(f"Required file is missing: {relative}")
         elif path.stat().st_size == 0:
             errors.append(f"Required file is empty: {relative}")
+
+
+def check_writing_style_routing(errors: list[str]) -> None:
+    style_path = ROOT / "references" / "writing-style.md"
+    if not style_path.is_file():
+        return
+    style = style_path.read_text(encoding="utf-8")
+    required_sections = (
+        "## Voice and structure",
+        "## Review signals for generated-looking prose",
+        "## English and Vietnamese",
+        "## Website copy and software descriptions",
+        "## Runtime messages and diagnostics",
+        "## Source comments",
+        "## Punctuation",
+        "## Markdown and structured content",
+        "## Reports, issues, and handoffs",
+    )
+    for section in required_sections:
+        if section not in style:
+            errors.append(f"Writing style reference is missing {section}")
+
+    punctuation_sections = (
+        "### Dashes and hyphens",
+        "### Colons and labels",
+        "### Semicolons, commas, and sentence structure",
+        "### Quotation marks and apostrophes",
+        "### Other punctuation",
+        "### Scope and exceptions",
+        "### Review",
+    )
+    punctuation_start = style.find("## Punctuation")
+    punctuation_end = style.find("## Markdown and structured content", punctuation_start)
+    punctuation = style[punctuation_start:punctuation_end]
+    for section in punctuation_sections:
+        if section not in punctuation:
+            errors.append(f"Punctuation guidance is missing {section}")
+
+    skill = SKILL_PATH.read_text(encoding="utf-8")
+    agent_template = (ROOT / "assets" / "AGENTS.template.md").read_text(encoding="utf-8")
+    if "references/writing-style.md" not in skill:
+        errors.append("SKILL.md must route human-facing content to the writing style reference")
+    if "writing-style.md" not in agent_template:
+        errors.append("AGENTS template must route human-facing content to the writing style reference")
 
 
 def check_local_markdown_links(errors: list[str]) -> None:
@@ -284,6 +333,7 @@ def main() -> int:
     errors: list[str] = []
     check_frontmatter(errors)
     check_required_files(errors)
+    check_writing_style_routing(errors)
     check_local_markdown_links(errors)
     check_evaluation_cases(errors)
     check_shadcn_default_preset(errors)

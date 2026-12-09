@@ -1,22 +1,22 @@
 # Design System
 
-> Replace every prompt with concrete project values before detailed page implementation. Do not leave terms such as “modern,” “premium,” or “clean” as the only specification.
+> Replace every prompt with concrete project values before detailed page implementation. Do not leave terms such as "modern," "premium," or "clean" as the only specification.
 
 ## Product and design intent
 
 - Product/audience: [Who uses it and in what context?]
 - Primary tasks and content hierarchy: [What must users find/do first?]
 - Product character: [Specific traits tied to audience/domain]
-- Brand inputs: [Approved colors, assets, font, logo, constraints; cite source]
+- Brand inputs: [Approved colors, assets, font, logo, and constraints. Cite the source.]
 - Density: [Expected information per view and why]
 - Responsive priorities: [Key device contexts]
-- Distinctive choices: [One or two product-specific decisions; no forced novelty]
+- Distinctive choices: [One or two product-specific decisions. Do not force novelty.]
 
 ## Shadcn foundation
 
 - Component base and version: [Base UI / Radix UI / React Aria / existing system]
 - Official style: [One style and why it fits]
-- Preset code/source: [Official create URL; record decode check]
+- Preset code/source: [Official create URL. Record the decode check.]
 - `components.json` and CSS token source: [Paths]
 - Installed production components actually used: [Source paths]
 - Preserved local modifications: [Paths/summary]
@@ -49,7 +49,7 @@
 | Caption/data | [Font] | [rem/px] | [number] | [value] | [value] | [Purpose] |
 
 - Language glyph coverage and loaded weights: [Verify Vietnamese if needed]
-- Text measure and truncation policy: [Exact widths/rules; no accidental clipping]
+- Text measure and truncation policy: [Exact widths and rules. Prevent accidental clipping.]
 - Spacing tokens: [List actual values, e.g. `--space-2: 0.5rem`]
 - Page/container widths: [Actual values]
 - Grid and density: [Columns, gaps, stacking behavior]
@@ -66,7 +66,7 @@
 | Table/list/data | [Row height/density] | [Cell inset] | [Alignment] | [Token] | [Selected/empty/loading] |
 
 - Icon library, stroke weight, optical alignment exceptions: [Record specifics]
-- Geometry contract: target no more than 1 CSS pixel center delta for geometrically centered icon/container/text/row pairs; document intentional optical offsets, expected axes, selectors, and measured exceptions.
+- Geometry contract: target no more than 1 CSS pixel center delta for geometrically centered icon/container/text/row pairs. Document intentional optical offsets, expected axes, selectors, and measured exceptions.
 - Symmetry and text metrics: [Inline/block padding pairs, icon/text gap, control line-height, SVG baseline handling, repeated-row alignment]
 - Elevation/border rules: [Actual token values and where depth is appropriate]
 - Intentional platform-native controls: [Which controls, why, and browser evidence]
@@ -77,12 +77,12 @@
 - System/Light/Dark selector and persistence: [Implementation]
 - Theme token source and computed-style expectations: [CSS variables and actual values]
 - Overlay/theme inheritance: [Portals and verification]
-- Motion: [Named durations/easing; CSS, tw-animate-css, or Motion ownership]
+- Motion: [Named durations and easing. Record whether CSS, tw-animate-css, or Motion owns each animation.]
 - Reduced-motion behavior: [Equivalent or immediate state]
 
 ## Acceptance
 
-- Visual invariants: [Link to `VISUAL-REQUIREMENTS.md`, or “none supplied”]
+- Visual invariants: [Link to `VISUAL-REQUIREMENTS.md`, or "none supplied"]
 - Required routes and viewports: [List]
 - Long-text and localization fixtures: [List]
 - Screenshot baseline IDs/paths: [Reviewed artifacts]

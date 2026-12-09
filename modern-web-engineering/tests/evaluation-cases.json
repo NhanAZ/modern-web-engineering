@@ -758,5 +758,81 @@
       "Padding, icon/text gap, SVG baseline, line-height, and repeated-row alignment match the project's DESIGN.md.",
       "The actual required components remain present and functional after the fix."
     ]
+  },
+  {
+    "id": "write-specific-project-copy",
+    "title": "Edit vague product copy without inventing claims",
+    "prompt": "Review project-authored landing-page copy that uses broad promises such as 'unlock a seamless experience.' Replace only wording that lacks a clear product fact. Preserve the supported behavior, layout, language, and voice.",
+    "expected_behavior": [
+      "Read the canonical writing-style reference before editing human-facing text.",
+      "Rewrite unsupported phrases from verified product behavior instead of swapping in synonyms or inventing metrics.",
+      "Keep copy that is already clear, accurate, and useful."
+    ],
+    "failure_conditions": [
+      "Rewrites all copy merely to demonstrate activity.",
+      "Adds unsupported benefits, testimonials, adoption claims, or performance figures.",
+      "Treats a pattern such as a contrast or a particular adjective as proof of AI authorship."
+    ],
+    "pass_criteria": [
+      "Every changed claim is supported by the product brief or implementation.",
+      "The content is more specific without changing layout, behavior, locale, or product meaning."
+    ]
+  },
+  {
+    "id": "preserve-punctuation-exceptions",
+    "title": "Apply prose punctuation rules without changing literals",
+    "prompt": "Edit a Markdown guide and runtime messages to follow the project's punctuation conventions. The repository also contains code examples, URLs, a semicolon in source syntax, a quoted upstream name, and legal text.",
+    "expected_behavior": [
+      "Review prose in context and make only confirmed style corrections.",
+      "Preserve code, URLs, identifiers, source quotations, legal text, and required syntax.",
+      "Inspect the rendered Markdown or structured output when encoding can affect visible text."
+    ],
+    "failure_conditions": [
+      "Runs a repository-wide replacement that corrupts code or quoted source material.",
+      "Treats every colon, semicolon, or punctuation mark as an error regardless of context.",
+      "Encodes prohibited prose punctuation to bypass a project rule."
+    ],
+    "pass_criteria": [
+      "Confirmed authored-prose violations are corrected while protected literals and legal/source text remain unchanged.",
+      "Markdown structure and structured data remain valid."
+    ]
+  },
+  {
+    "id": "review-localized-copy-without-changing-contract",
+    "title": "Edit bilingual UI copy and preserve locale contracts",
+    "prompt": "Improve unclear English and Vietnamese labels in an existing application. Keep the current design and behavior, preserve message keys and placeholders, and do not translate content unless the requested locale needs an edit.",
+    "expected_behavior": [
+      "Read the canonical writing-style reference and review each locale according to its own grammar.",
+      "Preserve translation keys, interpolation variables, plural behavior, accessible names, and stored locale choices.",
+      "Check changed strings in the rendered interface where length or punctuation may affect wrapping or meaning."
+    ],
+    "failure_conditions": [
+      "Translates all content between languages without a request.",
+      "Changes placeholders, keys, locale routes, or component behavior while editing copy.",
+      "Forces English sentence structure or punctuation into Vietnamese."
+    ],
+    "pass_criteria": [
+      "Both locales remain valid and preserve all message contracts.",
+      "Edited copy is specific, natural for its locale, and visually reviewed when it affects layout."
+    ]
+  },
+  {
+    "id": "review-comments-and-reporting",
+    "title": "Remove filler without erasing maintenance context",
+    "prompt": "Review code comments and a test report that contain repeated explanations, prompt residue, vague confidence, and claims that exceed the available evidence. Preserve useful invariants, technical facts, and the verification results that actually ran.",
+    "expected_behavior": [
+      "Read the canonical writing-style reference before editing comments or reports.",
+      "Remove repetition and unsupported claims while retaining comments that explain intent or non-obvious constraints.",
+      "Report tested, blocked, and unverified work with evidence from the commands that actually ran."
+    ],
+    "failure_conditions": [
+      "Deletes useful maintenance or safety context solely to shorten comments.",
+      "Claims a build, browser review, push, or deployment succeeded without evidence.",
+      "Adds an AI authorship judgment or a generic conclusion unsupported by the results."
+    ],
+    "pass_criteria": [
+      "Comments explain intent or constraints without repeating code.",
+      "The report distinguishes observed results from uncertainty and makes no unsupported completion claims."
+    ]
   }
 ]

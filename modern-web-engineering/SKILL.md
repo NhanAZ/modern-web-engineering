@@ -11,11 +11,11 @@ Build the requested product, preserve its behavior, and verify the rendered inte
 
 1. Choose one primary mode from [execution-modes.md](references/execution-modes.md). A complete frontend replacement is **REBUILD**.
 2. Inspect the repository, instructions, working tree, routes, contracts, stack, and actual installed UI components. Preserve user changes and compatible architecture.
-3. For shadcn work, use [shadcn-ecosystem.md](references/shadcn-ecosystem.md). The official shadcn skill and current docs govern shadcn APIs; this skill governs product intent and validation.
+3. For shadcn work, use [shadcn-ecosystem.md](references/shadcn-ecosystem.md). The official shadcn skill and current docs govern shadcn APIs. This skill governs product intent and validation.
 4. Record users, tasks, content, brand constraints, and layout density. If a visual reference is supplied, classify it and preserve its acceptance requirements using [visual-references.md](references/visual-references.md).
 5. Establish specific project tokens and component dimensions in `DESIGN.md` before building shared UI. For REBUILD, complete a functional spec and independent design stage first.
-6. Implement complete routes and interactions with the existing component system. Read only relevant references; fix shared causes at their source.
-7. Review anti-slop signals as contextual warnings, not bans. Keep patterns that serve product needs; remove unsupported defaults. See [anti-slop.md](references/anti-slop.md).
+6. Implement complete routes and interactions with the existing component system. Read only relevant references. Fix shared causes at their source.
+7. Review anti-slop signals as contextual warnings, not bans. Keep patterns that serve product needs and remove unsupported defaults. See [anti-slop.md](references/anti-slop.md).
 8. Run technical, functional, interaction, accessibility, responsive, theme, visual, and performance checks as separate evidence classes. Use [browser-validation.md](references/browser-validation.md) and [quality-gates.md](references/quality-gates.md).
 9. Report each gate with evidence and a status. Never claim visual PASS without an inspected rendered result or functional PASS without exercised behavior.
 
@@ -32,12 +32,13 @@ Build the requested product, preserve its behavior, and verify the rendered inte
 - Follow explicit product, brand, and approved reference requirements. Do not weaken them during planning or implementation.
 - Make `DESIGN.md` a concrete contract: actual token values, typography, spacing, control sizes, icon metrics, themes, and responsive rules.
 - For a new project with no brand direction, start from the verified Base UI/Nova/Neutral/Geist/Lucide preset. A preset is a starting point, not a mandate for projects with established identity.
-- Do not choose or reject a palette by trend. Derive brand colors from approved inputs; use semantic tokens and verify their computed values and rendered surfaces.
+- Do not choose or reject a palette by trend. Derive brand colors from approved inputs. Use semantic tokens and verify their computed values and rendered surfaces.
 - Use shadcn/ui as the primary component system for new React work. Keep an existing compatible system and avoid overlapping libraries.
-- Preserve required UI components while fixing their geometry. Add the Alignment & Geometry gate for component-level work: measure computed boxes and target ≤1 CSS px center deltas when geometric centering is intended; document and screenshot-review any justified optical adjustment.
+- Preserve required UI components while fixing their geometry. Add the Alignment & Geometry gate for component-level work. Measure computed boxes and target ≤1 CSS px center deltas when geometric centering is intended. Document and screenshot-review any justified optical adjustment.
 - Preserve usable conventions and avoid novelty for its own sake. Minimalism must retain needed content, actions, and information density.
-- Use semantic HTML, keyboard access, visible focus, reduced motion, and WCAG 2.2 AA as the target. Prefer static rendering when compatible; preserve server-side authorization and input validation.
+- Use semantic HTML, keyboard access, visible focus, reduced motion, and WCAG 2.2 AA as the target. Prefer static rendering when compatible. Preserve server-side authorization and input validation.
 - Keep source and documentation in English. Write product copy in the requested language.
+- Before creating, editing, reviewing, translating, or generating human-facing content, read [writing-style.md](references/writing-style.md). Apply it to prose in docs, UI strings, comments, diagnostics, and reports. Preserve technical syntax, facts, and localized contracts. Treat AI-slop patterns as review signals, never authorship evidence.
 
 ## Reference routing
 
@@ -46,5 +47,6 @@ Build the requested product, preserve its behavior, and verify the rendered inte
 - [Execution modes](references/execution-modes.md) and [clean-slate rebuild](references/clean-slate-rebuild.md): scope and legacy behavior separation.
 - [Design direction](references/design-direction.md), [design system](references/design-system.md), and [visual references](references/visual-references.md): tokens, identity, and reference fidelity.
 - [Component engineering](references/component-engineering.md), [anti-slop](references/anti-slop.md), [theming](references/theming.md), and [motion](references/motion.md): UI implementation and review.
+- [Writing style](references/writing-style.md): canonical English and Vietnamese conventions for project-authored human-facing content.
 - [Accessibility](references/accessibility.md), [performance](references/performance.md), and [security](references/security.md): scoped engineering checks.
 - [Browser validation](references/browser-validation.md) and [quality gates](references/quality-gates.md): independent evidence before completion.

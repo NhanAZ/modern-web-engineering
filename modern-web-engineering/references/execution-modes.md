@@ -12,8 +12,8 @@ Select one primary mode from the user's stated outcome. If work spans modes, sta
 
 ## Routing rules
 
-- “Build from scratch” means CREATE unless a legacy UI is being replaced; a full replacement means REBUILD.
-- A request to “rebuild the entire frontend” always means REBUILD. Do not downgrade it to polish, reskin, or incremental redesign.
+- "Build from scratch" means CREATE unless a legacy UI is being replaced. A full replacement means REBUILD.
+- A request to "rebuild the entire frontend" always means REBUILD. Do not downgrade it to polish, reskin, or incremental redesign.
 - A request to make an existing page look better means REFINE unless the user asks to change its structure or experience.
 - A requested UI/UX audit means AUDIT. Do not add new product features or redesign unrelated pages.
 - Ask only for information that materially blocks a safe product or design decision. Otherwise state a reasonable assumption and continue.

@@ -66,4 +66,4 @@ For each flow, list its starting condition, user actions, business rules, succes
 
 ## Unknowns
 
-- [Question or observed gap; do not invent an answer]
+- [Question or observed gap. Do not invent an answer.]

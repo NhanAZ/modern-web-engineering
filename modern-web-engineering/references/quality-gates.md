@@ -4,26 +4,26 @@ Keep these evidence classes independent. Use **PASS**, **FAIL**, **BLOCKED**, **
 
 | Gate | Minimum evidence for PASS |
 | --- | --- |
-| Architecture | Compatible stack and APIs; no unjustified overlap, migration, contract, or security change. |
+| Architecture | Stack and APIs are compatible. No unjustified overlap, migration, contract, or security change was introduced. |
 | Design contract | Concrete `DESIGN.md` values are populated and implemented. Approved `VISUAL-REQUIREMENTS.md` invariants remain intact or have documented, approved deviations. |
-| Components | Semantic component choice fits the user intent; actual shared production components and risky states inspected; computed geometry (including trigger/popup relationship and documented icon inset), theme, alignment, focus, portal, and clipping match the design contract. Reviewed component-level screenshots exist for the high-risk controls. |
-| Alignment & geometry | On geometry-aligned components, Playwright measurements show container/SVG/text/row center deltas at or below 1 CSS pixel where feasible; computed padding, icon/text gap, line-height/baseline behavior, and repeated-row alignment match `DESIGN.md`. Document and visually review justified optical exceptions. Preserve required components while fixing their shared layout. |
-| Functionality | Critical routes and actions exercised with observable outcomes; no fake enabled controls. REBUILD parity is checked against `FUNCTIONAL-SPEC.md`. |
+| Components | Component choice fits the user intent. Inspect actual shared production components and risky states. Computed geometry, theme, alignment, focus, portal, and clipping match the design contract. Reviewed component-level screenshots exist for high-risk controls. |
+| Alignment & geometry | On geometry-aligned components, Playwright measurements show container/SVG/text/row center deltas at or below 1 CSS pixel where feasible. Computed padding, icon/text gap, line-height/baseline behavior, and repeated-row alignment match `DESIGN.md`. Document and visually review justified optical exceptions. Preserve required components while fixing their shared layout. |
+| Functionality | Exercise critical routes and actions and observe their outcomes. Do not leave enabled fake controls. Check REBUILD parity against `FUNCTIONAL-SPEC.md`. |
 | Interaction | Pointer and keyboard flows, open/close, validation, selection, disabled/loading/error states tested where supported. |
 | Theme | System/Light/Dark selection, persistence, refresh, semantic tokens, overlays, and representative states work in the actual browser. |
-| Responsive | Actual browser checks at required viewports, with long/translated copy where relevant; no unintended overflow, clipping, overlap, or unusable targets. |
+| Responsive | Check required viewports in a browser, including long or translated copy where relevant. No unintended overflow, clipping, overlap, or unusable targets remain. |
 | Accessibility | Semantic names/roles, keyboard/focus order, contrast, reduced motion, zoom/text scaling and automated checks reviewed. Automated scans alone do not prove conformance. |
 | Visual | Rendered screenshot opened and human-reviewed at the required route/state/viewport. When a reference exists, every acceptance invariant is compared against it. |
 | Visual regression | Reviewed Playwright baseline/diff for critical routes and shared components under controlled viewport, theme, fonts, and fixture data. Never auto-accept a baseline to mask change. |
-| Technical | Applicable build, lint, type check, and existing tests run; command and output recorded. |
-| Browser/runtime | App reachable; console, page exceptions, and failed network requests reviewed. |
-| Performance | Measured when scope/environment permit; route, method, viewport, and lab/field status recorded. |
+| Technical | Run applicable build, lint, type check, and existing tests. Record the command and output. |
+| Browser/runtime | Confirm the app is reachable. Review console errors, page exceptions, and failed network requests. |
+| Performance | Measure when scope and environment allow. Record the route, method, viewport, and lab/field status. |
 
 ## Evidence boundaries
 
-- Build/lint/type-check/source/DOM evidence may support Technical or Architecture; it does not satisfy Visual, Interaction, or Functional.
+- Build, lint, type-check, source, and DOM evidence may support Technical or Architecture. It does not satisfy Visual, Interaction, or Functional.
 - Accessibility results do not prove screenshot fidelity. A screenshot does not prove keyboard or business behavior.
-- A screenshot capture is only an artifact; it is not visual review. A reviewed screenshot must match its intended reference/baseline conditions.
+- A screenshot capture is only an artifact. It is not a visual review. A reviewed screenshot must match its intended reference/baseline conditions.
 - A named UI component in source does not prove the production component renders or is styled correctly. Inspect the actual component and computed styles.
 - A measured popup that fits the viewport is not proof of visual craft. Inspect component screenshots directly and review the trigger, popup, icon/text spacing, and row alignment together.
 - Do not remove a UI component to make its alignment defect disappear. Preserve the icon/frame/badge called for by the product, correct shared geometry, then retain both measurement and screenshot evidence.

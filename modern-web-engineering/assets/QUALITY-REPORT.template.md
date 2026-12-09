@@ -18,7 +18,7 @@
 | Components | [Status] | [Controls/states inspected] |
 | Alignment & geometry | [Status] | [Measured center deltas, padding, baselines, row alignment, inspected component screenshots, documented optical exceptions] |
 | Theme | [Status] | [System/Light/Dark, persistence, portals] |
-| Functionality | [Status] | [Routes and flows; parity spec if REBUILD] |
+| Functionality | [Status] | [Routes and flows. Include the parity spec for REBUILD.] |
 | Interaction | [Status] | [Actions, keyboard, states, forms, overlays] |
 | Responsive | [Status] | [Viewports and long-content cases] |
 | Browser/runtime | [Status] | [Reachability, console/network errors, environment] |
@@ -28,7 +28,7 @@
 | Technical | [Status] | [Build/lint/type-check/existing test command and result] |
 | Performance | [Status] | [Lab or field method, route, environment] |
 
-Each row needs evidence from that category. Source or DOM checks do not establish visual PASS; screenshots do not establish functional PASS. Mark unsupported or missing evidence NOT VERIFIED or BLOCKED.
+Each row needs evidence from that category. Source or DOM checks do not establish visual PASS. Screenshots do not establish functional PASS. Mark unsupported or missing evidence NOT VERIFIED or BLOCKED.
 
 ## Important changes and findings
 
@@ -36,7 +36,7 @@ Each row needs evidence from that category. Source or DOM checks do not establis
 
 ## Remaining limitations
 
-- [Blocked, failed, or not verified work; reason]
+- [Blocked, failed, or not verified work. Include the reason.]
 
 ## Rebuild parity (when applicable)
 
