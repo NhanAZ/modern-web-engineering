@@ -66,6 +66,7 @@ REQUIRED_EVALUATION_IDS = {
     "propagate-shared-ui-fix-to-all-instances",
     "keep-select-popup-outside-trigger",
     "verify-live-deployment-revision",
+    "measure-content-inset-and-containment",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -209,6 +210,11 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
         errors.append("Component engineering must require pagination and state discovery during system-wide inventory")
     if "pagination pages" not in gates:
         errors.append("The system-wide regression gate must include paginated instances")
+    for required in ("first and last rendered content", "actual clipping", "computed padding and rendered clearance"):
+        if required not in component.lower():
+            errors.append(f"Micro-level visual QA must require {required}")
+    if "| Micro-level visual QA |" not in gates:
+        errors.append("Quality gates must require spatial content containment in Micro-level Visual QA")
     if "| System-wide regression |" not in gates or "| Production deployment |" not in gates:
         errors.append("Quality gates must separate regression propagation and production verification")
 
@@ -346,6 +352,9 @@ def check_ui_regression_template(errors: list[str]) -> None:
         "documented row alignment assertion": "target.tolerance",
         "one-pixel center geometry assertion": "target.maxDelta ?? 1",
         "center alignment targets": "centerAlignments",
+        "content inset targets": "contentInsets",
+        "per-edge content minima": "minimumInsets",
+        "documented inset asymmetry": "intentionalAsymmetryReason",
         "item-aligned Select geometry": 'positioning === "item-aligned"',
     }
     for label, probe in required_probes.items():

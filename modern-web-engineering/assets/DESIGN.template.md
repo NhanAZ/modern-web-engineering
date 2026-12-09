@@ -51,6 +51,7 @@
 - Language glyph coverage and loaded weights: [Verify Vietnamese if needed]
 - Text measure and truncation policy: [Exact widths and rules. Prevent accidental clipping.]
 - Spacing tokens: [List actual values, e.g. `--space-2: 0.5rem`]
+- Content surface insets: [Semantic token, responsive values, minimum clearances, and variants for edge-to-edge list/table composition]
 - Page/container widths: [Actual values]
 - Grid and density: [Columns, gaps, stacking behavior]
 - Breakpoints: [Actual values and content-driven behavior]
@@ -67,6 +68,7 @@
 
 - Icon library, stroke weight, optical alignment exceptions: [Record specifics]
 - Geometry contract: target no more than 1 CSS pixel center delta for geometrically centered icon/container/text/row pairs. Document intentional optical offsets, expected axes, selectors, and measured exceptions.
+- Content containment contract: [First/last item and inner-edge clearances for bordered surfaces; documented asymmetry, truncation, and scroll-axis exceptions]
 - Symmetry and text metrics: [Inline/block padding pairs, icon/text gap, control line-height, SVG baseline handling, repeated-row alignment]
 - Elevation/border rules: [Actual token values and where depth is appropriate]
 - Intentional platform-native controls: [Which controls, why, and browser evidence]

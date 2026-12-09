@@ -88,3 +88,15 @@ The community evidence is not a representative sample, and no report here establ
 The update was applied to Daymark during a focused audit, without changing its configured primitive family. `shadcn info --json` reports Radix with `radix-nova`; the skill's Base UI/Nova preset remains the starting configuration for new, unbranded projects. Daymark's actual component state attributes, source selectors, CSS inheritance, and browser boxes determined the fix.
 
 Skill validation after this change: **PASS**, 31 required files, 46 evaluation cases, and 53 `SKILL.md` lines. `measure-inner-indicator-geometry` is a regression specification; no with/without-skill efficacy or token-cost benchmark was run. Daymark's concrete test results and any deployment status are recorded in `examples/demo/DEMO-REPORT.md`.
+
+## Follow-up spatial containment enforcement
+
+| Observed failure | Execution gap | Enforcement added | Evaluation |
+| --- | --- | --- | --- |
+| Content in a bordered dashboard panel was nearly flush with the top edge while the bottom and horizontal insets were larger. | Geometry guidance required padding review but did not require measured first/last content clearance per container edge, sibling inset consistency, or a failing content-containment target in the reusable test template. | The mandatory Micro-level Visual QA procedure now measures rendered first/last content on all four sides, checks token and computed/inherited box-model values, compares siblings, and asserts clipping/overflow behavior. The template requires non-empty per-route content inset targets with explicit minima and documented asymmetry/scroll exceptions. The design and quality report templates record these contracts. | `measure-content-inset-and-containment` |
+
+The root cause in the affected application was a chart surface explicitly composed with zero block-start padding while its block-end and inline padding were non-zero. The surrounding section heading was a sibling outside the bordered surface, so it did not provide an internal inset. This exposed a missing acceptance measurement rather than a need to replace the chart or panel.
+
+The validator now requires the spatial QA language, quality gate, evaluation case, and per-edge Playwright target mechanism. This checks that the enforcement artifacts remain present; it does not prove agent behavior or eliminate all spacing defects. The Daymark reproduction, browser evidence, test results, and deployment status are recorded in the demo's `DEMO-REPORT.md`.
+
+Validation after this update: the skill validator passed with 31 required files, 47 evaluation cases, and a 53-line `SKILL.md`. The evaluation JSON parsed successfully, the Playwright template passed TypeScript syntax parsing, and `git diff --check` reported no whitespace errors. No standalone behavioral evaluation of the new case or with/without-skill comparison was run.

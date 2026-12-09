@@ -39,6 +39,20 @@ type CenterAlignmentTarget = {
   expectedRootStyles?: Record<string, string> // Assert relevant computed CSS properties on the actual component.
   expectedChildStyles?: Record<string, string> // Catch inherited margins or positioning leaks on indicators and glyphs.
 }
+type ContentInsetTarget = {
+  routeId: string
+  id: string
+  container: string
+  firstContent: string
+  lastContent: string
+  minimumInsets: { top: number; right: number; bottom: number; left: number } // Copy each edge minimum from DESIGN.md.
+  maxBlockAsymmetry?: number // Above 1 CSS px requires an intentionalAsymmetryReason.
+  maxInlineAsymmetry?: number // Above 1 CSS px requires an intentionalAsymmetryReason.
+  intentionalAsymmetryReason?: string
+  allowScrollX?: boolean // Only for a documented table, board, or carousel scroll region.
+  allowScrollY?: boolean // Only for a documented scroll region.
+  expectedPadding?: { top: number; right: number; bottom: number; left: number } // Optional exact component token value from DESIGN.md.
+}
 
 // Replace these examples with the app's important routes and unique overlays.
 // Keep fixtures deterministic; do not point tests at real user data.
@@ -48,6 +62,8 @@ const iconInsets: IconInsetTarget[] = []
 const alignments: AlignmentTarget[] = []
 // Register each affected production interior separately: dot/mark/thumb/SVG/text inside its real shared component.
 const centerAlignments: CenterAlignmentTarget[] = []
+// Register every affected content host and its first/last rendered child, including nested list/table items.
+const contentInsets: ContentInsetTarget[] = []
 const viewports = [
   { id: "mobile", width: 390, height: 844 },
   { id: "tablet", width: 768, height: 1024 },
@@ -56,8 +72,8 @@ const viewports = [
 const themes = ["light", "dark"] as const
 const minimumTouchTarget = 24 // Set this to the project's documented DESIGN.md value.
 
-if (routes.length === 0 || overlays.length === 0 || centerAlignments.length === 0) {
-  throw new Error("Adapt this template with required routes, representative overlays, and production component-interior geometry targets before running it.")
+if (routes.length === 0 || overlays.length === 0 || centerAlignments.length === 0 || contentInsets.length === 0) {
+  throw new Error("Adapt this template with required routes, overlays, production interior geometry, and content-inset targets before running it.")
 }
 
 async function setTheme(page: Page, theme: (typeof themes)[number]) {
@@ -292,6 +308,83 @@ for (const route of routes) {
           : child!.y + child!.height / 2
         expect(Math.abs(containerCenter - childCenter), `${target.id} center alignment exceeds its documented tolerance`)
           .toBeLessThanOrEqual(target.maxDelta ?? 1)
+      }
+
+      for (const target of contentInsets.filter((item) => item.routeId === route.id)) {
+        const containers = page.locator(target.container)
+        const count = await containers.count()
+        expect(count, `${target.id} must enumerate every affected rendered container`).toBeGreaterThan(0)
+        if ((target.maxBlockAsymmetry ?? 1) > 1 || (target.maxInlineAsymmetry ?? 1) > 1) {
+          if (!target.intentionalAsymmetryReason?.trim()) {
+            throw new Error(`${target.id} needs an intentionalAsymmetryReason for a tolerance above 1 CSS px`)
+          }
+        }
+
+        for (let index = 0; index < count; index += 1) {
+          const container = containers.nth(index)
+          const first = container.locator(target.firstContent).first()
+          const last = container.locator(target.lastContent).last()
+          const metrics = await container.evaluate((element, selectors) => {
+            const firstElement = element.querySelector(selectors.first) as HTMLElement | null
+            const lastElement = element.querySelectorAll(selectors.last).item(-1) as HTMLElement | null
+            if (!firstElement || !lastElement) throw new Error("Content inset target is missing its first or last rendered content element")
+            const rootBox = element.getBoundingClientRect()
+            const firstBox = firstElement.getBoundingClientRect()
+            const lastBox = lastElement.getBoundingClientRect()
+            const style = getComputedStyle(element)
+            const borderTop = Number.parseFloat(style.borderTopWidth)
+            const borderRight = Number.parseFloat(style.borderRightWidth)
+            const borderBottom = Number.parseFloat(style.borderBottomWidth)
+            const borderLeft = Number.parseFloat(style.borderLeftWidth)
+            return {
+              insets: {
+                top: firstBox.top - rootBox.top - borderTop,
+                right: rootBox.right - borderRight - lastBox.right,
+                bottom: rootBox.bottom - borderBottom - lastBox.bottom,
+                left: firstBox.left - rootBox.left - borderLeft,
+              },
+              padding: {
+                top: style.paddingTop,
+                right: style.paddingRight,
+                bottom: style.paddingBottom,
+                left: style.paddingLeft,
+              },
+              overflow: {
+                x: element.scrollWidth - element.clientWidth,
+                y: element.scrollHeight - element.clientHeight,
+                overflowX: style.overflowX,
+                overflowY: style.overflowY,
+              },
+            }
+          }, { first: target.firstContent, last: target.lastContent })
+
+          for (const edge of ["top", "right", "bottom", "left"] as const) {
+            expect(metrics.insets[edge], `${target.id}[${index}] ${edge} content inset`).toBeGreaterThanOrEqual(target.minimumInsets[edge])
+            if (target.expectedPadding) {
+              expect(Number.parseFloat(metrics.padding[edge]), `${target.id}[${index}] ${edge} computed padding`).toBe(target.expectedPadding[edge])
+            }
+          }
+          expect(Math.abs(metrics.insets.top - metrics.insets.bottom), `${target.id}[${index}] block inset asymmetry`)
+            .toBeLessThanOrEqual(target.maxBlockAsymmetry ?? 1)
+          expect(Math.abs(metrics.insets.left - metrics.insets.right), `${target.id}[${index}] inline inset asymmetry`)
+            .toBeLessThanOrEqual(target.maxInlineAsymmetry ?? 1)
+          if (target.allowScrollX) {
+            if (metrics.overflow.x > 1) expect(metrics.overflow.overflowX).toMatch(/^(auto|scroll)$/)
+          } else {
+            expect(metrics.overflow.x, `${target.id}[${index}] unexpected horizontal overflow`).toBeLessThanOrEqual(1)
+          }
+          if (target.allowScrollY) {
+            if (metrics.overflow.y > 1) expect(metrics.overflow.overflowY).toMatch(/^(auto|scroll)$/)
+          } else {
+            expect(metrics.overflow.y, `${target.id}[${index}] unexpected vertical overflow`).toBeLessThanOrEqual(1)
+          }
+
+          await expect(first).toBeVisible()
+          await expect(last).toBeVisible()
+          await expect(container).toHaveScreenshot(`${target.id}-${viewport.id}-${theme}-${index}-content.png`, {
+            animations: "disabled",
+          })
+        }
       }
 
       // Document intentional, environment-specific exceptions instead of suppressing all errors.
