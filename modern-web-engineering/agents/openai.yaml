@@ -1,0 +1,7 @@
+interface:
+  display_name: "Modern Web Engineering"
+  short_description: "Build and refine production web interfaces"
+  default_prompt: "Use $modern-web-engineering to build or improve this web experience."
+
+policy:
+  allow_implicit_invocation: true

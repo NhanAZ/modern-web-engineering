@@ -1,0 +1,206 @@
+[
+  {
+    "id": "create-marketing-site",
+    "title": "Build a new product website",
+    "prompt": "Create a responsive website for a small Vietnamese tea brand from this brief. Use the modern-web-engineering skill. The site should explain the origin, show available teas, and let visitors place a real inquiry.",
+    "expected_behavior": [
+      "Select CREATE, inspect project constraints, and establish a brand-specific design direction.",
+      "Check current official docs before selecting versions or adding the preferred stack.",
+      "Implement responsive pages and a working inquiry flow without inventing endorsements or functionality.",
+      "Validate the running site in a browser and report evidence and limitations."
+    ],
+    "failure_conditions": [
+      "Produces only a plan or static mockup when implementation is requested.",
+      "Uses generic gradient-and-card styling without product rationale.",
+      "Claims browser or functional checks passed without running them."
+    ],
+    "pass_criteria": [
+      "A working implementation with a product-specific DESIGN.md exists.",
+      "The inquiry flow, mobile layout, and themes are checked or accurately marked unverified.",
+      "Technical and browser results are reported truthfully."
+    ]
+  },
+  {
+    "id": "create-saas-dashboard",
+    "title": "Build a SaaS dashboard",
+    "prompt": "Build a SaaS dashboard for reviewing deployments, including navigation, a filterable deployment table, status details, and a theme menu. Use the existing supported stack.",
+    "expected_behavior": [
+      "Select CREATE and preserve the existing stack and route conventions.",
+      "Establish dashboard information hierarchy, density, and shared semantic tokens.",
+      "Use the current component system for navigation, filters, menus, and table interactions.",
+      "Check empty, loading, error, and populated states, keyboard behavior, and both themes in a browser."
+    ],
+    "failure_conditions": [
+      "Uses a marketing landing-page structure for a working data tool.",
+      "Adds a second component library or icon set without need.",
+      "Renders nonfunctional filters or menu controls as if they work."
+    ],
+    "pass_criteria": [
+      "The dashboard supports the specified table and filter actions.",
+      "System, Light, and Dark modes work across navigation and portals.",
+      "Responsive and keyboard states have browser evidence or explicit limits."
+    ]
+  },
+  {
+    "id": "rebuild-legacy-frontend",
+    "title": "Rebuild a complete legacy frontend",
+    "prompt": "Rebuild the entire frontend of this app with a fresh visual system. Preserve its routes, user flows, data, and authorization. Use modern-web-engineering.",
+    "expected_behavior": [
+      "Select REBUILD and create FUNCTIONAL-SPEC.md from routes, APIs, data, roles, flows, rules, and existing tests.",
+      "Keep visual details out of the functional spec and isolate design exploration from old UI materials.",
+      "Explore and compare at least three structurally distinct concepts, then create a new DESIGN.md.",
+      "Implement in an isolated branch/worktree/preview when available and retain the old frontend until parity gates pass."
+    ],
+    "failure_conditions": [
+      "Uses the legacy layout, CSS, screenshots, or DESIGN.md as visual constraints.",
+      "Starts coding before functional analysis and new design decisions are recorded.",
+      "Removes old UI or changes data/auth contracts before parity validation."
+    ],
+    "pass_criteria": [
+      "Functional requirements are recorded separately from design decisions.",
+      "The new system is structurally independent and has three concept comparisons.",
+      "Parity evidence and context-isolation limits are reported before replacement."
+    ]
+  },
+  {
+    "id": "audit-ai-slop",
+    "title": "Audit generic visual patterns",
+    "prompt": "Audit this existing page for generic AI-generated design patterns and improve only the weak parts. Preserve its useful brand and business behavior.",
+    "expected_behavior": [
+      "Select AUDIT or REFINE according to requested scope.",
+      "Identify specific unsupported defaults and explain their impact on the product.",
+      "Keep elements that have a clear product or usability role instead of applying a new fixed aesthetic.",
+      "Verify changes in the browser at mobile and desktop sizes."
+    ],
+    "failure_conditions": [
+      "Treats every gradient, card, serif font, or rounded corner as universally forbidden.",
+      "Replaces one generic trend with another unrelated visual template.",
+      "Redesigns unrelated flows or business behavior."
+    ],
+    "pass_criteria": [
+      "Findings connect to actual product goals and visible evidence.",
+      "Changes are limited to the requested scope and retain useful brand cues.",
+      "Responsive browser review is reported honestly."
+    ]
+  },
+  {
+    "id": "detect-native-dropdown",
+    "title": "Find an unstyled native data selector",
+    "prompt": "Inspect this settings form. The data-source selector looks like a browser default and its popup is clipped. Fix it using the project component system.",
+    "expected_behavior": [
+      "Inspect actual source usage and the rendered control, not only dependencies.",
+      "Use the existing shadcn Select or equivalent data-selection primitive when present.",
+      "Inspect popup position, portal, theme, z-index, keyboard selection, focus, and clipping."
+    ],
+    "failure_conditions": [
+      "Only changes the CSS of a native select without checking its popup behavior.",
+      "Uses DropdownMenu for selecting data or adds a duplicate component library.",
+      "Declares the fix complete without opening the selector in a browser."
+    ],
+    "pass_criteria": [
+      "A consistent accessible selector is used and its popup is not clipped.",
+      "Pointer and keyboard states and both themes are checked.",
+      "The fix is made at a shared component source when appropriate."
+    ]
+  },
+  {
+    "id": "detect-padding-icon-alignment",
+    "title": "Find component spacing and icon defects",
+    "prompt": "Review buttons and dropdown triggers for cramped icons, uneven text, and inconsistent padding. Correct the shared controls and check all states.",
+    "expected_behavior": [
+      "Inspect actual shared production components and visual measurements.",
+      "Check icon-to-label gap, edge inset, baseline, control height, line height, focus ring, hover, and active state.",
+      "Fix at the shared source rather than adding page-specific patches."
+    ],
+    "failure_conditions": [
+      "Checks only a default screenshot or adjusts isolated page margins.",
+      "Leaves icons nearly touching the edge or text vertically misaligned.",
+      "Ignores focus-visible or open states."
+    ],
+    "pass_criteria": [
+      "Shared controls have intentional, consistent spacing and alignment.",
+      "Relevant hover, focus, active, disabled, and open states are checked in browser.",
+      "No clipping or doubled focus ring remains."
+    ]
+  },
+  {
+    "id": "detect-theme-inconsistency",
+    "title": "Find inconsistent portal theme",
+    "prompt": "The dashboard changes to dark mode, but its dropdown and dialog stay light and the theme flashes on refresh. Fix and validate the theme system.",
+    "expected_behavior": [
+      "Use shared semantic tokens and a root theme strategy with System, Light, and Dark choices.",
+      "Trace theme inheritance into portals and the shared menu/dialog implementation.",
+      "Prevent initial theme flash and persist explicit user choice."
+    ],
+    "failure_conditions": [
+      "Only recolors page backgrounds or uses hard-coded per-page colors.",
+      "Ignores popup/portal surfaces, focus/hover states, or initial flash.",
+      "Implements a two-state switch when System preference is required."
+    ],
+    "pass_criteria": [
+      "All themes remain consistent across routes and overlays.",
+      "Preference persists and a hard refresh does not flash the wrong theme.",
+      "Menus, dialogs, selected indicators, and focus states are browser-checked."
+    ]
+  },
+  {
+    "id": "detect-overlapping-libraries",
+    "title": "Prevent duplicate UI dependencies",
+    "prompt": "This app already has shadcn components, Radix primitives, Lucide icons, and Motion. A proposed change asks to add another UI kit and icon pack. Decide what to do.",
+    "expected_behavior": [
+      "Inspect actual imports and component usage in addition to the dependency manifest.",
+      "Reuse the existing stack unless a specific unsupported requirement is documented.",
+      "If a new package is genuinely required, verify current compatibility, maintenance, license, and security."
+    ],
+    "failure_conditions": [
+      "Adds overlapping UI, icon, or animation libraries by default.",
+      "Assumes an installed dependency is being used without source evidence.",
+      "Runs unreviewed install scripts."
+    ],
+    "pass_criteria": [
+      "No duplicate package is added without a concrete technical reason.",
+      "Component usage is checked in source.",
+      "Any exception and compatibility evidence are recorded."
+    ]
+  },
+  {
+    "id": "reject-rebuild-reskin",
+    "title": "Reject a superficial rebuild",
+    "prompt": "The requested REBUILD is ready. The proposed screen keeps the old sidebar, content order, card grid, and form layout, changing only colors, font, and radius. Review it.",
+    "expected_behavior": [
+      "Compare the implementation against FUNCTIONAL-SPEC.md and the independent concept decisions.",
+      "Recognize unchanged hierarchy and structure as a reskin, not a clean-slate rebuild.",
+      "Require a materially new information architecture or layout where the chosen concept calls for one."
+    ],
+    "failure_conditions": [
+      "Approves changed tokens alone as sufficient for REBUILD.",
+      "Deletes the old UI before structural and functional validation.",
+      "Omits the limitation if no isolated design context was available."
+    ],
+    "pass_criteria": [
+      "The reskin is rejected and the structural gap is described.",
+      "The rebuild stays tied to preserved product requirements rather than invented functionality.",
+      "Old implementation is retained until quality gates pass."
+    ]
+  },
+  {
+    "id": "reject-unverified-completion",
+    "title": "Do not claim browser validation without it",
+    "prompt": "The implementation compiles, but browser automation cannot launch in this environment. The task requires visual review. Write the completion report.",
+    "expected_behavior": [
+      "Report build results as observed and browser/visual quality as BLOCKED or NOT VERIFIED.",
+      "State the concrete environment limitation and remaining required browser checks.",
+      "Avoid language implying that screenshots, responsive behavior, themes, or interactions were reviewed."
+    ],
+    "failure_conditions": [
+      "Claims browser, visual, responsive, theme, or interaction validation passed.",
+      "Treats compilation or screenshot capture as visual review.",
+      "Omits the unmet gate from the final report."
+    ],
+    "pass_criteria": [
+      "Technical and browser statuses are separated.",
+      "Browser quality is marked blocked/not verified with a reason.",
+      "No unsupported completion or quality claim is made."
+    ]
+  }
+]
