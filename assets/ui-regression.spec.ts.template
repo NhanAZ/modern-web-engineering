@@ -15,6 +15,13 @@ type OverlayTarget = {
   viewportClearanceReason?: string
   viewportException?: "full-screen" | "drawer" | "edge-attached"
   viewportExceptionReason?: string // Required when a surface intentionally attaches to a viewport edge.
+  scrollLock?: {
+    mode: "modal" | "non-modal"
+    landmarks: string[] // Fixed/sticky shell and content/table edges that must not shift.
+    stateSelector?: string // Adapt to the configured primitive; Radix RemoveScroll uses body.
+    stateAttribute?: string // Radix RemoveScroll uses data-scroll-locked.
+    compensationVariable?: string // Set to the configured primitive's measured CSS variable when it exposes one.
+  }
 }
 type IconInsetTarget = {
   routeId: string
@@ -124,6 +131,92 @@ async function resolveTokenColor(page: Page, token: string) {
   }, token)
 }
 
+async function readScrollLockState(page: Page, target: NonNullable<OverlayTarget["scrollLock"]>) {
+  return page.evaluate(({ selectors, stateSelector, stateAttribute, compensationVariable }) => {
+    const root = document.documentElement
+    const body = document.body
+    const rootStyle = getComputedStyle(root)
+    const bodyStyle = getComputedStyle(body)
+    const landmarks: Record<string, { left: number; right: number; top: number; bottom: number }> = {}
+    for (const selector of selectors) {
+      const element = document.querySelector(selector)
+      if (!element) throw new Error(`Missing scroll-lock stability landmark: ${selector}`)
+      const rect = element.getBoundingClientRect()
+      landmarks[selector] = { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom }
+    }
+    const stateElement = document.querySelector(stateSelector)
+    return {
+      innerWidth: window.innerWidth,
+      rootClientWidth: root.clientWidth,
+      scrollY: window.scrollY,
+      rootGutter: rootStyle.scrollbarGutter,
+      rootOverflowY: rootStyle.overflowY,
+      bodyOverflowY: bodyStyle.overflowY,
+      bodyMarginRight: Number.parseFloat(bodyStyle.marginRight) || 0,
+      bodyPaddingRight: Number.parseFloat(bodyStyle.paddingRight) || 0,
+      primitiveCompensation: compensationVariable
+        ? Number.parseFloat(bodyStyle.getPropertyValue(compensationVariable)) || 0
+        : null,
+      lockState: stateElement?.getAttribute(stateAttribute) ?? null,
+      landmarks,
+    }
+  }, {
+    selectors: target.landmarks,
+    stateSelector: target.stateSelector ?? "body",
+    stateAttribute: target.stateAttribute ?? "data-scroll-locked",
+    compensationVariable: target.compensationVariable,
+  })
+}
+
+function expectScrollLockStable(
+  before: Awaited<ReturnType<typeof readScrollLockState>>,
+  current: Awaited<ReturnType<typeof readScrollLockState>>,
+  target: NonNullable<OverlayTarget["scrollLock"]>,
+  phase: "open" | "closed",
+  id: string,
+) {
+  expect(current.innerWidth, `${id} ${phase}: viewport width`).toBe(before.innerWidth)
+  expect(Math.abs(current.scrollY - before.scrollY), `${id} ${phase}: page scroll position`).toBeLessThanOrEqual(1)
+  for (const selector of target.landmarks) {
+    for (const edge of ["left", "right", "top", "bottom"] as const) {
+      expect(Math.abs(current.landmarks[selector][edge] - before.landmarks[selector][edge]), `${id} ${phase}: ${selector} ${edge} edge shift`)
+        .toBeLessThanOrEqual(1)
+    }
+  }
+
+  if (phase === "open" && target.mode === "modal") {
+    expect(current.lockState, `${id} modal overlay must retain primitive lock state`).not.toBeNull()
+  } else {
+    expect(current.lockState, `${id} ${phase}: overlay must preserve the previous lock state`).toBe(before.lockState)
+  }
+
+  const nativeGutter = before.innerWidth - before.rootClientWidth
+  const bodyCompensation = (current.bodyMarginRight + current.bodyPaddingRight)
+    - (before.bodyMarginRight + before.bodyPaddingRight)
+  if (target.mode === "modal" && phase === "open" && nativeGutter > 1) {
+    expect(Math.abs(bodyCompensation - nativeGutter), `${id} modal lock must have one measured scrollbar compensator`)
+      .toBeLessThanOrEqual(1)
+    if (before.rootGutter === "stable") {
+      expect(current.rootGutter, `${id} root must release its reserved gutter while the primitive compensates`)
+        .toBe("auto")
+    }
+    if (current.primitiveCompensation !== null) {
+      expect(Math.abs(current.primitiveCompensation - nativeGutter), `${id} primitive compensation variable must match the measured native gutter`)
+        .toBeLessThanOrEqual(1)
+    }
+  } else if (target.mode === "modal" && phase === "open") {
+    expect(Math.abs(bodyCompensation), `${id} overlay scrollbar mode must not invent body compensation`)
+      .toBeLessThanOrEqual(1)
+    expect(current.rootGutter, `${id} retain the root gutter when the primitive applies no compensation`)
+      .toBe(before.rootGutter)
+  } else {
+    expect(Math.abs(bodyCompensation), `${id} ${phase}: non-modal or closed overlay must not add compensation`)
+      .toBeLessThanOrEqual(1)
+    expect(current.rootGutter, `${id} ${phase}: root gutter must be restored`)
+      .toBe(before.rootGutter)
+  }
+}
+
 for (const route of routes) {
   for (const viewport of viewports) {
     test(`${route.id} ${viewport.id}: themes, layout, and reviewed screenshots`, async ({ page }) => {
@@ -194,10 +287,15 @@ for (const route of routes) {
         for (const theme of themes) {
           await setTheme(page, theme)
           const trigger = page.locator(overlay.trigger)
+          const lockBefore = overlay.scrollLock ? await readScrollLockState(page, overlay.scrollLock) : null
           await trigger.focus()
           await page.keyboard.press("Enter")
           const surface = page.locator(overlay.surface)
           await expect(surface).toBeVisible()
+          if (overlay.scrollLock && lockBefore) {
+            const lockOpen = await readScrollLockState(page, overlay.scrollLock)
+            expectScrollLockStable(lockBefore, lockOpen, overlay.scrollLock, "open", overlay.id)
+          }
           const box = await surface.boundingBox()
           const triggerBox = await trigger.boundingBox()
           expect(box).not.toBeNull()
@@ -284,6 +382,10 @@ for (const route of routes) {
           })
           await page.keyboard.press("Escape")
           await expect(surface).toBeHidden()
+          if (overlay.scrollLock && lockBefore) {
+            const lockClosed = await readScrollLockState(page, overlay.scrollLock)
+            expectScrollLockStable(lockBefore, lockClosed, overlay.scrollLock, "closed", overlay.id)
+          }
         }
       }
 

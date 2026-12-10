@@ -227,6 +227,15 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     ):
         if required.lower() not in component.lower():
             errors.append(f"Component Quality Contract must enforce scroll architecture and overflow: {required}")
+    for required in (
+        "one measured compensator",
+        "measured primitive compensation is positive",
+        "computed body overflow/margin/padding",
+        "within 1 CSS px",
+        "non-modal overlays neither acquire nor clear a parent lock",
+    ):
+        if required.lower() not in component.lower():
+            errors.append(f"Component Quality Contract must enforce scroll-lock viewport stability: {required}")
     if "## Component Quality Contract" not in component or "## Micro-level visual QA" in component:
         errors.append("Component engineering must provide one unified Component Quality Contract")
     for required in ("12 CSS px default viewport clearance", "8 px as the hard floor", "collisionPadding", "collisionBoundary", "sideOffset", "alignOffset", "all four visible viewport edges", "screenshots"):
@@ -388,6 +397,10 @@ def check_ui_regression_template(errors: list[str]) -> None:
         "scrollbar visibility policy": "scrollbarWidth",
         "outer shell scroll ownership": "shellState.scrollTop",
         "persistent footer bounds": "target.footer",
+        "scroll-lock snapshot": "readScrollLockState",
+        "scroll-lock geometry assertion": "expectScrollLockStable",
+        "modal versus non-modal lock semantics": 'mode: "modal" | "non-modal"',
+        "measured native scrollbar gutter": "nativeGutter",
     }
     for label, probe in required_probes.items():
         if probe not in source:
