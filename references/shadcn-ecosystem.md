@@ -25,7 +25,7 @@ When no CLI or MCP is available, the current component documentation remains aut
 
 ## Official default preset
 
-For a **new** project without supplied brand requirements or an existing design system, start with Base UI, Nova, Neutral base color, Neutral theme, Geist, Lucide, default radius, and subtle menu accent. The official builder generated the current preset in `assets/shadcn-default-preset.json`. The official CLI decoded the code and confirmed its values on 2026-12-11 with shadcn CLI 4.24.1. Base and template are explicit CLI options and are not encoded in the preset code. The Neutral preset does not override an approved product palette or user-provided brand.
+For a **new** project without supplied brand requirements or an existing design system, start with Base UI, Nova, Neutral base color, Neutral theme, Geist, Lucide, default radius, and subtle menu accent. The official builder generated the current preset in `assets/shadcn-default-preset.json`. The official CLI decoded the code and confirmed its values on 2026-12-10 with shadcn CLI 4.24.1. Base and template are explicit CLI options and are not encoded in the preset code. The Neutral preset does not override an approved product palette or user-provided brand.
 
 For a new Next.js app, use the configured project package runner and the recorded code. The preset already owns its style, colors, font, icon, radius, and menu selections; pass the template and Base UI library separately. Do not layer duplicate preset-managed flags or configuration on top. If a real product requirement changes those choices, generate and decode a new preset through the official builder and CLI:
 
