@@ -68,6 +68,7 @@ REQUIRED_EVALUATION_IDS = {
     "verify-live-deployment-revision",
     "measure-content-inset-and-containment",
     "enforce-overlay-viewport-clearance",
+    "manage-scroll-architecture-overflow",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -214,6 +215,18 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     for required in ("first and last rendered content", "actual clipping", "computed padding and rendered clearance"):
         if required not in component.lower():
             errors.append(f"Micro-level visual QA must require {required}")
+    for required in (
+        "Define scroll ownership per route and surface",
+        "scrollbar-width: none",
+        "scrollbar-gutter: stable",
+        "persistent actions",
+        "content reachability",
+        "modal body locking and page scroll restoration",
+    ):
+        if required.lower() not in component.lower():
+            errors.append(f"Spatial Integrity must enforce scroll architecture and overflow behavior: {required}")
+    if "scroll ownership and reachability" not in gates.lower():
+        errors.append("Quality gates must include scroll ownership and content reachability")
     if "## Micro-level visual QA: Spatial Integrity" not in component:
         errors.append("Component engineering must consolidate geometry, containment, and overlay clearance under Spatial Integrity")
     for required in ("12 CSS px viewport clearance", "8 CSS px as the documented hard floor", "collisionPadding", "collisionBoundary", "sideOffset", "alignOffset", "four visible viewport edges", "component-level screenshots"):
@@ -366,10 +379,18 @@ def check_ui_regression_template(errors: list[str]) -> None:
         "per-edge content minima": "minimumInsets",
         "documented inset asymmetry": "intentionalAsymmetryReason",
         "item-aligned Select geometry": 'positioning === "item-aligned"',
+        "scroll-owner inventory": "scrollOwners",
+        "scroll content reachability": "lastContent",
+        "scrollbar visibility policy": "scrollbarWidth",
+        "outer shell scroll ownership": "shellState.scrollTop",
+        "persistent footer bounds": "target.footer",
     }
     for label, probe in required_probes.items():
         if probe not in source:
             errors.append(f"UI regression template is missing {label}")
+    for required in ("scrollbarProbe", "authoredWidths", "engineSuppressesScrollbarWidth", "pseudoThumb", "scrollbarColor"):
+        if required not in source:
+            errors.append(f"UI regression template must validate cross-engine scrollbar rendering with {required}")
 
 
 def main() -> int:

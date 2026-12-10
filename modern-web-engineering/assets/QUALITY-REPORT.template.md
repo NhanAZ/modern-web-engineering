@@ -16,7 +16,7 @@
 | Architecture | [PASS / FAIL / BLOCKED / NOT VERIFIED] | [Stack and compatibility evidence] |
 | Design | [Status] | [Identity, hierarchy, responsive, rebuild independence] |
 | Components | [Status] | [Controls/states inspected] |
-| Micro-level visual QA / Spatial Integrity | [Status] | [Inner-part centers, first/last content insets, popup viewport and anchor clearance, computed positioning, sibling consistency, clipping/overflow assertions, reviewed component screenshots, documented edge exceptions] |
+| Micro-level visual QA / Spatial Integrity | [Status] | [Inner-part centers, first/last content insets, popup clearance, scroll owners and content reachability, persistent footer bounds, scrollbar tokens, clipping/overflow assertions, reviewed component screenshots, documented exceptions] |
 | Theme | [Status] | [System/Light/Dark, persistence, portals] |
 | Functionality | [Status] | [Routes and flows. Include the parity spec for REBUILD.] |
 | Interaction | [Status] | [Actions, keyboard, states, forms, overlays] |

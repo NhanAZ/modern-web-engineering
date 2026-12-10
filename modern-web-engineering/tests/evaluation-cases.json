@@ -969,5 +969,32 @@
       "Rendered screenshots of representative collision-resolved edge and corner states are directly inspected for visible shadow, border, focus, and clipping behavior.",
       "Deployment verification matches the intended source revision and rechecks the affected production interaction."
     ]
+  },
+  {
+    "id": "manage-scroll-architecture-overflow",
+    "title": "Assign scroll ownership and keep bounded actions reachable",
+    "prompt": "The Projects page has an unstyled native scrollbar and the task dialog grows until its footer is hidden when Description is resized. Audit the app's Dialogs, Sheets, tables, lists, menus, sidebars, and panels. Use the configured shadcn components and native scroll behavior where appropriate.",
+    "expected_behavior": [
+      "Trace actual overflow owners, wrapper nesting, CSS sizing, flex/grid minimum sizes, textarea content sizing, and computed scrollbar tokens across active routes before changing styles.",
+      "Define a single intended scroll owner per axis and remove redundant wrappers while preserving documented table or board scrolling.",
+      "Use bounded Dialog/Sheet shells with an independently scrolling body and persistent header/footer when the flow needs persistent actions; preserve keyboard, wheel, touch, modal lock, and scroll restoration behavior.",
+      "Keep textareas resizable, bound their growth to the design contract, and make remaining text reachable through their own scrolling region.",
+      "Apply theme-aware scrollbar tokens to every declared native scroll owner; do not hide scrollbars or globally replace native scrolling with a custom engine.",
+      "Probe authored and computed scrollbar behavior across classic and overlay/browser-suppressed engines, and report native rendering as NOT VERIFIED when the runtime suppresses both thin and auto controls.",
+      "Add Playwright regressions for ownership, scroll extent and movement, final-content reachability, footer visibility, clipping, horizontal overflow, scrollbar tokens, and page layout stability."
+    ],
+    "failure_conditions": [
+      "Changes scrollbar color only and leaves the dialog shell owning the content and hidden footer.",
+      "Uses scrollbar-width none, hidden overflow, or an unbounded textarea to conceal the symptom, or misreports an engine-suppressed scrollbar as visually verified.",
+      "Wraps an already scrollable Table or panel in another active scroll container without a product reason.",
+      "Verifies only source or a screenshot without measuring scroll extents, computed overflow, shell movement, and reachable actions.",
+      "Claims cross-browser, touch, zoom, or visual validation that was not run."
+    ],
+    "pass_criteria": [
+      "Every affected scroll axis has a named production owner and intended overflow behavior, with intentional nested control scrolling documented.",
+      "Short and long content remain reachable, bounded form actions stay visible, and no unintended clipping, horizontal overflow, or scroll chaining remains.",
+      "Theme-aware scrollbar rules cover every owner without authored suppression; engines that suppress controls are explicitly marked NOT VERIFIED, and modal locking does not shift layout or lose page position.",
+      "Targeted Playwright tests fail against the defect and pass after the shared ownership fix; affected route, locale, theme, viewport, engine, and unverified combinations are recorded separately."
+    ]
   }
 ]

@@ -57,6 +57,17 @@ type ContentInsetTarget = {
   allowScrollY?: boolean // Only for a documented scroll region.
   expectedPadding?: { top: number; right: number; bottom: number; left: number } // Optional exact component token value from DESIGN.md.
 }
+type ScrollOwnerTarget = {
+  routeId: string
+  id: string
+  selector: string
+  axis: "x" | "y"
+  requireOverflow?: boolean
+  lastContent?: string // Assert the final child remains reachable after scrolling to the end.
+  shell?: string // Optional bounded outer Dialog/Sheet shell; its own scrollTop must remain unchanged.
+  footer?: string // Optional persistent action footer inside shell.
+  expectedScrollbarWidth?: "auto" | "thin" // Skip exact computed width only when same-engine thin and auto probes are both suppressed; authored none still fails.
+}
 
 // Replace these examples with the app's important routes and unique overlays.
 // Keep fixtures deterministic; do not point tests at real user data.
@@ -68,6 +79,8 @@ const alignments: AlignmentTarget[] = []
 const centerAlignments: CenterAlignmentTarget[] = []
 // Register every affected content host and its first/last rendered child, including nested list/table items.
 const contentInsets: ContentInsetTarget[] = []
+// Register each route's real owner for every intentional scroll axis; document exceptions in DESIGN.md.
+const scrollOwners: ScrollOwnerTarget[] = []
 const viewports = [
   { id: "mobile", width: 390, height: 844 },
   { id: "tablet", width: 768, height: 1024 },
@@ -76,8 +89,8 @@ const viewports = [
 const themes = ["light", "dark"] as const
 const minimumTouchTarget = 24 // Set this to the project's documented DESIGN.md value.
 
-if (routes.length === 0 || overlays.length === 0 || centerAlignments.length === 0 || contentInsets.length === 0) {
-  throw new Error("Adapt this template with required routes, overlays, production interior geometry, and content-inset targets before running it.")
+if (routes.length === 0 || overlays.length === 0 || centerAlignments.length === 0 || contentInsets.length === 0 || scrollOwners.length === 0) {
+  throw new Error("Adapt this template with required routes, overlays, production interior geometry, content-inset targets, and scroll-owner targets before running it.")
 }
 
 async function setTheme(page: Page, theme: (typeof themes)[number]) {
@@ -412,6 +425,118 @@ for (const route of routes) {
           await expect(first).toBeVisible()
           await expect(last).toBeVisible()
           await expect(container).toHaveScreenshot(`${target.id}-${viewport.id}-${theme}-${index}-content.png`, {
+            animations: "disabled",
+          })
+        }
+      }
+
+      for (const target of scrollOwners.filter((item) => item.routeId === route.id)) {
+        const owners = page.locator(target.selector)
+        const count = await owners.count()
+        expect(count, `${target.id} must enumerate every affected scroll owner`).toBeGreaterThan(0)
+        if (target.footer && !target.shell) throw new Error(`${target.id} needs a shell selector when asserting a persistent footer`)
+
+        for (let index = 0; index < count; index += 1) {
+          const owner = owners.nth(index)
+          const before = await owner.evaluate((element, axis) => {
+            const node = element as HTMLElement
+            const style = getComputedStyle(node)
+            const horizontal = axis === "x"
+            const authoredWidths: string[] = []
+            const inspectRules = (rules: CSSRuleList) => {
+              for (const rule of Array.from(rules)) {
+                if ("selectorText" in rule) {
+                  const candidate = rule as CSSStyleRule
+                  try {
+                    if (node.matches(candidate.selectorText)) {
+                      const width = candidate.style.getPropertyValue("scrollbar-width").trim()
+                      if (width) authoredWidths.push(width)
+                    }
+                  } catch {
+                    // Ignore selectors unavailable to this browser's selector engine.
+                  }
+                }
+                if ("cssRules" in rule) inspectRules((rule as CSSGroupingRule).cssRules)
+              }
+            }
+            for (const sheet of Array.from(document.styleSheets)) {
+              try { inspectRules(sheet.cssRules) } catch { /* Cross-origin sheets are not inspectable. */ }
+            }
+            return {
+              extent: horizontal ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight,
+              overflow: horizontal ? style.overflowX : style.overflowY,
+              scrollbarWidth: style.scrollbarWidth,
+              scrollbarColor: style.scrollbarColor,
+              pseudoThumb: getComputedStyle(node, "::-webkit-scrollbar-thumb").backgroundColor,
+              supportsScrollbarColor: CSS.supports("scrollbar-color: red blue"),
+              authoredWidths,
+              inlineWidth: node.style.scrollbarWidth,
+              start: horizontal ? node.scrollLeft : node.scrollTop,
+            }
+          }, target.axis)
+          const scrollbarProbe = await page.evaluate(() => {
+            const probe = document.createElement("div")
+            probe.style.cssText = "position:fixed;top:0;left:0;width:40px;height:40px;overflow:auto;scrollbar-width:thin"
+            probe.append(Object.assign(document.createElement("div"), { style: "height:100px" }))
+            document.body.append(probe)
+            const thin = getComputedStyle(probe).scrollbarWidth
+            probe.style.scrollbarWidth = "auto"
+            const automatic = getComputedStyle(probe).scrollbarWidth
+            probe.remove()
+            return { thin, automatic }
+          })
+          const engineSuppressesScrollbarWidth = scrollbarProbe.thin === "none" && scrollbarProbe.automatic === "none"
+          expect(before.inlineWidth, `${target.id}[${index}] must not hide its scrollbar inline`).not.toBe("none")
+          expect(before.authoredWidths, `${target.id}[${index}] must not have an authored hidden-scrollbar rule`).not.toContain("none")
+          expect(before.scrollbarWidth !== "none" || engineSuppressesScrollbarWidth, `${target.id}[${index}] scrollbar width must be visible unless the engine suppresses both thin and auto probes`).toBe(true)
+          if (engineSuppressesScrollbarWidth) {
+            test.info().annotations.push({ type: "scrollbar-rendering", description: `${target.id}: the browser reports none for both explicit thin and auto probes; native scrollbar width appearance is NOT VERIFIED in this runtime.` })
+          }
+          if (before.supportsScrollbarColor) expect(before.scrollbarColor, `${target.id}[${index}] must use a semantic scrollbar color`).not.toBe("auto")
+          else expect(before.pseudoThumb, `${target.id}[${index}] must use the WebKit scrollbar token`).not.toBe("rgba(0, 0, 0, 0)")
+          if (target.expectedScrollbarWidth) {
+            if (!engineSuppressesScrollbarWidth) expect(before.scrollbarWidth, `${target.id}[${index}] scrollbar width`).toBe(target.expectedScrollbarWidth)
+          }
+          if (target.requireOverflow) expect(before.extent, `${target.id}[${index}] should contain overflow on ${target.axis}`).toBeGreaterThan(1)
+          if (before.extent > 1) expect(before.overflow, `${target.id}[${index}] overflowing axis must be scrollable`).toMatch(/^(auto|scroll)$/)
+
+          if (before.extent > 1 && target.lastContent) {
+            await owner.evaluate((element, axis) => {
+              const node = element as HTMLElement
+              if (axis === "x") node.scrollLeft = node.scrollWidth
+              else node.scrollTop = node.scrollHeight
+            }, target.axis)
+            await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+            const last = owner.locator(target.lastContent).last()
+            const ownerBox = await owner.boundingBox()
+            const lastBox = await last.boundingBox()
+            expect(ownerBox, `${target.id}[${index}] owner must remain visible`).not.toBeNull()
+            expect(lastBox, `${target.id}[${index}] last content must be rendered`).not.toBeNull()
+            const intersects = target.axis === "x"
+              ? lastBox!.x + lastBox!.width > ownerBox!.x && lastBox!.x < ownerBox!.x + ownerBox!.width
+              : lastBox!.y + lastBox!.height > ownerBox!.y && lastBox!.y < ownerBox!.y + ownerBox!.height
+            expect(intersects, `${target.id}[${index}] last content must be reachable within its owner`).toBe(true)
+          }
+
+          if (target.shell) {
+            const shell = page.locator(target.shell).nth(index)
+            const shellState = await shell.evaluate((element) => {
+              const node = element as HTMLElement
+              const style = getComputedStyle(node)
+              const box = node.getBoundingClientRect()
+              return { scrollTop: node.scrollTop, overflowY: style.overflowY, top: box.top, bottom: box.bottom }
+            })
+            expect(shellState.scrollTop, `${target.id}[${index}] outer shell must not own the scroll`).toBeLessThanOrEqual(1)
+            if (target.footer) {
+              const footer = shell.locator(target.footer)
+              const footerBox = await footer.boundingBox()
+              expect(footerBox, `${target.id}[${index}] persistent footer must render`).not.toBeNull()
+              expect(footerBox!.top, `${target.id}[${index}] footer top must remain inside shell`).toBeGreaterThanOrEqual(shellState.top - 1)
+              expect(footerBox!.y + footerBox!.height, `${target.id}[${index}] footer bottom must remain inside shell`).toBeLessThanOrEqual(shellState.bottom + 1)
+            }
+          }
+
+          await expect(owner).toHaveScreenshot(`${target.id}-${viewport.id}-${theme}-${index}-scroll-owner.png`, {
             animations: "disabled",
           })
         }

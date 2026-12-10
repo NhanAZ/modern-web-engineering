@@ -13,6 +13,7 @@ Before detailed page implementation, record actual values or explicit component-
 - Icon sizes, stroke conventions, and icon-to-label gaps.
 - Radius, border, elevation, and overlay tokens.
 - Responsive breakpoints, density rules, and overflow behavior.
+- Scroll owners by route and axis, intentional nested controls, theme-aware scrollbar tokens and width, stable-gutter scope, bounded textarea growth, and modal body/header/footer composition.
 - Focus, hover, active, selected, disabled, error, loading, empty, and success states.
 - Motion duration/easing and reduced-motion behavior.
 
