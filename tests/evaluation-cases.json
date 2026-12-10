@@ -1,5 +1,26 @@
 [
   {
+    "id": "preserve-canonical-brand-asset",
+    "title": "Keep interface branding and favicon in sync",
+    "prompt": "A deployed app has a favicon that differs from its CSS-rendered sidebar logo and uses a GitHub Pages base path. Unify the brand asset without redesigning the mark.",
+    "expected_behavior": [
+      "Inspect the existing Header/Sidebar mark, metadata declarations, public assets, framework defaults, generated URLs, and deployed favicon before changing files.",
+      "Use one canonical SVG source for the in-product mark and favicon while preserving intentional light/dark variants and accessible brand text.",
+      "Share a base-path-aware URL and change the asset URL when its content changes so browser favicon caches do not keep the previous artwork.",
+      "Use browser checks for nested routes, 16px and 32px renderings, both themes, actual image loading, metadata conflicts, and the deployed asset."
+    ],
+    "failure_conditions": [
+      "Redesigns the product logo or keeps CSS and favicon drawings as separate sources of truth.",
+      "Checks only root routes, ignores GitHub Pages basePath, or assumes replacing same-URL SVG content invalidates browser favicon caches.",
+      "Treats an HTTP 200, source comparison, or unreviewed screenshot as proof that the small rendered mark is legible and visually consistent."
+    ],
+    "pass_criteria": [
+      "The UI mark and favicon resolve to the same canonical SVG on localized nested routes and under the configured base path.",
+      "16px and 32px images are inspected in light and dark themes, and stale or conflicting framework icons are absent.",
+      "The deployed asset and live page metadata reference the newly versioned asset URL, with browser evidence recorded."
+    ]
+  },
+  {
     "id": "create-marketing-site",
     "title": "Build a new product website",
     "prompt": "Create a responsive website for a small Vietnamese tea brand from this brief. Use the modern-web-engineering skill. The site should explain the origin, show available teas, and let visitors place a real inquiry.",
