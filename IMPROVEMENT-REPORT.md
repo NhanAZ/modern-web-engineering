@@ -146,3 +146,44 @@ Applied this skill revision (`5f25131`) to Daymark's scroll and overflow regress
 The failing browser reproduction against the prior production build measured the selected Select row at 0px top and left clearance, versus 4px for the Language menu; the right side measured 10px versus 14px because both popups reserve a stable 10px native scrollbar gutter. After the shared fix, the Select matches the Language reference: 4px logical inset on all edges, with the gutter remaining separate. The actual Select and DropdownMenu semantics are preserved. `Command` and `Combobox` retain their existing child-owned inset composition; Calendar popovers remain intentionally full-bleed; ContextMenu has no runtime caller in Daymark.
 
 Local validation after the app fix: focused cross-overlay test **4/4 PASS**; active Select/DropdownMenu route regression **5/5 PASS** across five contexts (180 Selects and 259 DropdownMenu triggers); interactive Command/Combobox regression **7/7 PASS**; complete Chromium suite **54/54 PASS**. Workflow `48457779576` for app commit `8bd344e24eefcfbfd9b262cfcb8b23fdf7a7de6a` initially failed screenshot comparisons while all geometry and state assertions passed. Adding the existing 2% raster tolerance in app commit `a08387908bb49b349bec6c20a25a2ba5534e640f` reduced but did not eliminate cross-platform diffs: Select snapshots still differed by 573–753 pixels (about 3%). The screenshot-only CSS fixture in `cc0a58f5e943947233f7daef573480c6f6682425` removes text and SVG ink from overlay surface baselines to avoid font/icon raster noise; DOM content, selected state, exact geometry, computed padding/radius, and the production interface remain present and checked. All eight replacement Light/Dark and English/Vietnamese baselines were directly reviewed. Focused tests passed **11/11** locally. Final GitHub Actions workflow [48460486006](https://github.com/NhanAZ/modern-web-engineering-demo/actions/runs/48460486006) passed locale validation, lint/type-check, static export, all **54/54** Chromium tests, and Pages deployment for app commit `cc0a58f5e943947233f7daef573480c6f6682425`. Production returned HTTP 200; live Playwright checks passed **16/16** across four cross-overlay contexts, five all-instance route contexts, and seven Command/Combobox state tests. They opened 180 Selects, 259 DropdownMenu triggers, and 10 Popover/Combobox overlays; all four overlay locale/theme contexts passed inset and computed-style checks. Direct English Light and Vietnamese Dark production popup screenshots were captured and reviewed. Firefox and WebKit were not tested for this change. The new evaluation case and structural skill validator test enforcement artifacts, not universal visual quality or skill efficacy.
+
+## Skill simplification and autonomous orchestration
+
+**Scope:** This update changes only the skill package. The existing Daymark demo under `examples/` was not modified or staged.
+
+| Problem | Root cause | Enforcement or evaluation |
+| --- | --- | --- |
+| Users needed to know mode/profile keywords or a template to invoke the skill. | Activation and task-intent behavior were not explicit, although implicit invocation was enabled. | `SKILL.md` and agent metadata now support explicit and implicit use, infer clear choices, and ask one question when only a skill/repository link is supplied. Cases: `explicit-invocation-clear-task`, `implicit-web-task-recognition`, `repository-link-without-task`, `negative-control-unrelated-cli`, `infer-mode-and-profile`. |
+| Every human-facing edit loaded a large writing guide, and one component reference contained the entire quality contract. | Reference routing named files without task conditions and the component contract had no selective module boundary. | Writing guidance is conditional. The component index routes to foundation, anatomy/state, spatial, and theme/validation modules. Cases: `conditional-reference-loading`, `context-budget-preserves-gates`. |
+| Complex and resumable work had no standard status/continuation contract; gate status labels mixed missing work with unavailable tools. | Roadmaps, durable resume state, regression reopening, and status semantics were not unified. | Use native planning for complex work; make `TODO.md` conditional on cross-session resume. Define TODO, IN_PROGRESS, PASS, FAIL, BLOCKED, and N/A, with evidence and regression reopening. Case: `complex-roadmap-and-resume`, `small-change-no-roadmap-artifact`, `honest-browser-blocker`, `reopen-regressed-pass`. |
+| Validator rules assumed a monolithic component file, and no repository CI ran it. | Enforcement tested selected prose locations rather than the modular contract and activation behavior. | Validator now checks reference discoverability, orchestration/status rules, component modules, case structure, and the pinned validation workflow. GitHub Actions runs the validator with read-only permissions. |
+
+### Files changed
+
+- Orchestration and install guidance: `SKILL.md`, `README.md`, `agents/openai.yaml`.
+- Consolidated acceptance: `references/quality-gates.md`, `references/browser-validation.md`, `references/component-engineering.md`, and new `component-foundation.md`, `component-anatomy.md`, `spatial-integrity.md`, and `component-validation.md` modules.
+- Conditional project guidance: `assets/AGENTS.template.md`, `assets/QUALITY-REPORT.template.md`, `assets/ui-regression.spec.ts.template`, and `references/anti-slop.md`.
+- Enforcement and evaluation: `scripts/validate_skill.py`, `tests/evaluation-cases.json`, new `tests/orchestration-cases.json`, `tests/evaluation-protocol.md`, and `.github/workflows/validate-skill.yml`.
+
+### Removed or consolidated
+
+- Removed unconditional writing-style loading and repeated workflow explanations from the entrypoint.
+- Split the component contract into task-specific references without removing its shared foundation, spatial, component state, theme, or regression requirements.
+- Consolidated 14 evidence rows into 10 risk-scoped gates and replaced the older missing/unavailable labels with six defined states.
+- Made planning artifacts conditional: simple changes do not create roadmaps; complex work uses native planning; durable task state is reserved for cross-session continuation.
+- Kept project stack, shadcn foundation, motion, security, and visual standards in references instead of repeating them in `SKILL.md`.
+
+### Measurements and actual validation
+
+- `SKILL.md` changed from 6,292 bytes / 54 lines to 5,153 bytes / 37 lines (−18.1% bytes, −31.5% lines).
+- The full reference set changed from 87,865 to 88,315 bytes (+0.5%) because the component contract is now modular. A focused geometry task's routed set is 17,539 bytes versus the previous 25,842-byte typical UI set (−32.2%). Loading every module for a cross-cutting shared-component change is 25,127 bytes (−2.8%). These are byte proxies, not token counts.
+- Preserved 56 product/quality evaluation cases and added 11 orchestration cases. Behavioral A/B, agent trace token counts, task success, and human visual quality were **not measured**; no effectiveness or token-saving claim is made.
+- `python scripts/validate_skill.py`: **PASS**, 37 required files, 56 product/quality cases, 11 orchestration cases, `SKILL.md` 37/500 lines.
+- Official `skill-creator` `quick_validate.py`: **PASS**. Evaluation/preset/orchestration JSON parsing, workflow YAML parsing, validator AST parsing, and `git diff --check`: **PASS**.
+- Browser, application build, Daymark tests, and deployment were **N/A** to this skill-only task. The skill itself does not gain behavioral proof from package validation.
+
+### Remaining limits
+
+- No controlled before/after agent evaluation was run; actual token and task-success deltas remain unverified.
+- The GitHub Actions workflow was statically checked locally but has not run on the remote yet.
+- Total reference bytes increased slightly to preserve the complete quality contract while allowing focused loading. The measured reduction applies to the specific geometry workflow only.

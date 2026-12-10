@@ -1,10 +1,32 @@
 # Evaluation Protocol
 
-The cases in `evaluation-cases.json` define expected agent behavior. They do not show that an agent passed the cases. Community complaints are anecdotal inputs for test design, not confirmed product defects or measurements of prevalence. Reproduce a reported failure independently before calling it verified.
+The cases in `evaluation-cases.json` define expected product/quality behavior; `orchestration-cases.json` covers activation, reference routing, planning, resumption, and honest completion. Cases define expected behavior; they do not show that an agent passed. Community complaints are anecdotal inputs for test design, not confirmed product defects or prevalence. Reproduce a reported failure independently before calling it verified.
 
-For a meaningful comparison with and without the skill, use the same agent model/version, tool permissions, initial repository snapshot, user prompt, and run environment. Create clean isolated workspaces for each condition. Randomize order where possible and do not show the evaluator which condition produced which artifact. Score each case against its pass criteria and failure conditions. Compare implementation completeness, defects found, unsupported claims, token/time cost, and human-rated visual quality. Preserve logs and screenshots as evidence. Keep technical, functional, interaction, accessibility, responsive, theme, and visual scores separate. A pass in one class does not satisfy another.
+The activation contract follows the [Agent Skills specification](https://agentskills.io/specification) and [OpenAI's skill-building guidance](https://developers.openai.com/plugins/build/skills). The evaluation method follows [OpenAI's skill evaluation guidance](https://developers.openai.com/blog/eval-skills), including negative controls, outcomes, process, style, and efficiency evidence.
 
-Run each case on every target agent/version because skill discovery and execution features vary by host. Test both implicit discovery and explicit invocation. Do not send proprietary data or expose production credentials. Never run external installers or skill scripts during an evaluation unless separately reviewed and approved for that environment.
+For a meaningful comparison with and without the skill, use the same agent model/version, tool permissions, initial repository snapshot, prompt, and environment. Use isolated workspaces; randomize order where possible and blind artifact review. Score pass criteria and failure conditions. Compare task success, defect coverage, unsupported claims, gate compliance, token/time cost, and human-rated visual quality. Preserve traces, logs, and screenshots. Keep evidence classes separate. A pass in one class does not satisfy another.
+
+## Baseline and efficiency measurement
+
+Pre-refactor repository snapshot: `a1c0c52da52ebc9a86df22d14ce289803a500ae0` (2026-12-10). Recorded before this simplification:
+
+- `SKILL.md`: 6,292 bytes, 54 lines.
+- All reference files: 87,865 bytes.
+- Typical UI validation read set (`SKILL.md`, `component-engineering.md`, `browser-validation.md`, `quality-gates.md`): 25,842 bytes.
+- Product/quality evaluation cases: 56.
+- No behavioral A/B run was available at baseline. `tiktoken` was unavailable, so byte counts are context-size proxies, not token measurements.
+
+Post-refactor package measurements:
+
+- `SKILL.md`: 5,153 bytes, 37 lines (−18.1% bytes and −31.5% lines from baseline).
+- All references: 88,315 bytes (+0.5% from baseline). Splitting the large component contract into task-specific files slightly increased total reference bytes; this is not a total-document-size reduction.
+- Focused geometry route (`SKILL.md` + component index + spatial module + browser validation + quality gates): 17,539 bytes (−32.2% from the old typical UI read set).
+- Full shared-component route (entrypoint + index + all four component modules + browser validation + quality gates): 25,127 bytes (−2.8% from baseline); the full route preserves the complete contract while focused tasks load less.
+- Evaluation cases: 56 product/quality cases plus 11 orchestration cases.
+
+These are byte/line context proxies, not tokens. Tokenization was unavailable and no behavior, task-success, or visual-quality A/B run has been performed. Do not infer quality retention or skill effectiveness from document-size changes alone.
+
+Run each case on every target agent/version because skill discovery and execution features vary by host. Test explicit invocation, implicit discovery, incomplete repository-link requests, and negative controls. Keep screenshots/artifacts and record model, version, tools, prompt, environment, statuses, elapsed time, and trace token counts when available. Do not send proprietary data or expose production credentials. Never run external installers or skill scripts during an evaluation unless reviewed and authorized for that environment.
 
 For shadcn cases, use isolated Base UI and Radix fixtures and provide the actual `components.json` and installed component source. For upstream parity, generate a clean reference with the official CLI using the same base, style, and compatible stack; compare component anatomy, rendered primitive attributes, computed styles, geometry, and interactions. Verify preset cases with official shadcn/create and `shadcn preset decode`; never accept a hand-generated code string. Record browser evidence for component and visual cases.
 
