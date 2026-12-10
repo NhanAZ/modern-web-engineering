@@ -218,8 +218,13 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
             errors.append(f"Component Quality Contract must require {required}")
     for required in (
         "Define scroll ownership per route and surface",
+        "Keep scrollbar appearance (theme-aware color and visible width) separate from gutter reservation",
+        "Never attach `scrollbar-gutter: stable` through a blanket selector",
+        "short-to-overflow measurements",
+        "popup lists and transient overlays default to `auto`",
         "scrollbar-width: none",
         "scrollbar-gutter: stable",
+        "clearance from scrollport clip edges and scrollbars",
         "persistent actions",
         "content reachability",
         "modal body locking",
@@ -395,6 +400,8 @@ def check_ui_regression_template(errors: list[str]) -> None:
         "scroll-owner inventory": "scrollOwners",
         "scroll content reachability": "lastContent",
         "scrollbar visibility policy": "scrollbarWidth",
+        "per-owner gutter reservation": "expectedGutter",
+        "computed gutter measurement": "scrollbarGutter: style.scrollbarGutter",
         "outer shell scroll ownership": "shellState.scrollTop",
         "persistent footer bounds": "target.footer",
         "scroll-lock snapshot": "readScrollLockState",

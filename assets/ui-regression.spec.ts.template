@@ -74,6 +74,7 @@ type ScrollOwnerTarget = {
   shell?: string // Optional bounded outer Dialog/Sheet shell; its own scrollTop must remain unchanged.
   footer?: string // Optional persistent action footer inside shell.
   expectedScrollbarWidth?: "auto" | "thin" // Skip exact computed width only when same-engine thin and auto probes are both suppressed; authored none still fails.
+  expectedGutter?: "auto" | "stable" // Explicit per-owner reservation policy; do not infer it from scrollbar styling.
 }
 
 // Replace these examples with the app's important routes and unique overlays.
@@ -568,6 +569,7 @@ for (const route of routes) {
               extent: horizontal ? node.scrollWidth - node.clientWidth : node.scrollHeight - node.clientHeight,
               overflow: horizontal ? style.overflowX : style.overflowY,
               scrollbarWidth: style.scrollbarWidth,
+              scrollbarGutter: style.scrollbarGutter,
               scrollbarColor: style.scrollbarColor,
               pseudoThumb: getComputedStyle(node, "::-webkit-scrollbar-thumb").backgroundColor,
               supportsScrollbarColor: CSS.supports("scrollbar-color: red blue"),
@@ -598,6 +600,9 @@ for (const route of routes) {
           else expect(before.pseudoThumb, `${target.id}[${index}] must use the WebKit scrollbar token`).not.toBe("rgba(0, 0, 0, 0)")
           if (target.expectedScrollbarWidth) {
             if (!engineSuppressesScrollbarWidth) expect(before.scrollbarWidth, `${target.id}[${index}] scrollbar width`).toBe(target.expectedScrollbarWidth)
+          }
+          if (target.expectedGutter) {
+            expect(before.scrollbarGutter, `${target.id}[${index}] gutter reservation policy`).toBe(target.expectedGutter)
           }
           if (target.requireOverflow) expect(before.extent, `${target.id}[${index}] should contain overflow on ${target.axis}`).toBeGreaterThan(1)
           if (before.extent > 1) expect(before.overflow, `${target.id}[${index}] overflowing axis must be scrollable`).toMatch(/^(auto|scroll)$/)
