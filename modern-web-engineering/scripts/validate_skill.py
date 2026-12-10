@@ -69,6 +69,7 @@ REQUIRED_EVALUATION_IDS = {
     "measure-content-inset-and-containment",
     "enforce-overlay-viewport-clearance",
     "manage-scroll-architecture-overflow",
+    "prevent-interactive-surface-merging",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -236,6 +237,9 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
         errors.append("Quality gates must require unified Spatial Integrity evidence")
     if "| System-wide regression |" not in gates or "| Production deployment |" not in gates:
         errors.append("Quality gates must separate regression propagation and production verification")
+    for required in ('data-selected="false"', "pointer `:hover`", "keyboard-highlighted", "painted interactive surfaces", "contiguous navigation lists", "component-level visual baselines"):
+        if required.lower() not in component.lower():
+            errors.append(f"Spatial Integrity must enforce interactive surface state and spacing integrity: {required}")
 
 
 def check_local_markdown_links(errors: list[str]) -> None:

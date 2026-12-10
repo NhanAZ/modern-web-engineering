@@ -996,5 +996,27 @@
       "Theme-aware scrollbar rules cover every owner without authored suppression; engines that suppress controls are explicitly marked NOT VERIFIED, and modal locking does not shift layout or lose page position.",
       "Targeted Playwright tests fail against the defect and pass after the shared ownership fix; affected route, locale, theme, viewport, engine, and unverified combinations are recorded separately."
     ]
+  },
+  {
+    "id": "prevent-interactive-surface-merging",
+    "title": "Keep interactive item states distinct without breaking intentional groups",
+    "prompt": "A command palette shows every row with a gray rounded background, adjacent rows touch, and hover cannot be distinguished from keyboard navigation. Inspect the shared Command component and audit other active menu, select, sidebar, tabs, and interactive-list patterns.",
+    "expected_behavior": [
+      "Trace primitive attributes and CSS selectors; match boolean attributes by value and distinguish pointer hover, keyboard current-item highlight, persistent selection, and action states.",
+      "Fix the owning shared component and inspect all active call sites, while retaining intentional contiguous navigation and segmented controls.",
+      "Use browser assertions for state attributes, computed paint, focus treatment, and geometry; add reviewed component-level visual regression baselines for the changed states.",
+      "Record unused component families as not applicable and report unverified browser/theme/locale combinations accurately."
+    ],
+    "failure_conditions": [
+      "Styles a boolean data attribute by presence so false values receive the selected surface.",
+      "Adds gaps or transparent backgrounds mechanically, removes required focus/selection feedback, or changes component type to avoid the rendering issue.",
+      "Treats a DOM snapshot, source selector, or screenshot capture without direct review as proof that state treatments are visibly distinct.",
+      "Fixes only one call site or claims regression coverage without a test that fails on the previous behavior."
+    ],
+    "pass_criteria": [
+      "Inactive items have no unintended painted surface, pointer and keyboard states follow distinct semantic styling, and persistent values retain their own selected indicator.",
+      "Geometry assertions fail on unintended overlap or touching between independently painted surfaces while documented contiguous groups remain valid.",
+      "Reviewed Light/Dark component baselines and Playwright state assertions pass across the affected active instances; unavailable browser contexts are marked NOT VERIFIED."
+    ]
   }
 ]
