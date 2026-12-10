@@ -185,5 +185,5 @@ Local validation after the app fix: focused cross-overlay test **4/4 PASS**; act
 ### Remaining limits
 
 - No controlled before/after agent evaluation was run; actual token and task-success deltas remain unverified.
-- The GitHub Actions workflow was statically checked locally but has not run on the remote yet.
+- GitHub Actions [run 48613555700](https://github.com/NhanAZ/modern-web-engineering/actions/runs/48613555700) passed for commit `965bea0afb9cf57f5b96b06c08d07c5110b422aa`. An earlier successful run surfaced a Node 20 deprecation warning from checkout v4; the pinned action was updated to official checkout v6.0.1 (Node 24), and the follow-up run passed without that deprecation warning.
 - Total reference bytes increased slightly to preserve the complete quality contract while allowing focused loading. The measured reduction applies to the specific geometry workflow only.
