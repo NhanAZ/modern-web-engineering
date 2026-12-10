@@ -2,6 +2,8 @@
 
 Select one primary mode from the user's stated outcome. If work spans modes, state the primary mode and the bounded secondary work.
 
+Execution mode and architecture profile are independent choices: mode defines the change scope; profile defines runtime and deployment needs. Select one of each. For example, a new static site is CREATE + STATIC, while a frontend replacement that retains external services may be REBUILD + HYBRID. New projects default to STATIC; preserve a compatible existing architecture. See [preferred-stack.md](preferred-stack.md).
+
 | Mode | Intent | Preserve | Required output |
 | --- | --- | --- | --- |
 | CREATE | Build a new website or web app. | Supplied product requirements, brand facts, and constraints. | Working implementation, project design system, and verified quality report. |

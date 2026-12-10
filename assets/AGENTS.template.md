@@ -3,6 +3,7 @@
 ## Product and architecture
 
 - Product purpose: [Short description]
+- Architecture profile: [STATIC / HYBRID / FULL-STACK and runtime boundary]
 - Framework/runtime: [Current supported stack and deployment model]
 - Route and data boundaries: [Where pages, API contracts, and persistence live]
 - Authentication/authorization: [Existing implementation and server enforcement]

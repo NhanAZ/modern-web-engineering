@@ -33,13 +33,19 @@ This repository does not install external skills, packages, browser drivers, or 
 - **REBUILD:** Replace the frontend presentation layer from a clean slate while preserving product behavior and contracts.
 - **AUDIT:** Review and repair scoped UI/UX, accessibility, responsive, motion, consistency, or performance issues.
 
+## Architecture profiles
+
+Execution modes describe the change being made. Architecture profiles describe runtime and deployment needs; choose one from each axis. New projects default to **STATIC**, using build-time output without requiring a server, database, or authentication. Choose **HYBRID** when a static or mostly static frontend depends on required APIs or managed services. Choose **FULL-STACK** only when server-side logic, protected secrets, authorization, dynamic rendering, or persistent server writes require a runtime. Keep compatible architecture in existing projects. See [preferred-stack.md](references/preferred-stack.md) for selection and compatibility checks.
+
 ## Usage examples
 
 Invoke `modern-web-engineering` explicitly using the host's syntax, or let the agent select it from the task description:
 
 ```text
-Use modern-web-engineering in CREATE mode to build a product site for the supplied brief.
-Use modern-web-engineering in REBUILD mode to replace the entire frontend and preserve existing behavior.
+Use modern-web-engineering in CREATE mode with the STATIC profile to build a product site for the supplied brief.
+Use modern-web-engineering in CREATE mode with the HYBRID profile for a static frontend connected to the existing managed API.
+Use modern-web-engineering in CREATE mode with the FULL-STACK profile for a protected, data-backed application that requires server authorization.
+Use modern-web-engineering in REBUILD mode with the existing HYBRID profile to replace the frontend and preserve external service contracts.
 Use modern-web-engineering in AUDIT mode to inspect the theme switcher and dropdown interactions in a browser.
 ```
 
@@ -47,7 +53,7 @@ For REBUILD, the skill requires a functional specification and a design phase is
 
 ## shadcn workflow
 
-For a new Next.js project, use the verified starter preset in `assets/shadcn-default-preset.json` and the instructions in `references/shadcn-ecosystem.md`. The preset was generated in [shadcn/create](https://ui.shadcn.com/create) and verified with `shadcn preset decode`. Select Base UI with the separate `--base base` option. The base is not encoded in the preset code.
+For a new Next.js project, use the verified starter preset in `assets/shadcn-default-preset.json` and the instructions in `references/shadcn-ecosystem.md`. The preset was generated in [shadcn/create](https://ui.shadcn.com/create) and verified with `shadcn preset decode`. Pass the separate `--template next` and `--base base` options; do not restate settings already owned by the preset.
 
 For existing projects, inspect `components.json`, actual installed component source, and the configured base before using CLI or adding components. The default preset does not authorize migrating or overwriting an existing design system.
 
@@ -60,7 +66,7 @@ For existing projects, inspect `components.json`, actual installed component sou
 - `assets/`: templates for `DESIGN.md`, `AGENTS.md`, `FUNCTIONAL-SPEC.md`, quality reports, and the verified shadcn preset.
 - `assets/VISUAL-REQUIREMENTS.template.md`: preserve supplied screenshot/mockup acceptance invariants across plan and implementation changes.
 - `assets/ui-regression.spec.ts.template`: adapt Playwright screenshot, theme-token, overflow, text-fit, touch-target, overlay, console, and request assertions to a project's routes.
-- `tests/evaluation-cases.json`: behavioral evaluation cases for design, shadcn implementation, rebuilds, and verification.
+- `tests/evaluation-cases.json`: behavioral evaluation cases for design, architecture profiles, shadcn implementation, rebuilds, and verification.
 - `scripts/validate_skill.py`: standard-library structural validation for this skill package.
 - `THIRD_PARTY_NOTICES.md`: upstream research, attribution, license notes, and review date.
 

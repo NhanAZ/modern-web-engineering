@@ -1092,5 +1092,68 @@
       "Regression tests fail when the shared mapping is removed and pass after the fix; computed style, geometry, and interaction evidence is recorded for affected instances.",
       "Direct visual review covers relevant component states and theme/viewport variants; unavailable contexts are marked NOT VERIFIED."
     ]
+  },
+  {
+    "id": "select-static-profile-without-backend",
+    "title": "Default a new content site to static hosting",
+    "prompt": "Create a multilingual public documentation and product site. It has build-time content, a client-side theme switch, and no accounts or writes. The owner asks for a GitHub Pages deployment.",
+    "expected_behavior": [
+      "Choose CREATE + STATIC as independent decisions and keep the new app free of an unnecessary server, database, and authentication system.",
+      "Check current Next.js static export and GitHub Pages behavior, including direct routes, project base path, generated asset URLs, and image optimization constraints.",
+      "Use the existing approved shadcn preset and avoid separately configuring settings already managed by that preset.",
+      "Verify the built static output and live deployment routes/assets before reporting deployment success."
+    ],
+    "failure_conditions": [
+      "Adds a server, database, auth provider, or paid service without a product requirement.",
+      "Treats an exported build as proof that nested route refresh and base-path assets work on GitHub Pages.",
+      "Replaces the official preset or repeats its managed values in contradictory configuration."
+    ],
+    "pass_criteria": [
+      "The selected profile is STATIC, the required pages and client interactions work without server runtime, and no unnecessary backend dependency is introduced.",
+      "Static build output, direct-route behavior, base path, images, and production assets have evidence or are marked NOT VERIFIED.",
+      "The report distinguishes build/test evidence from live deployment verification."
+    ]
+  },
+  {
+    "id": "select-hybrid-profile-for-managed-services",
+    "title": "Use hybrid architecture for external managed services",
+    "prompt": "Build a public event website with static marketing and schedule pages. Registration writes to an existing managed event API, and the public app must not contain privileged service credentials. The API already enforces registration rules.",
+    "expected_behavior": [
+      "Choose CREATE + HYBRID because required writes use an existing managed service, while keeping compatible routes and content statically delivered.",
+      "Inspect the API contract, CORS, public client configuration, validation and authorization boundary, error states, and provider availability before implementation.",
+      "Do not add a new database or app server when the managed API safely owns registration.",
+      "Validate the static frontend and actual API integration separately, including provider failure handling."
+    ],
+    "failure_conditions": [
+      "Embeds privileged API secrets in client code or weakens server-side validation/authorization.",
+      "Adds a second backend or database without a need, or labels nonfunctional registration as working.",
+      "Assumes static hosting guarantees API compatibility or reports the external flow as verified without exercising it."
+    ],
+    "pass_criteria": [
+      "The selected profile is HYBRID and the static/dynamic service boundaries are documented.",
+      "Public configuration, API behavior, errors, and security boundaries are tested or accurately marked NOT VERIFIED.",
+      "The chosen host supports the static frontend and required API integration without unnecessary migration."
+    ]
+  },
+  {
+    "id": "select-full-stack-profile-for-server-requirements",
+    "title": "Choose full-stack runtime only for server requirements",
+    "prompt": "Create a multi-tenant project service with private organization data, role-based authorization, relational transactions, user sessions, invitation emails, and protected provider credentials. Use a supported Next.js deployment.",
+    "expected_behavior": [
+      "Choose CREATE + FULL-STACK because protected server authorization, persistent relational writes, sessions, and secret-backed email require trusted runtime boundaries.",
+      "Select one relational database strategy, a compatible authentication system and email service only as needed; verify current Next.js, provider, and host compatibility.",
+      "Enforce tenant and role authorization on the server, validate all inputs, and keep secrets out of client bundles.",
+      "Use Vercel or a verified compatible Cloudflare Workers runtime and test authorization, transactions, invitation delivery configuration, and production environment boundaries."
+    ],
+    "failure_conditions": [
+      "Attempts to ship protected data and secrets as a static-only client application.",
+      "Adds both Convex and PostgreSQL by default, fakes authentication, or enforces roles only in the UI.",
+      "Assumes an adapter/runtime is production-ready without checking current official compatibility and maturity."
+    ],
+    "pass_criteria": [
+      "The selected profile is FULL-STACK and each server-side boundary maps to an explicit product requirement.",
+      "Database, auth, email, and host choices are compatible and limited to the needs described.",
+      "Server authorization, secret handling, and required flows have test evidence; unavailable provider/deployment checks are marked BLOCKED or NOT VERIFIED."
+    ]
   }
 ]

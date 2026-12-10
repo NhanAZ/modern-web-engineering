@@ -9,15 +9,16 @@ Build the requested product, preserve its behavior, and verify the rendered inte
 
 ## Workflow
 
-1. Choose one primary mode from [execution-modes.md](references/execution-modes.md). A complete frontend replacement is **REBUILD**.
+1. Choose one execution mode from [execution-modes.md](references/execution-modes.md). A complete frontend replacement is **REBUILD**.
 2. Inspect the repository, instructions, working tree, routes, contracts, stack, and actual installed UI components. Preserve user changes and compatible architecture.
-3. For shadcn work, use [shadcn-ecosystem.md](references/shadcn-ecosystem.md). The official shadcn skill and current docs govern shadcn APIs. This skill governs product intent and validation.
-4. Record users, tasks, content, brand constraints, and layout density. If a visual reference is supplied, classify it and preserve its acceptance requirements using [visual-references.md](references/visual-references.md).
-5. Establish specific project tokens and component dimensions in `DESIGN.md` before building shared UI. For REBUILD, complete a functional spec and independent design stage first.
-6. Implement complete routes and interactions with the existing component system. Read only relevant references. Fix shared causes at their source and verify every affected instance.
-7. Review anti-slop signals as contextual warnings, not bans. Keep patterns that serve product needs and remove unsupported defaults. See [anti-slop.md](references/anti-slop.md).
-8. Run technical, functional, interaction, accessibility, responsive, theme, visual, and performance checks as separate evidence classes. Use [browser-validation.md](references/browser-validation.md) and [quality-gates.md](references/quality-gates.md).
-9. Report each gate with evidence and a status. Verify the deployed revision and live UI when deployment is requested. Never claim visual PASS without an inspected rendered result or functional PASS without exercised behavior.
+3. Choose one architecture profile independently of the mode. Derive it from requirements and the inspected runtime; new projects default to **STATIC**. See [preferred-stack.md](references/preferred-stack.md).
+4. For shadcn work, use [shadcn-ecosystem.md](references/shadcn-ecosystem.md). The official shadcn skill and current docs govern shadcn APIs. This skill governs product intent and validation.
+5. Record users, tasks, content, brand constraints, and layout density. If a visual reference is supplied, classify it and preserve its acceptance requirements using [visual-references.md](references/visual-references.md).
+6. Establish specific project tokens and component dimensions in `DESIGN.md` before building shared UI. For REBUILD, complete a functional spec and independent design stage first.
+7. Implement complete routes and interactions with the existing component system. Read only relevant references. Fix shared causes at their source and verify every affected instance.
+8. Review anti-slop signals as contextual warnings, not bans. Keep patterns that serve product needs and remove unsupported defaults. See [anti-slop.md](references/anti-slop.md).
+9. Run technical, functional, interaction, accessibility, responsive, theme, visual, and performance checks as separate evidence classes. Use [browser-validation.md](references/browser-validation.md) and [quality-gates.md](references/quality-gates.md).
+10. Report each gate with evidence and a status. Verify the deployed revision and live UI when deployment is requested. Never claim visual PASS without an inspected rendered result or functional PASS without exercised behavior.
 
 ## Modes
 

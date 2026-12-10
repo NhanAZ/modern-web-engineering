@@ -8,6 +8,8 @@ Run each case on every target agent/version because skill discovery and executio
 
 For shadcn cases, use isolated Base UI and Radix fixtures and provide the actual `components.json` and installed component source. For upstream parity, generate a clean reference with the official CLI using the same base, style, and compatible stack; compare component anatomy, rendered primitive attributes, computed styles, geometry, and interactions. Verify preset cases with official shadcn/create and `shadcn preset decode`; never accept a hand-generated code string. Record browser evidence for component and visual cases.
 
+For architecture-profile cases, score execution mode and runtime profile independently. Provide the deployment target and actual feature requirements; verify static output/route behavior, managed API boundaries, or server runtime/security requirements as applicable. A profile label without compatibility evidence is not a pass.
+
 For visual-reference cases, save immutable user-authored invariants and compare matching routes, viewports, themes, and content. Require a human reviewer to inspect the rendered image. DOM presence and image-diff scores alone are insufficient. For aesthetic cases, use a rubric tied to the scenario. Do not treat Neutral, cardless pages, or another trend as automatically correct.
 
 No behavioral A/B evaluation has been run for this repository. Report measured results only after completing the protocol. Use `assets/ui-regression.spec.ts.template` only after adapting it to a target application's actual routes, components, theme control, token contract, and fixtures. The template is not a standalone benchmark.

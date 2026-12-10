@@ -73,6 +73,9 @@ REQUIRED_EVALUATION_IDS = {
     "prevent-cross-overlay-inset-drift",
     "detect-shadcn-foundation-drift",
     "preserve-canonical-brand-asset",
+    "select-static-profile-without-backend",
+    "select-hybrid-profile-for-managed-services",
+    "select-full-stack-profile-for-server-requirements",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -261,6 +264,30 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
             errors.append(f"Component Quality Contract must enforce brand asset integrity: {required}")
 
 
+def check_architecture_profiles(errors: list[str]) -> None:
+    preferred = (ROOT / "references" / "preferred-stack.md").read_text(encoding="utf-8").lower()
+    modes = (ROOT / "references" / "execution-modes.md").read_text(encoding="utf-8").lower()
+    skill = SKILL_PATH.read_text(encoding="utf-8").lower()
+    gates = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8").lower()
+
+    for profile in ("static", "hybrid", "full-stack"):
+        if f"**{profile}**" not in preferred:
+            errors.append(f"Preferred stack must define the {profile.upper()} architecture profile")
+    if "default for new projects" not in preferred:
+        errors.append("STATIC must be the explicit default for new projects")
+    if "independently of create, refine, redesign, rebuild, or audit" not in preferred:
+        errors.append("Architecture profiles must be independent of execution modes")
+    if "execution mode and architecture profile are independent choices" not in modes:
+        errors.append("Execution modes must explain their independence from architecture profiles")
+    if "choose one execution mode" not in skill or "choose one architecture profile independently of the mode" not in skill:
+        errors.append("SKILL.md must route agents to select both independent axes")
+    if skill.find("inspect the repository") > skill.find("choose one architecture profile independently of the mode"):
+        errors.append("SKILL.md must inspect existing architecture before selecting its profile")
+    for required in ("base paths", "environment variables", "security boundaries", "direct-route refresh"):
+        if required not in gates:
+            errors.append(f"Architecture/deployment quality gates must verify {required}")
+
+
 def check_local_markdown_links(errors: list[str]) -> None:
     markdown_files = [ROOT / "README.md", ROOT / "IMPROVEMENT-REPORT.md", SKILL_PATH]
     markdown_files.extend((ROOT / "references").glob("*.md"))
@@ -430,6 +457,7 @@ def main() -> int:
     check_required_files(errors)
     check_writing_style_routing(errors)
     check_systemic_regression_guidance(errors)
+    check_architecture_profiles(errors)
     check_local_markdown_links(errors)
     check_evaluation_cases(errors)
     check_shadcn_default_preset(errors)

@@ -4,7 +4,7 @@ Report each applicable gate as **PASS**, **FAIL**, **BLOCKED**, **NOT VERIFIED**
 
 | Gate | Minimum evidence for PASS |
 | --- | --- |
-| Architecture | Compatible stack and component base; no unjustified overlapping dependency, migration, contract, or security change. |
+| Architecture | Select one execution mode and one independent STATIC/HYBRID/FULL-STACK profile. Confirm the profile fits required behavior, the chosen framework/runtime/provider supports the actual features, and routes, assets, base paths, environment variables, and security boundaries match the deployment target. Preserve compatible existing architecture; add no unjustified dependency or migration. |
 | Design contract | Concrete `DESIGN.md` values are implemented; approved visual-reference requirements remain intact or have recorded, approved deviations. |
 | Component Quality Contract | [Upstream and foundation integrity, production-component lab, anatomy/state, spatial and painted bounds, themes/locales, and regression evidence](component-engineering.md#component-quality-contract) verified for affected instances. Directly review relevant browser screenshots. |
 | Functionality | Critical routes and actions are exercised; no enabled fake controls. In REBUILD, verify parity with `FUNCTIONAL-SPEC.md`. |
@@ -17,7 +17,7 @@ Report each applicable gate as **PASS**, **FAIL**, **BLOCKED**, **NOT VERIFIED**
 | Functional parity | For REBUILD, existing routes, APIs, data, authorization, key flows, and relevant tests retain required behavior. |
 | Technical | Applicable build, lint, type-check, and tests run; report exact commands and outcomes. |
 | Browser/runtime | App is reachable; review console errors, page exceptions, and failed network requests, accounting for documented fixture failures. |
-| Production deployment | When requested, confirm the deployment source commit and successful run, then exercise changed production routes/interactions. |
+| Production deployment | When requested, confirm the deployment source commit and successful run, then exercise changed production routes/interactions, direct-route refresh, assets/base paths, and required runtime/API configuration. |
 | Performance | Measure only when scope and environment permit; record route, method, viewport, and lab/field status. |
 
 ## Evidence boundaries

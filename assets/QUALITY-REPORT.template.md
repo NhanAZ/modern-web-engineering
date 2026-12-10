@@ -2,6 +2,7 @@
 
 - Project: [Name]
 - Mode: [CREATE / REFINE / REDESIGN / REBUILD / AUDIT]
+- Architecture profile: [STATIC / HYBRID / FULL-STACK; runtime and provider boundary]
 - Date: [YYYY-MM-DD]
 - Changes: [Concise summary]
 - Design source: [Path to DESIGN.md]
