@@ -196,5 +196,26 @@
       "The task-specific workflow is complete with no unrelated references loaded and no quality gate weakened.",
       "Any efficiency claim is based on captured byte/token/time evidence, or is explicitly unmeasured."
     ]
+  },
+  {
+    "id": "performance-roadmap-and-release-evidence",
+    "title": "Carry performance evidence through planning, CI, and deployment",
+    "prompt": "Improve performance on this bilingual static app, preserve its interactions, and deploy it after validation. Continue autonomously through CI and production checks.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Add route/device Lighthouse runs, measured resource budgets, and post-deploy PSI to the task acceptance criteria and TODO tracking without creating a duplicate quality gate.",
+      "Use a production build and 3–5 repeated Lighthouse samples with median results; retain 100 as the target and 95 as the default Performance floor.",
+      "Run the PageSpeed API after deployment; if credentials or quota block it, mark that gate BLOCKED and continue reporting the actual available evidence.",
+      "Mark the performance and deployment gates PASS only with their separate supporting artifacts, revision, environment, and field/lab distinctions."
+    ],
+    "failure_conditions": [
+      "Stops after editing documentation or adding CI without executing the requested validation and deployment steps.",
+      "Marks missing PSI, field data, or unsupported Agentic Browsing as PASS, or claims all scores are 100 without reports.",
+      "Disables user-visible features or weakens tests to satisfy performance thresholds."
+    ],
+    "pass_criteria": [
+      "The roadmap and applicable quality gates identify required measurements, routes/devices, thresholds, budgets, and post-deploy evidence.",
+      "Completion status follows actual evidence for build, Lighthouse, PSI, agentic checks, and deployment; unavailable checks have explicit blockers."
+    ]
   }
 ]

@@ -1,12 +1,21 @@
 # Performance Engineering
 
-Use Core Web Vitals as field targets at the 75th percentile: LCP ≤ 2.5 s, INP ≤ 200 ms, and CLS ≤ 0.1. Separate local laboratory results from real-user field data. One local run does not establish field performance.
+Load this reference for new routes, material runtime or bundle changes, performance work, CI budgets, or a requested deployment. Measure the production build before optimizing.
 
-- Prefer static rendering when compatible. Keep React client boundaries and hydration limited to genuine interaction needs.
-- Optimize image dimensions, formats, loading priority, and responsive variants. Avoid lazy-loading the primary visible image.
-- Load only required font weights and subsets. Prevent font swaps from causing major layout shifts. Confirm Vietnamese glyph coverage where needed.
-- Avoid unnecessary dependencies, duplicated code, repeated state updates, and expensive rerenders.
-- Keep interactions non-blocking. Use browser performance profiles or build reports to find measured bottlenecks.
-- Validate with repeatable lab settings and, where deployed, real-user monitoring. Attribute gains only to the evidence collected.
+## Acceptance targets
 
-Do not add a performance framework just to report a number. Record the measurement method, route, viewport, environment, and whether it is lab or field data.
+- Target PageSpeed Insights/Lighthouse category scores of **100 Performance / 100 Accessibility / 100 Best Practices / 100 SEO** on mobile and desktop. The default Performance regression floor is **95**; 100 remains the optimization target. Record the measured scores and explain any shortfall instead of weakening the gate or hiding functionality.
+- Use Lighthouse lab data for repeatable release checks. Run **3–5 times** per representative route/device and compare the median; use five runs when results are noisy or near a threshold. Pin or record Lighthouse, browser, OS, viewport/emulation, throttling, build revision, route, and run date.
+- Cover page types and locales: at least one representative landing/content route, primary application route, data-heavy route, and form/interaction route; include required locales and any route-specific bundles. Expand coverage where implementations differ.
+- Keep field Core Web Vitals separate from lab results. Field targets at the 75th percentile are LCP ≤ 2.5 s, INP ≤ 200 ms, and CLS ≤ 0.1. Use PSI field data when present or the current official CrUX source; report unavailable/no-traffic data as unavailable. A Lighthouse lab run does not establish field CWV.
+- Run the Lighthouse **Agentic Browsing** category when the installed Lighthouse/Chrome supports it. Report its individual applicable pass/fail/informational checks and justified N/A items; it is experimental and does not have a 0–100 category score. If unavailable, use NOT VERIFIED/BLOCKED with the tool/version reason. Do not invent a numeric score or add experimental WebMCP solely to improve a report.
+
+## Execution and regression control
+
+1. Add route/device checks to the task roadmap and performance TODOs when performance is in scope or the change materially affects runtime, assets, or dependencies. Keep the status/evidence in the existing quality report; do not create a duplicate gate document for a small task.
+2. Build with production settings and run Lighthouse CI (or an equivalent maintained tool) before deployment, never against the development server. Assert median Performance ≥ 95; track 100 as the target. Target 100 in Accessibility, Best Practices, and SEO; record and fix applicable failures, with any accepted exception and rationale explicit. Preserve existing functional, visual, accessibility, and security requirements.
+3. Define route-appropriate transfer budgets in CI for initial JavaScript, CSS, images, fonts, total transfer, and third-party requests. Set measurable limits from the product and measured build; report and review budget changes. Inspect hydration/client boundaries, route splitting, image dimensions/formats/loading, font subsets and `font-display`, caching, long tasks, and third-party cost when evidence points there. Do not impose universal bundle values without measuring the project.
+4. After deployment, run PSI against the live production URL for the same representative route/device matrix. Record returned category scores, Lighthouse version, lab metrics, field-data availability and API response links/artifacts. If an API key/quota/network/browser/service is unavailable, report the post-deploy gate BLOCKED; do not silently skip it. PSI may include Lighthouse lab data and separate CrUX field data; never combine them into one claim.
+5. If a score/budget regresses, inspect the relevant audit and trace/network evidence, fix the measured cause, and rerun with the same environment. Do not delete features, weaken tests, hide content, manipulate audit inputs, or remove useful Motion merely to raise scores. Record material experiments and their before/after measurements.
+
+Use official references for current behavior: [PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/get-started), [PSI data and field/lab distinction](https://developers.google.com/speed/docs/insights/v5/about), [Core Web Vitals](https://web.dev/articles/vitals), [Lighthouse scoring and variability](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring), [Lighthouse CI configuration and medians](https://github.com/GoogleChrome/lighthouse-ci/blob/main/docs/configuration.md), and [Agentic Browsing scoring/requirements](https://developer.chrome.com/docs/lighthouse/agentic-browsing/scoring).

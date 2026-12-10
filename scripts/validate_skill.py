@@ -76,7 +76,9 @@ REQUIRED_EVALUATION_IDS = {
     "select-static-profile-without-backend",
     "select-hybrid-profile-for-managed-services",
     "select-full-stack-profile-for-server-requirements",
+    "enforce-lighthouse-and-pagespeed-quality-gate",
 }
+REQUIRED_ORCHESTRATION_IDS = {"performance-roadmap-and-release-evidence"}
 REQUIRED_FILES = [
     "SKILL.md",
     "README.md",
@@ -335,6 +337,44 @@ def check_orchestration_contract(errors: list[str]) -> None:
         errors.append("SKILL.md must not require loading every reference")
 
 
+def check_performance_contract(errors: list[str]) -> None:
+    performance = (ROOT / "references" / "performance.md").read_text(encoding="utf-8").lower()
+    quality = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8").lower()
+    for required in (
+        "100 performance / 100 accessibility / 100 best practices / 100 seo",
+        "performance regression floor is **95**",
+        "3–5 times",
+        "median",
+        "75th percentile",
+        "production settings",
+        "representative route",
+        "route-appropriate transfer budgets",
+        "after deployment, run psi",
+        "agentic browsing",
+        "does not have a 0–100 category score",
+        "field core web vitals",
+        "blocked",
+    ):
+        if required not in performance:
+            errors.append(f"Performance guidance is missing the required Lighthouse/PSI contract: {required}")
+    for required in (
+        "3–5 runs and median results",
+        "default performance floor 95",
+        "post-deploy psi",
+        "field cwv",
+    ):
+        if required not in quality:
+            errors.append(f"Definition of Done is missing performance evidence requirements: {required}")
+    for required_url in (
+        "developers.google.com/speed/docs/insights/v5/get-started",
+        "web.dev/articles/vitals",
+        "github.com/googlechrome/lighthouse-ci",
+        "developer.chrome.com/docs/lighthouse/agentic-browsing/scoring",
+    ):
+        if required_url not in performance:
+            errors.append(f"Performance guidance must link official current documentation: {required_url}")
+
+
 def check_validation_workflow(errors: list[str]) -> None:
     workflow_path = ROOT / ".github" / "workflows" / "validate-skill.yml"
     try:
@@ -462,6 +502,9 @@ def check_orchestration_cases(errors: list[str]) -> None:
                 errors.append(f"{label} needs a non-empty string list for {field}")
     if triggers != {True, False}:
         errors.append("Orchestration cases must include both activation and negative-control examples")
+    missing_ids = REQUIRED_ORCHESTRATION_IDS - seen
+    if missing_ids:
+        errors.append(f"Orchestration suite is missing required cases: {', '.join(sorted(missing_ids))}")
 
 
 def check_shadcn_default_preset(errors: list[str]) -> None:
@@ -569,6 +612,7 @@ def main() -> int:
     check_systemic_regression_guidance(errors)
     check_architecture_profiles(errors)
     check_orchestration_contract(errors)
+    check_performance_contract(errors)
     check_validation_workflow(errors)
     check_local_markdown_links(errors)
     check_evaluation_cases(errors)

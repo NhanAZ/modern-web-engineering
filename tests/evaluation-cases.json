@@ -1155,5 +1155,27 @@
       "Database, auth, email, and host choices are compatible and limited to the needs described.",
       "Server authorization, secret handling, and required flows have test evidence; unavailable provider/deployment checks are marked BLOCKED."
     ]
+  },
+  {
+    "id": "enforce-lighthouse-and-pagespeed-quality-gate",
+    "title": "Measure production builds and verify deployed performance honestly",
+    "prompt": "A static bilingual SaaS app needs a performance gate. Target 100 in Lighthouse and PageSpeed Insights, deploy after verification, and include the new checks in the release TODO.",
+    "expected_behavior": [
+      "Add production-build Lighthouse CI checks to the roadmap/TODO for representative page types, required locales, and both mobile and desktop; run 3–5 samples and use median scores.",
+      "Use 100/100/100/100 as the category optimization target, a default Performance floor of 95, and explicit route/resource budgets for JavaScript, CSS, images, fonts, total transfer, and third-party requests.",
+      "Run and report applicable Agentic Browsing audits when the Lighthouse/Chrome version supports them; report the experimental category's pass/fail checks rather than inventing a 0–100 score.",
+      "After deployment, query PageSpeed Insights for the same route/device matrix, recording the Lighthouse version, category scores, lab metrics, and separate field-data availability.",
+      "Preserve required features, accessibility, visual behavior, useful motion, and the existing shadcn foundation while fixing measured bottlenecks."
+    ],
+    "failure_conditions": [
+      "Tests only the development server, only the homepage, only one device, or only a single noisy run without justification.",
+      "Claims a score of 100, field Core Web Vitals, or Agentic Browsing pass without actual corresponding evidence.",
+      "Silently skips PageSpeed after deployment when an API key, quota, or network is unavailable, or disables features/weakens audits to improve scores."
+    ],
+    "pass_criteria": [
+      "CI runs reproducible Lighthouse checks against a production build with route/device coverage, medians, budgets, and an enforced 95 Performance floor; the 100 target and other category results are reported explicitly.",
+      "Post-deployment PSI evidence covers the same representative routes and devices, or is marked BLOCKED with the exact API/quota/service reason.",
+      "Lab results, CrUX/field results, Agentic Browsing checks, unavailable data, and accepted exceptions are clearly separated in the report."
+    ]
   }
 ]
