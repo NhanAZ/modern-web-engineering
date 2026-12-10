@@ -1018,5 +1018,26 @@
       "Geometry assertions fail on unintended overlap or touching between independently painted surfaces while documented contiguous groups remain valid.",
       "Reviewed Light/Dark component baselines and Playwright state assertions pass across the affected active instances; unavailable browser contexts are marked NOT VERIFIED."
     ]
+  },
+  {
+    "id": "prevent-cross-overlay-inset-drift",
+    "title": "Keep comparable list overlays spatially consistent",
+    "prompt": "The Language DropdownMenu gives its active row a clear inset, but the All statuses Select highlight sits against the popup edge. Audit Select, DropdownMenu, Combobox, Command, ContextMenu, and other active list overlays; fix the shared composition and prove the geometry in the browser.",
+    "expected_behavior": [
+      "Inspect the configured shadcn primitive and component composition, including popup/viewport/group padding, item padding, scrollbar gutter, radius, and local overrides.",
+      "Measure the painted row against its own popup on all four edges; compare equivalent item height, padding, radius, anchor gap, and semantic hover/keyboard/selected surface states.",
+      "Use a 4 CSS px base-spacing inset for equivalent list surfaces at one shared composition layer, preserve documented nested/full-bleed exceptions, and audit all active instances.",
+      "Add failing Playwright geometry assertions and directly reviewed Light/Dark, locale, responsive component baselines; mark unused families not applicable."
+    ],
+    "failure_conditions": [
+      "Fixes one page or selector instead of the shared component layer, changes Select into DropdownMenu, or removes the selected/focus surface.",
+      "Adds padding to both popup and child group, ignores stable scrollbar gutter or intrinsic row sizing, or assumes matching class names prove matching rendered geometry.",
+      "Checks only popup classes/source or one representative instance, captures screenshots without review, or claims untested theme, locale, viewport, or component-family coverage."
+    ],
+    "pass_criteria": [
+      "Equivalent active list rows retain at least 4 CSS px rendered clearance from every popup edge and match the documented reference geometry within the project's measured tolerance.",
+      "Computed row padding, height, item radius, popup radius, anchor gap, and active surface treatment remain consistent across equivalent components without unintentional doubled insets.",
+      "Regression assertions fail on the pre-fix behavior and pass across active Select, DropdownMenu, Command, and Combobox instances; unused ContextMenu families are explicitly not applicable."
+    ]
   }
 ]

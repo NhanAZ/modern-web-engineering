@@ -70,6 +70,7 @@ REQUIRED_EVALUATION_IDS = {
     "enforce-overlay-viewport-clearance",
     "manage-scroll-architecture-overflow",
     "prevent-interactive-surface-merging",
+    "prevent-cross-overlay-inset-drift",
 }
 REQUIRED_FILES = [
     "SKILL.md",
