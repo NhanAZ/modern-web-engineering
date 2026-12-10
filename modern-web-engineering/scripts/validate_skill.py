@@ -71,6 +71,7 @@ REQUIRED_EVALUATION_IDS = {
     "manage-scroll-architecture-overflow",
     "prevent-interactive-surface-merging",
     "prevent-cross-overlay-inset-drift",
+    "detect-shadcn-foundation-drift",
 }
 REQUIRED_FILES = [
     "SKILL.md",
@@ -207,40 +208,38 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
         errors.append("Component engineering must enforce the system-wide defect resolution sequence")
     for required in ('position="popper"', "alignItemWithTrigger={false}"):
         if required not in component:
-            errors.append(f"Component engineering must define detached Select positioning for {required}")
-    if "every production call site and repeated runtime instance" not in browser:
-        errors.append("Browser validation must require overlay instance inventory")
-    if "pagination pages" not in component or "later pages and states" not in component:
+            errors.append(f"Component Quality Contract must define detached Select positioning for {required}")
+    if "every active production call site and repeated runtime instance" not in component:
+        errors.append("Component Quality Contract must inventory active call sites and runtime instances")
+    if "pagination pages" not in component:
         errors.append("Component engineering must require pagination and state discovery during system-wide inventory")
-    if "pagination pages" not in gates:
-        errors.append("The system-wide regression gate must include paginated instances")
-    for required in ("first and last rendered content", "actual clipping", "computed padding and rendered clearance"):
+    for required in ("first/last-child clearance", "clipping", "computed padding", "rendered clearance"):
         if required not in component.lower():
-            errors.append(f"Micro-level visual QA must require {required}")
+            errors.append(f"Component Quality Contract must require {required}")
     for required in (
         "Define scroll ownership per route and surface",
         "scrollbar-width: none",
         "scrollbar-gutter: stable",
         "persistent actions",
         "content reachability",
-        "modal body locking and page scroll restoration",
+        "modal body locking",
+        "page scroll restoration",
     ):
         if required.lower() not in component.lower():
-            errors.append(f"Spatial Integrity must enforce scroll architecture and overflow behavior: {required}")
-    if "scroll ownership and reachability" not in gates.lower():
-        errors.append("Quality gates must include scroll ownership and content reachability")
-    if "## Micro-level visual QA: Spatial Integrity" not in component:
-        errors.append("Component engineering must consolidate geometry, containment, and overlay clearance under Spatial Integrity")
-    for required in ("12 CSS px viewport clearance", "8 CSS px as the documented hard floor", "collisionPadding", "collisionBoundary", "sideOffset", "alignOffset", "four visible viewport edges", "component-level screenshots"):
+            errors.append(f"Component Quality Contract must enforce scroll architecture and overflow: {required}")
+    if "## Component Quality Contract" not in component or "## Micro-level visual QA" in component:
+        errors.append("Component engineering must provide one unified Component Quality Contract")
+    for required in ("12 CSS px default viewport clearance", "8 px as the hard floor", "collisionPadding", "collisionBoundary", "sideOffset", "alignOffset", "all four visible viewport edges", "screenshots"):
         if required.lower() not in component.lower():
-            errors.append(f"Spatial Integrity must require {required}")
-    if "| Micro-level visual QA / Spatial Integrity |" not in gates:
-        errors.append("Quality gates must require unified Spatial Integrity evidence")
-    if "| System-wide regression |" not in gates or "| Production deployment |" not in gates:
-        errors.append("Quality gates must separate regression propagation and production verification")
-    for required in ('data-selected="false"', "pointer `:hover`", "keyboard-highlighted", "painted interactive surfaces", "contiguous navigation lists", "component-level visual baselines"):
+            errors.append(f"Component Quality Contract must require {required}")
+    if "| Component Quality Contract |" not in gates or "| Production deployment |" not in gates:
+        errors.append("Quality gates must link the unified component contract and retain production verification")
+    for required in ('data-selected="false"', "hover", "keyboard-highlighted", "painted interactive surfaces", "contiguous groups", "component-level screenshots"):
         if required.lower() not in component.lower():
-            errors.append(f"Spatial Integrity must enforce interactive surface state and spacing integrity: {required}")
+            errors.append(f"Component Quality Contract must enforce interactive surface state and spacing: {required}")
+    for required in ("shadcn/tailwind.css", "same-base", "shadcn info --json", "add --diff", "computed styles", "rendered states"):
+        if required.lower() not in component.lower() and required.lower() not in (ROOT / "references" / "shadcn-ecosystem.md").read_text(encoding="utf-8").lower():
+            errors.append(f"Upstream parity guidance is missing {required}")
 
 
 def check_local_markdown_links(errors: list[str]) -> None:

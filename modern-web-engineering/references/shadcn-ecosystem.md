@@ -19,7 +19,7 @@ The optional shadcn skill is not a hard dependency. Do not install it or an MCP 
 2. Inspect the actual component implementation and usages. Do not infer the available API from a dependency name or from another project.
 3. Query `shadcn docs <component>` and open its official API/example references. Use `shadcn search` to discover official registry items and `shadcn view` to inspect source before adding it. Select the package runner from the existing `packageManager` field or lockfile.
 4. Prefer existing installed components and built-in variants. Add only needed components. Do not bulk-install the catalog by habit. Review generated files, imports, dependencies, composition, and local changes before proceeding.
-5. Preserve the configured component base. `base` means Base UI, `radix` means Radix UI, and `aria` means React Aria. Their triggers and props differ. Use the configured Base UI `render` pattern or Radix `asChild` pattern as documented. Never guess or mix them.
+5. Preserve the configured component base. `base` means Base UI, `radix` means Radix UI, and `aria` means React Aria. Their triggers and props differ. Use the configured Base UI `render` pattern or Radix `asChild` pattern as documented. Never guess or mix them. Treat a style name such as `radix-nova` as evidence to verify against CLI output and installed imports, not a reason to change the base.
 
 When no CLI or MCP is available, the current component documentation remains authoritative. Never invent a component API or copy examples without checking their base and project aliases.
 
@@ -36,6 +36,8 @@ npx shadcn@latest init --name my-app --template next --base base --preset b2fA
 Substitute `pnpm dlx`, `bunx --bun`, or another supported runner according to the project. Before applying a saved or user-supplied code, decode it with `shadcn preset decode <code> --json`. Use `shadcn preset url <code>` or `preset open` to inspect or share it. Never hand-encode a preset or construct a preset URL from assumptions. Refresh the saved artifact through the official builder and CLI if its options or code version have changed.
 
 In an existing project, preserve its base, compatible style, and component source. Do not run `init`, `apply`, or an overwrite operation until the current config and affected files are understood. Review diffs and preserve local component changes.
+
+For Tailwind v4, compare the global stylesheet with the current official integration. A standard shadcn setup imports `shadcn/tailwind.css` after `tailwindcss`; that file supplies shared state and orientation variants. Confirm the import or a tested equivalent exists, then inspect compiled selectors against the actual primitive attributes. Do not assume an arbitrary `data-*` Tailwind selector maps Radix `data-state` or `data-orientation`.
 
 ## Official visual styles
 

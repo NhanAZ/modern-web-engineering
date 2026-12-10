@@ -1039,5 +1039,29 @@
       "Computed row padding, height, item radius, popup radius, anchor gap, and active surface treatment remain consistent across equivalent components without unintentional doubled insets.",
       "Regression assertions fail on the pre-fix behavior and pass across active Select, DropdownMenu, Command, and Combobox instances; unused ContextMenu families are explicitly not applicable."
     ]
+  },
+  {
+    "id": "detect-shadcn-foundation-drift",
+    "title": "Detect shared shadcn CSS and upstream parity drift",
+    "prompt": "A Radix Nova app has visible Slider thumbs without tracks, invisible Switch tracks, and orientation-dependent components with inconsistent geometry. Audit the shadcn foundation before changing individual components.",
+    "expected_behavior": [
+      "Inspect components.json, installed imports, dependency graph, Tailwind version, global stylesheet imports/layers, and the actual Radix attributes before diagnosing selectors.",
+      "Use the official shadcn skill, CLI info/docs, and same-base registry source. Generate a clean reference with the official CLI if the working project needs a parity fixture; compare anatomy, state attributes, computed styles, geometry, and interaction behavior.",
+      "Confirm whether official shadcn Tailwind mappings or an equivalent are present and compiled. Restore missing shared mappings and use official state/orientation aliases where appropriate, preserving documented project tokens and accessibility behavior.",
+      "Keep the configured Radix base; do not switch metadata to Base UI or overwrite local component source without a compatible migration requirement.",
+      "Exercise affected production components in a dev-only lab with Playwright assertions for visible anatomy, checked states, orientations, compositions, and directly reviewed screenshots in Light/Dark and responsive contexts."
+    ],
+    "failure_conditions": [
+      "Accepts a community allegation without verifying source, production build CSS, actual primitive attributes, or rendered behavior.",
+      "Patches Slider, Switch, or each page independently while leaving the missing shared variant mapping in place.",
+      "Runs a bulk overwrite or migrates primitive bases to match a new-project default without functional and visual compatibility evidence.",
+      "Treats config, build/lint/type-check, DOM presence, or screenshot capture alone as visual PASS."
+    ],
+    "pass_criteria": [
+      "The root cause is supported by current working-tree and generated-CSS evidence, and the shared foundation resolves the actual primitive state/orientation attributes.",
+      "Local differences from same-base upstream are listed as intentional or corrected without losing needed product behavior.",
+      "Regression tests fail when the shared mapping is removed and pass after the fix; computed style, geometry, and interaction evidence is recorded for affected instances.",
+      "Direct visual review covers relevant component states and theme/viewport variants; unavailable contexts are marked NOT VERIFIED."
+    ]
   }
 ]
