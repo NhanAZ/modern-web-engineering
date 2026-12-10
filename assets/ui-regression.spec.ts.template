@@ -596,7 +596,7 @@ for (const route of routes) {
           expect(before.authoredWidths, `${target.id}[${index}] must not have an authored hidden-scrollbar rule`).not.toContain("none")
           expect(before.scrollbarWidth !== "none" || engineSuppressesScrollbarWidth, `${target.id}[${index}] scrollbar width must be visible unless the engine suppresses both thin and auto probes`).toBe(true)
           if (engineSuppressesScrollbarWidth) {
-            test.info().annotations.push({ type: "scrollbar-rendering", description: `${target.id}: the browser reports none for both explicit thin and auto probes; native scrollbar width appearance is NOT VERIFIED in this runtime.` })
+            test.info().annotations.push({ type: "scrollbar-rendering", description: `${target.id}: the browser reports none for both explicit thin and auto probes; native scrollbar appearance is BLOCKED in this runtime.` })
           }
           if (before.supportsScrollbarColor) expect(before.scrollbarColor, `${target.id}[${index}] must use a semantic scrollbar color`).not.toBe("auto")
           else expect(before.pseudoThumb, `${target.id}[${index}] must use the WebKit scrollbar token`).not.toBe("rgba(0, 0, 0, 0)")

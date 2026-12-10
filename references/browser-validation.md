@@ -1,23 +1,13 @@
 # Browser Validation
 
-Browser validation is required for interface work. Source review, build output, accessibility scans, DOM checks, or an unreviewed screenshot cannot establish visual quality. Use [Component Quality Contract](component-engineering.md#component-quality-contract) for shared-component, geometry, state, containment, and overlay assertions.
+Use browser automation for UI or interaction changes. Source review, build output, DOM presence, accessibility scans, or an unreviewed screenshot cannot establish visual quality. Follow the applicable modules in the [Component Quality Contract](component-engineering.md) for component-specific geometry, state, and containment assertions.
 
-## Workflow
+1. Start the app with the repository's existing command. Check console errors, page exceptions, failed requests, and HTTP errors; distinguish known fixture responses.
+2. Visit critical routes and exercise changed flows with pointer and keyboard. Open overlays and check focus, dismissal, selection, validation, loading, empty, error, and success states as applicable.
+3. Check actual System/Light/Dark controls, persistence, overlays/portals, and representative themes. Test supported locales and long content when present.
+4. Check representative mobile, tablet, and desktop sizes. Include overflow, low-height, zoom, and boundary cases relevant to the defect.
+5. Capture controlled screenshots with route, state, viewport, theme, locale, fonts, and fixture data recorded. Open and review the images/diffs directly. For a supplied acceptance target, preserve and inspect each required invariant using [visual-references.md](visual-references.md).
+6. Add or run deterministic Playwright regressions for measurable contracts. Keep baselines reviewed; never update them solely to clear a test. After fixes, rerun affected routes and all instances in the defect inventory.
+7. For deployment, confirm the live source revision and exercise changed production routes and interactions. If the revision or rendered result cannot be checked, deployment or visual status is BLOCKED.
 
-1. Start the documented app/preview and confirm expected routes load. Collect console errors, failed requests, and runtime exceptions; distinguish documented fixture noise from product defects.
-2. Exercise required user flows and main routes. Include supported empty, loading, error, success, and long-content states.
-3. Test distinct interaction patterns with pointer and keyboard: forms, data selectors, menus, dialogs/sheets, popovers/tooltips, navigation, theme/language controls, and responsive controls. Verify focus, Escape, selection, validation, and submission as applicable.
-4. Change System, Light, and Dark through the real control. Check persistence, hard refresh, root strategy, semantic tokens, portals, focus/selected/error states, and preference changes.
-5. Check representative mobile, tablet, and desktop widths. Common starting points are 390, 768, and 1440 CSS px. Check wrapping, horizontal overflow, clipping, overlap, touch targets, and layout shift, including relevant text expansion.
-6. Capture route and component screenshots with controlled viewport, theme, locale, fonts, data, and state. Open and inspect required screenshots/diffs directly. Compare supplied references against their required invariants.
-7. Re-run affected regressions after a shared fix. Do not infer sibling coverage from a representative instance.
-
-## Visual references
-
-If the user supplied an acceptance reference, follow [visual-references.md](visual-references.md). A visual PASS requires a readable, target-sized screenshot and recorded review of every invariant. If capture is missing, unreadable, taken under different conditions, or not reviewed, mark visual status NOT VERIFIED/BLOCKED.
-
-## Regression and deployment
-
-Use reviewed Playwright baselines for critical routes and shared components. Review every baseline change against the intended result; never accept a change only to turn a test green. Keep fixtures stable and cover both themes and relevant responsive/localized states.
-
-For deployment, verify the built source revision from the CI/deployment record and exercise changed interactions on the live URL. Report the source commit and run link. If the live revision cannot be confirmed, mark deployment validation NOT VERIFIED.
+Record technical, functional, interaction, visual, responsive, accessibility, theme, and deployment evidence separately using [quality-gates.md](quality-gates.md). A screenshot proves neither behavior nor accessibility; a passing test suite proves neither the visual design nor that production serves the tested revision.

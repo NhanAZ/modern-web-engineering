@@ -80,6 +80,7 @@ REQUIRED_EVALUATION_IDS = {
 REQUIRED_FILES = [
     "SKILL.md",
     "README.md",
+    ".github/workflows/validate-skill.yml",
     "IMPROVEMENT-REPORT.md",
     "LICENSE",
     "agents/openai.yaml",
@@ -90,6 +91,10 @@ REQUIRED_FILES = [
     "references/design-direction.md",
     "references/design-system.md",
     "references/component-engineering.md",
+    "references/component-foundation.md",
+    "references/component-anatomy.md",
+    "references/spatial-integrity.md",
+    "references/component-validation.md",
     "references/anti-slop.md",
     "references/writing-style.md",
     "references/motion.md",
@@ -108,6 +113,7 @@ REQUIRED_FILES = [
     "assets/VISUAL-REQUIREMENTS.template.md",
     "assets/ui-regression.spec.ts.template",
     "tests/evaluation-cases.json",
+    "tests/orchestration-cases.json",
     "tests/evaluation-protocol.md",
 ]
 
@@ -204,7 +210,16 @@ def check_writing_style_routing(errors: list[str]) -> None:
 
 
 def check_systemic_regression_guidance(errors: list[str]) -> None:
-    component = (ROOT / "references" / "component-engineering.md").read_text(encoding="utf-8")
+    component_files = (
+        "component-engineering.md",
+        "component-foundation.md",
+        "component-anatomy.md",
+        "spatial-integrity.md",
+        "component-validation.md",
+    )
+    component = "\n".join(
+        (ROOT / "references" / filename).read_text(encoding="utf-8") for filename in component_files
+    )
     browser = (ROOT / "references" / "browser-validation.md").read_text(encoding="utf-8")
     gates = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8")
     workflow = "Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression"
@@ -246,12 +261,13 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     ):
         if required.lower() not in component.lower():
             errors.append(f"Component Quality Contract must enforce scroll-lock viewport stability: {required}")
-    if "## Component Quality Contract" not in component or "## Micro-level visual QA" in component:
+    index = (ROOT / "references" / "component-engineering.md").read_text(encoding="utf-8")
+    if "Component Quality Contract" not in index or "## Micro-level visual QA" in component:
         errors.append("Component engineering must provide one unified Component Quality Contract")
     for required in ("12 CSS px default viewport clearance", "8 px as the hard floor", "collisionPadding", "collisionBoundary", "sideOffset", "alignOffset", "all four visible viewport edges", "screenshots"):
         if required.lower() not in component.lower():
             errors.append(f"Component Quality Contract must require {required}")
-    if "| Component Quality Contract |" not in gates or "| Production deployment |" not in gates:
+    if "Component and spatial integrity" not in gates or "| Deployment |" not in gates:
         errors.append("Quality gates must link the unified component contract and retain production verification")
     for required in ('data-selected="false"', "hover", "keyboard-highlighted", "painted interactive surfaces", "contiguous groups", "component-level screenshots"):
         if required.lower() not in component.lower():
@@ -279,13 +295,63 @@ def check_architecture_profiles(errors: list[str]) -> None:
         errors.append("Architecture profiles must be independent of execution modes")
     if "execution mode and architecture profile are independent choices" not in modes:
         errors.append("Execution modes must explain their independence from architecture profiles")
-    if "choose one execution mode" not in skill or "choose one architecture profile independently of the mode" not in skill:
-        errors.append("SKILL.md must route agents to select both independent axes")
-    if skill.find("inspect the repository") > skill.find("choose one architecture profile independently of the mode"):
+    if "infer one mode" not in skill or "choose one architecture profile independently after inspection" not in skill:
+        errors.append("SKILL.md must infer execution mode and select an independent architecture profile")
+    if skill.find("inspect relevant project instructions") > skill.find("choose one architecture profile independently after inspection"):
         errors.append("SKILL.md must inspect existing architecture before selecting its profile")
     for required in ("base paths", "environment variables", "security boundaries", "direct-route refresh"):
         if required not in gates:
             errors.append(f"Architecture/deployment quality gates must verify {required}")
+
+
+def check_orchestration_contract(errors: list[str]) -> None:
+    skill = SKILL_PATH.read_text(encoding="utf-8")
+    quality = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8")
+    agent = (ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
+
+    for term in ("explicitly or recognized", "repository URL", "ask what they want done", "native planning tools", "resume", "reopen any regressed item"):
+        if term.lower() not in skill.lower():
+            errors.append(f"SKILL.md must enforce autonomous activation and resumable execution: {term}")
+    if "allow_implicit_invocation: true" not in agent:
+        errors.append("Agent metadata must retain implicit skill activation")
+    if "No special keywords or prompt template" not in agent:
+        errors.append("Default agent prompt must not require a skill-specific prompt template")
+
+    states = ("TODO", "IN_PROGRESS", "PASS", "FAIL", "BLOCKED", "N/A")
+    for state in states:
+        if state not in quality or state not in skill:
+            errors.append(f"The unified status contract must define {state} in both SKILL.md and quality gates")
+    for required in ("Missing checks remain TODO", "unavailable checks are BLOCKED", "Reopen PASS"):
+        if required.lower() not in quality.lower():
+            errors.append(f"Quality gates must enforce status evidence and regression reopening: {required}")
+    if "A task is complete only when every applicable gate is PASS or has a justified N/A" not in quality:
+        errors.append("Quality gates must define evidence-based completion")
+
+    routed = skill + (ROOT / "references" / "component-engineering.md").read_text(encoding="utf-8")
+    for path in (ROOT / "references").glob("*.md"):
+        if path.stem not in routed:
+            errors.append(f"Reference is not discoverable from SKILL.md or its component index: {path.name}")
+    if "must read every reference" in skill.lower():
+        errors.append("SKILL.md must not require loading every reference")
+
+
+def check_validation_workflow(errors: list[str]) -> None:
+    workflow_path = ROOT / ".github" / "workflows" / "validate-skill.yml"
+    try:
+        workflow = workflow_path.read_text(encoding="utf-8")
+    except OSError:
+        return
+    if "contents: read" not in workflow:
+        errors.append("Validation workflow must use read-only repository permissions")
+    if "persist-credentials: false" not in workflow:
+        errors.append("Validation workflow must not persist checkout credentials")
+    checkout = re.search(r"uses:\s*actions/checkout@([0-9a-f]{40})", workflow)
+    if not checkout:
+        errors.append("Validation workflow must pin actions/checkout to a full commit SHA")
+    if "run: python scripts/validate_skill.py" not in workflow:
+        errors.append("Validation workflow must execute the package validator")
+    if re.search(r"^\s+run:.*\$\{\{", workflow, re.MULTILINE):
+        errors.append("Validation workflow must not interpolate Actions expressions into shell commands")
 
 
 def check_local_markdown_links(errors: list[str]) -> None:
@@ -352,6 +418,50 @@ def check_evaluation_cases(errors: list[str]) -> None:
     missing_ids = REQUIRED_EVALUATION_IDS - seen_ids
     if missing_ids:
         errors.append(f"Evaluation suite is missing required regression cases: {', '.join(sorted(missing_ids))}")
+
+
+def check_orchestration_cases(errors: list[str]) -> None:
+    cases_path = ROOT / "tests" / "orchestration-cases.json"
+    try:
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"Orchestration case JSON is unavailable or invalid: {exc}")
+        return
+
+    required_fields = EXPECTED_CASE_FIELDS | {"should_trigger"}
+    if not isinstance(cases, list) or len(cases) < 8:
+        errors.append("Orchestration suite must contain at least eight cases")
+        return
+    seen: set[str] = set()
+    triggers: set[bool] = set()
+    for index, case in enumerate(cases):
+        label = f"orchestration case {index + 1}"
+        if not isinstance(case, dict):
+            errors.append(f"{label} must be an object")
+            continue
+        missing = required_fields - case.keys()
+        if missing:
+            errors.append(f"{label} is missing fields: {', '.join(sorted(missing))}")
+            continue
+        case_id = case.get("id")
+        if not isinstance(case_id, str) or not case_id or case_id in seen:
+            errors.append(f"{label} needs a unique non-empty id")
+        else:
+            seen.add(case_id)
+        if not isinstance(case["should_trigger"], bool):
+            errors.append(f"{label} should_trigger must be boolean")
+        else:
+            triggers.add(case["should_trigger"])
+        for field in ("title", "prompt"):
+            if not isinstance(case[field], str) or not case[field].strip():
+                errors.append(f"{label} needs non-empty {field} text")
+        for field in ("expected_behavior", "failure_conditions", "pass_criteria"):
+            if not isinstance(case[field], list) or not case[field] or not all(
+                isinstance(item, str) and item.strip() for item in case[field]
+            ):
+                errors.append(f"{label} needs a non-empty string list for {field}")
+    if triggers != {True, False}:
+        errors.append("Orchestration cases must include both activation and negative-control examples")
 
 
 def check_shadcn_default_preset(errors: list[str]) -> None:
@@ -458,8 +568,11 @@ def main() -> int:
     check_writing_style_routing(errors)
     check_systemic_regression_guidance(errors)
     check_architecture_profiles(errors)
+    check_orchestration_contract(errors)
+    check_validation_workflow(errors)
     check_local_markdown_links(errors)
     check_evaluation_cases(errors)
+    check_orchestration_cases(errors)
     check_shadcn_default_preset(errors)
     check_ui_regression_template(errors)
 
@@ -471,9 +584,10 @@ def main() -> int:
 
     line_count = len(SKILL_PATH.read_text(encoding="utf-8").splitlines())
     case_count = len(json.loads((ROOT / "tests" / "evaluation-cases.json").read_text(encoding="utf-8")))
+    orchestration_count = len(json.loads((ROOT / "tests" / "orchestration-cases.json").read_text(encoding="utf-8")))
     print(
         f"Skill validation passed: {len(REQUIRED_FILES)} required files, "
-        f"{case_count} evaluation cases with required regression coverage, "
+        f"{case_count} product/quality evaluations, {orchestration_count} orchestration evaluations, "
         f"SKILL.md {line_count}/500 lines."
     )
     return 0

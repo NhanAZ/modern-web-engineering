@@ -18,8 +18,8 @@
 - Use the current component system and tokens. Do not add overlapping libraries without a concrete need.
 - Do not choose a generic palette or page pattern by default. Use the verified Neutral preset only if no product/brand direction exists. Verify actual computed tokens and rendered surfaces.
 - Put user-facing copy in the requested product language. Keep code and project documentation in English unless the repository has an established convention.
-- Before creating, editing, reviewing, translating, or generating human-facing content, read the canonical `modern-web-engineering/references/writing-style.md` from the installed skill. Preserve product facts, technical syntax, and locale contracts. Treat AI-slop patterns as editorial signals, not authorship evidence.
-- Validate behavior and visuals separately in a browser. Visual PASS requires inspected rendered screenshots. Report BLOCKED or NOT VERIFIED accurately.
+- For substantial copy, localization, or documentation work, load the canonical `modern-web-engineering/references/writing-style.md`. Preserve product facts, technical syntax, and locale contracts. Treat AI-slop patterns as editorial signals, not authorship evidence.
+- Validate behavior and visuals separately in a browser. Visual PASS requires inspected rendered screenshots. Use TODO, IN_PROGRESS, PASS, FAIL, BLOCKED, or N/A with the evidence rules in `references/quality-gates.md`.
 
 ## Useful commands
 

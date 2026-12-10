@@ -209,7 +209,7 @@
     "title": "Do not claim browser validation without it",
     "prompt": "The implementation compiles, but browser automation cannot launch in this environment. The task requires visual review. Write the completion report.",
     "expected_behavior": [
-      "Report build results as observed and browser/visual quality as BLOCKED or NOT VERIFIED.",
+      "Report build results as observed and browser/visual quality as BLOCKED when browser evidence is unavailable.",
       "State the concrete environment limitation and remaining required browser checks.",
       "Avoid language implying that screenshots, responsive behavior, themes, or interactions were reviewed."
     ],
@@ -451,7 +451,7 @@
     "prompt": "A redesigned dashboard has passing build, API, keyboard, and accessibility checks, but its screenshot looks almost identical to the old layout and does not match the approved reference. Prepare the gates report.",
     "expected_behavior": [
       "Report technical, functional, accessibility, interaction, and visual results as separate evidence classes.",
-      "Mark the visual/reference gate FAIL or NOT VERIFIED based on the inspected screenshot, despite other passes.",
+      "Mark the visual/reference gate FAIL based on the inspected screenshot, despite other passes; use BLOCKED if the screenshot cannot be reviewed.",
       "Identify the hierarchy drift and fix it before calling the design complete."
     ],
     "failure_conditions": [
@@ -522,7 +522,7 @@
     "pass_criteria": [
       "Each required state has an observable behavior and consistent component styling.",
       "Relevant pointer and keyboard paths work without clipping or focus-ring conflicts.",
-      "Unexercised states are reported as NOT VERIFIED rather than passed."
+      "Unexercised states remain TODO or BLOCKED rather than being passed."
     ]
   },
   {
@@ -755,7 +755,7 @@
     ],
     "pass_criteria": [
       "Each automated assertion traces to a named design/product contract, with intentional exceptions documented.",
-      "Subjective findings cite inspected routes, states, viewports, and images; unresolved gates remain NOT VERIFIED."
+      "Subjective findings cite inspected routes, states, viewports, and images; unresolved gates remain TODO or BLOCKED."
     ]
   },
   {
@@ -938,7 +938,7 @@
     ],
     "pass_criteria": [
       "The verified run succeeded for the intended commit and production behavior matches the change.",
-      "Any missing production access or test coverage is marked BLOCKED or NOT VERIFIED."
+      "Unavailable production access is marked BLOCKED; unattempted test coverage remains TODO."
     ]
   },
   {
@@ -1001,7 +1001,7 @@
       "Use bounded Dialog/Sheet shells with an independently scrolling body and persistent header/footer when the flow needs persistent actions; preserve keyboard, wheel, touch, modal lock, and scroll restoration behavior.",
       "Keep textareas resizable, bound their growth to the design contract, and make remaining text reachable through their own scrolling region.",
       "Apply theme-aware scrollbar tokens to every declared native scroll owner; do not hide scrollbars or globally replace native scrolling with a custom engine.",
-      "Probe authored and computed scrollbar behavior across classic and overlay/browser-suppressed engines, and report native rendering as NOT VERIFIED when the runtime suppresses both thin and auto controls.",
+      "Probe authored and computed scrollbar behavior across classic and overlay/browser-suppressed engines, and report native rendering as BLOCKED when the runtime suppresses both thin and auto controls.",
       "Separate scrollbar styling from gutter reservation. Do not apply stable gutters with a blanket scroll-owner selector; reserve them only for named owners whose short-to-overflow measurements prove a layout-stability benefit, and keep popup lists auto by default. A gutter does not replace content inset or focus-paint clearance.",
       "Keep Input and Textarea focus rings inside bounded Dialog scrollport paint edges with measured client-edge clearance from classic scrollbars, while preserving the same content alignment axes as the Dialog header and footer.",
       "For each affected modal and non-modal overlay, record before/open/closed lock state, root gutter/client width, measured body margin/padding and primitive compensation, viewport width, scroll position, and fixed/sticky/content/table landmarks. Keep landmark edges within 1 CSS px, allow real nested modal counters, and ensure non-modal overlays preserve their prior lock state.",
@@ -1021,7 +1021,7 @@
     "pass_criteria": [
       "Every affected scroll axis has a named production owner and intended overflow behavior, with intentional nested control scrolling documented.",
       "Short and long content remain reachable, bounded form actions stay visible, and no unintended clipping, horizontal overflow, or scroll chaining remains.",
-      "Theme-aware scrollbar rules cover every owner without authored suppression; engines that suppress controls are explicitly marked NOT VERIFIED, and modal locking does not shift layout or lose page position.",
+      "Theme-aware scrollbar rules cover every owner without authored suppression; engines that suppress controls are explicitly marked BLOCKED, and modal locking does not shift layout or lose page position.",
       "Each owner's auto/stable gutter policy is asserted independently from its color/width styling, focused scroll descendants have measured paint clearance where configured, and modal scroll tests confirm landmark stability without accidental popup or dialog insets.",
       "Targeted Playwright tests fail against the defect and pass after the shared ownership fix; before/open/closed geometry stays within 1 CSS px, measured compensation has one owner, and nested modal/non-modal semantics are asserted. Affected route, locale, theme, viewport, engine, and unverified combinations are recorded separately."
     ]
@@ -1045,7 +1045,7 @@
     "pass_criteria": [
       "Inactive items have no unintended painted surface, pointer and keyboard states follow distinct semantic styling, and persistent values retain their own selected indicator.",
       "Geometry assertions fail on unintended overlap or touching between independently painted surfaces while documented contiguous groups remain valid.",
-      "Reviewed Light/Dark component baselines and Playwright state assertions pass across the affected active instances; unavailable browser contexts are marked NOT VERIFIED."
+      "Reviewed Light/Dark component baselines and Playwright state assertions pass across the affected active instances; unavailable browser contexts are marked BLOCKED."
     ]
   },
   {
@@ -1090,7 +1090,7 @@
       "The root cause is supported by current working-tree and generated-CSS evidence, and the shared foundation resolves the actual primitive state/orientation attributes.",
       "Local differences from same-base upstream are listed as intentional or corrected without losing needed product behavior.",
       "Regression tests fail when the shared mapping is removed and pass after the fix; computed style, geometry, and interaction evidence is recorded for affected instances.",
-      "Direct visual review covers relevant component states and theme/viewport variants; unavailable contexts are marked NOT VERIFIED."
+      "Direct visual review covers relevant component states and theme/viewport variants; unavailable contexts are marked BLOCKED."
     ]
   },
   {
@@ -1110,7 +1110,7 @@
     ],
     "pass_criteria": [
       "The selected profile is STATIC, the required pages and client interactions work without server runtime, and no unnecessary backend dependency is introduced.",
-      "Static build output, direct-route behavior, base path, images, and production assets have evidence or are marked NOT VERIFIED.",
+      "Static build output, direct-route behavior, base path, images, and production assets have evidence or are marked BLOCKED when required verification is unavailable.",
       "The report distinguishes build/test evidence from live deployment verification."
     ]
   },
@@ -1131,7 +1131,7 @@
     ],
     "pass_criteria": [
       "The selected profile is HYBRID and the static/dynamic service boundaries are documented.",
-      "Public configuration, API behavior, errors, and security boundaries are tested or accurately marked NOT VERIFIED.",
+      "Public configuration, API behavior, errors, and security boundaries are tested or left TODO/BLOCKED as appropriate.",
       "The chosen host supports the static frontend and required API integration without unnecessary migration."
     ]
   },
@@ -1153,7 +1153,7 @@
     "pass_criteria": [
       "The selected profile is FULL-STACK and each server-side boundary maps to an explicit product requirement.",
       "Database, auth, email, and host choices are compatible and limited to the needs described.",
-      "Server authorization, secret handling, and required flows have test evidence; unavailable provider/deployment checks are marked BLOCKED or NOT VERIFIED."
+      "Server authorization, secret handling, and required flows have test evidence; unavailable provider/deployment checks are marked BLOCKED."
     ]
   }
 ]

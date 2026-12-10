@@ -1,7 +1,7 @@
 interface:
   display_name: "Modern Web Engineering"
   short_description: "Build and verify production web interfaces"
-  default_prompt: "Use $modern-web-engineering to build or rebuild this interface, preserve approved requirements, and verify it in the browser."
+  default_prompt: "Describe the web task you want handled. No special keywords or prompt template are required."
 
 policy:
   allow_implicit_invocation: true

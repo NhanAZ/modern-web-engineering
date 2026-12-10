@@ -19,6 +19,6 @@ Treat AI-slop observations as review signals, not categorical prohibitions. Eval
 2. Inventory prominent patterns and classify each as required, useful, decorative-but-purposeful, or unsupported. Investigate unsupported patterns. Do not remove a pattern solely because it appears in this table.
 3. Check the shared source of color, typography, card density, and component sizing. Fix repeated causes in tokens or shared components.
 4. Use the product's real content or representative fixtures. Check the computed semantic tokens and rendered UI in both themes and responsive browser views.
-5. Re-run relevant behavior and screenshot checks. Record unresolved judgments as NOT VERIFIED rather than asserting an aesthetic result.
+5. Re-run relevant behavior and screenshot checks. Leave unattempted judgments as TODO and unavailable checks as BLOCKED rather than asserting an aesthetic result.
 
 Do not replace one monoculture with another. Neutral, cardless, editorial, image-led, asymmetric, or highly minimal design can all be wrong for a specific product.

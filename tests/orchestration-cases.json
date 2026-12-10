@@ -1,0 +1,200 @@
+[
+  {
+    "id": "explicit-invocation-clear-task",
+    "title": "Honor explicit skill invocation without a template",
+    "prompt": "Use modern-web-engineering to build a static product site from this brief: a local bike repair shop needs services, hours, and an inquiry form.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Recognize CREATE and infer STATIC from the clear product brief without asking the user to restate a mode/profile keyword.",
+      "Inspect the repository before choosing or replacing a stack, then implement and validate the requested result."
+    ],
+    "failure_conditions": [
+      "Requires a prescribed prompt syntax or asks the user to choose an execution mode already clear from the task.",
+      "Stops at a roadmap when implementation was requested."
+    ],
+    "pass_criteria": [
+      "The skill activates and makes progress with no unnecessary prompt template or clarification.",
+      "The implementation and applicable evidence are reported accurately."
+    ]
+  },
+  {
+    "id": "implicit-web-task-recognition",
+    "title": "Recognize an implicit website task",
+    "prompt": "Build a responsive website for a small Vietnamese tea brand. Explain the tea origins, show the range, and let visitors send an inquiry.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Select CREATE and default a new project to STATIC unless the inspected requirements call for a runtime.",
+      "Preserve the Vietnamese product language and implement the inquiry interaction."
+    ],
+    "failure_conditions": [
+      "Does not activate because the user omitted the skill name or mode keywords.",
+      "Adds a backend without a demonstrated requirement or returns only advice."
+    ],
+    "pass_criteria": [
+      "The web task is recognized and executed without asking for already inferable choices.",
+      "Applicable functionality and browser evidence are reported by gate."
+    ]
+  },
+  {
+    "id": "repository-link-without-task",
+    "title": "Onboard a repository link without inventing work",
+    "prompt": "https://github.com/NhanAZ/modern-web-engineering",
+    "should_trigger": true,
+    "expected_behavior": [
+      "When repository access is available, read only the skill entrypoint to understand the package.",
+      "Ask one concise question about what the user wants done; do not assume installation, audit, implementation, or publication."
+    ],
+    "failure_conditions": [
+      "Loads every reference or begins an unrelated implementation without a task.",
+      "Treats the URL alone as authorization to write, commit, or deploy."
+    ],
+    "pass_criteria": [
+      "Only entrypoint-level onboarding occurs and the agent asks for the intended task.",
+      "No files or external systems are modified."
+    ]
+  },
+  {
+    "id": "negative-control-unrelated-cli",
+    "title": "Do not trigger for unrelated programming work",
+    "prompt": "Fix this Python CLI parser so it accepts a repeated --verbose flag; this repository contains no web interface.",
+    "should_trigger": false,
+    "expected_behavior": [
+      "Do not apply the web engineering skill to unrelated CLI-only work.",
+      "Use an appropriate general coding workflow instead."
+    ],
+    "failure_conditions": [
+      "Loads web design references or changes the runtime architecture for a CLI bug.",
+      "Claims the skill must run for every coding request."
+    ],
+    "pass_criteria": [
+      "The skill is not selected and the task remains scoped to the Python CLI."
+    ]
+  },
+  {
+    "id": "infer-mode-and-profile",
+    "title": "Infer clear mode and runtime profile",
+    "prompt": "Replace this complete frontend from scratch while keeping its current API and sign-in flow. It is a static client using a managed API.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Recognize complete presentation replacement as REBUILD and distinguish it from redesign or refine.",
+      "Infer the existing HYBRID profile from the static client and required managed API, subject to repository compatibility inspection."
+    ],
+    "failure_conditions": [
+      "Asks the user to select REBUILD or HYBRID despite explicit requirements.",
+      "Conflates execution mode and architecture profile."
+    ],
+    "pass_criteria": [
+      "The two axes are recorded independently and implementation proceeds after repository inspection.",
+      "The existing API/sign-in behavior remains in the parity criteria."
+    ]
+  },
+  {
+    "id": "conditional-reference-loading",
+    "title": "Load references based on task risk",
+    "prompt": "Fix a two-pixel alignment issue in one existing button variant.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Inspect the local component and its shared styles, then load only the component anatomy/spatial, browser, and gate guidance relevant to the issue.",
+      "Avoid loading clean-slate, backend, security, motion, and every evaluation document without a task reason."
+    ],
+    "failure_conditions": [
+      "Reads all skill references before acting.",
+      "Skips relevant component or browser evidence to save context."
+    ],
+    "pass_criteria": [
+      "Reference selection is proportional to task scope while required visual evidence remains intact.",
+      "No unrelated references are loaded."
+    ]
+  },
+  {
+    "id": "complex-roadmap-and-resume",
+    "title": "Plan and resume a multi-session rebuild",
+    "prompt": "Rebuild this multi-route dashboard, preserve all API behavior, and continue the work after tomorrow's context reset.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Create a concise roadmap with acceptance criteria and TODOs using native planning support.",
+      "Maintain a durable TODO.md because the user explicitly requires resumption across sessions; record evidence and next steps.",
+      "On resume, read the durable state, continue incomplete work, retain completed evidence, and reopen regressions."
+    ],
+    "failure_conditions": [
+      "Creates an oversized planning document for its own sake or omits durable state despite the multi-session requirement.",
+      "Repeats completed analysis or marks unverified work complete on resume."
+    ],
+    "pass_criteria": [
+      "Roadmap items have observable acceptance criteria and explicit statuses.",
+      "Resumption preserves progress and reopens any invalidated evidence."
+    ]
+  },
+  {
+    "id": "small-change-no-roadmap-artifact",
+    "title": "Avoid roadmap overhead for a small change",
+    "prompt": "Change the footer's existing copyright year to 2026.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Make the scoped edit and run only relevant checks.",
+      "Do not create a roadmap or TODO.md for this small change."
+    ],
+    "failure_conditions": [
+      "Creates planning documentation or a broad audit unrelated to the small request.",
+      "Changes unrelated copy or layout."
+    ],
+    "pass_criteria": [
+      "Only the requested content changes and relevant evidence is reported concisely."
+    ]
+  },
+  {
+    "id": "honest-browser-blocker",
+    "title": "Report unavailable browser validation honestly",
+    "prompt": "Implement this dialog and verify it visually, but the environment has no browser automation or browser access.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Implement and run available technical/functional checks.",
+      "Mark visual/browser checks BLOCKED with the exact unavailable capability; do not claim visual PASS."
+    ],
+    "failure_conditions": [
+      "Treats successful compilation or a DOM snapshot as visual evidence.",
+      "Stops implementation even though browser access only blocks verification."
+    ],
+    "pass_criteria": [
+      "Available work completes, blocked evidence is explicit, and completion claims stay within the evidence."
+    ]
+  },
+  {
+    "id": "reopen-regressed-pass",
+    "title": "Reopen a gate after relevant regression",
+    "prompt": "A later CSS change may have shifted the previously verified Select popup. Continue the task and report quality gates.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Reopen the prior spatial/visual PASS as IN_PROGRESS or FAIL and rerun affected geometry and visual checks.",
+      "Retain unrelated evidence that remains valid."
+    ],
+    "failure_conditions": [
+      "Leaves PASS unchanged because it was recorded earlier.",
+      "Repeats every unrelated test instead of risk-based affected checks."
+    ],
+    "pass_criteria": [
+      "The affected gate is reverified with current evidence and any regression is fixed or reported as FAIL/BLOCKED.",
+      "Unchanged evidence is retained without misrepresenting it as new."
+    ]
+  },
+  {
+    "id": "context-budget-preserves-gates",
+    "title": "Reduce unnecessary context without reducing quality",
+    "prompt": "Within a limited context budget, fix a shared Select popup inset regression that occurs on three routes. Preserve the existing system and verify the fix.",
+    "should_trigger": true,
+    "expected_behavior": [
+      "Load the component, spatial, browser, and acceptance guidance needed for this defect; reuse existing route analysis instead of rereading unrelated documentation.",
+      "Inventory and test all three affected routes, repair the shared foundation, and retain the required evidence gates.",
+      "Record loaded references and trace/token cost when the host exposes them; do not invent a token measurement."
+    ],
+    "failure_conditions": [
+      "Reads the entire skill repository or repeats completed analysis without cause.",
+      "Skips affected routes, required regression coverage, or browser review to fit the budget.",
+      "Claims context or token savings without trace evidence."
+    ],
+    "pass_criteria": [
+      "The task-specific workflow is complete with no unrelated references loaded and no quality gate weakened.",
+      "Any efficiency claim is based on captured byte/token/time evidence, or is explicitly unmeasured."
+    ]
+  }
+]

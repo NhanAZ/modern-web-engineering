@@ -2,47 +2,35 @@
 
 - Project: [Name]
 - Mode: [CREATE / REFINE / REDESIGN / REBUILD / AUDIT]
-- Architecture profile: [STATIC / HYBRID / FULL-STACK; runtime and provider boundary]
-- Date: [YYYY-MM-DD]
-- Changes: [Concise summary]
-- Design source: [Path to DESIGN.md]
-- Visual requirements: [Path to VISUAL-REQUIREMENTS.md or none supplied]
-- shadcn project context (when applicable): [Configured base, style, and `shadcn info --json` evidence]
-- Preset code/source (when used): [Official Create URL and `preset decode` result]
+- Architecture profile: [STATIC / HYBRID / FULL-STACK]
+- Revision/date: [Commit / YYYY-MM-DD]
+- Scope and design source: [Summary and relevant files]
 
-## Gate results
+## Acceptance evidence
 
-| Gate | Status | Evidence |
-| --- | --- | --- |
-| Architecture | [PASS / FAIL / BLOCKED / NOT VERIFIED] | [Stack and compatibility evidence] |
-| Design | [Status] | [Identity, hierarchy, responsive, rebuild independence] |
-| Components | [Status] | [Controls/states inspected] |
-| Micro-level visual QA / Spatial Integrity | [Status] | [Inner-part centers, first/last content insets, popup clearance, scroll owners and content reachability, persistent footer bounds, scrollbar tokens, clipping/overflow assertions, reviewed component screenshots, documented exceptions] |
-| Theme | [Status] | [System/Light/Dark, persistence, portals] |
-| Functionality | [Status] | [Routes and flows. Include the parity spec for REBUILD.] |
-| Interaction | [Status] | [Actions, keyboard, states, forms, overlays] |
-| Responsive | [Status] | [Viewports and long-content cases] |
-| Browser/runtime | [Status] | [Reachability, console/network errors, environment] |
-| Visual | [Status] | [Inspected screenshot paths and invariant IDs reviewed] |
-| Visual regression | [Status] | [Routes/components, viewport/theme/font/fixture, baseline diff review] |
-| Accessibility | [Status] | [Keyboard, focus, labels, contrast, motion] |
-| Technical | [Status] | [Build/lint/type-check/existing test command and result] |
-| Performance | [Status] | [Lab or field method, route, environment] |
+Use only **TODO**, **IN_PROGRESS**, **PASS**, **FAIL**, **BLOCKED**, or **N/A**. Every gate needs its own evidence. See [`references/quality-gates.md`](../references/quality-gates.md).
 
-Each row needs evidence from that category. Source or DOM checks do not establish visual PASS. Screenshots do not establish functional PASS. Mark unsupported or missing evidence NOT VERIFIED or BLOCKED.
+| Gate | Applies? | Status | Evidence (route/state, command/artifact, result) |
+| --- | --- | --- | --- |
+| Scope and architecture | [Yes / N/A + reason] | [Status] | |
+| Design contract | [Yes / N/A + reason] | [Status] | |
+| Component and spatial integrity | [Yes / N/A + reason] | [Status] | |
+| Functionality and interaction | [Yes / N/A + reason] | [Status] | |
+| Browser visual and responsive | [Yes / N/A + reason] | [Status] | |
+| Accessibility and theme | [Yes / N/A + reason] | [Status] | |
+| Technical and regression | [Yes / N/A + reason] | [Status] | |
+| Security and data integrity | [Yes / N/A + reason] | [Status] | |
+| Performance | [Yes / N/A + reason] | [Status] | |
+| Deployment | [Yes / N/A + reason] | [Status] | |
 
-## Important changes and findings
+## Findings and remaining work
 
-- [Root cause and fix]
+- Root cause and fix: [Summary]
+- TODO / IN_PROGRESS / FAIL / BLOCKED items: [Item, owner or next action, reason]
+- Deployment revision and live verification: [When requested]
 
-## Remaining limitations
+## Optional resumable work items
 
-- [Blocked, failed, or not verified work. Include the reason.]
+Use this section only when the task spans sessions; small tasks do not need a durable roadmap.
 
-## Rebuild parity (when applicable)
-
-- Functional specification: [Path]
-- Independent design context: [Used / unavailable and how stages were separated]
-- Alternative structures considered (when requirements left material choices open): [Options and reason for selection, or why none was needed]
-- Parity evidence: [Flows/tests]
-- Old UI replacement status: [Retained / replaced after gates]
+- [TODO] [Acceptance criterion]
