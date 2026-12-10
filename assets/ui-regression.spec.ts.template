@@ -75,6 +75,8 @@ type ScrollOwnerTarget = {
   footer?: string // Optional persistent action footer inside shell.
   expectedScrollbarWidth?: "auto" | "thin" // Skip exact computed width only when same-engine thin and auto probes are both suppressed; authored none still fails.
   expectedGutter?: "auto" | "stable" // Explicit per-owner reservation policy; do not infer it from scrollbar styling.
+  focusTarget?: string // Optional focusable descendant whose ring must clear this scrollport's client clip edge.
+  minimumFocusClearancePx?: number // Require measured paint room on all four edges; use 4px for 3px focus rings.
 }
 
 // Replace these examples with the app's important routes and unique overlays.
@@ -603,6 +605,40 @@ for (const route of routes) {
           }
           if (target.expectedGutter) {
             expect(before.scrollbarGutter, `${target.id}[${index}] gutter reservation policy`).toBe(target.expectedGutter)
+          }
+          if (target.focusTarget) {
+            const focusTarget = owner.locator(target.focusTarget).last()
+            await expect(focusTarget, `${target.id}[${index}] focus target`).toBeVisible()
+            await focusTarget.focus()
+            const focusGeometry = await owner.evaluate((ownerElement, selector) => {
+              const owner = ownerElement as HTMLElement
+              const targets = owner.querySelectorAll<HTMLElement>(selector)
+              const node = targets.item(targets.length - 1)
+              if (!node) throw new Error("Registered focus target is missing from its scroll owner")
+              const ownerRect = owner.getBoundingClientRect()
+              const nodeRect = node.getBoundingClientRect()
+              const style = getComputedStyle(node)
+              const left = ownerRect.left + owner.clientLeft
+              const top = ownerRect.top + owner.clientTop
+              const right = left + owner.clientWidth
+              const bottom = top + owner.clientHeight
+              return {
+                focused: node.matches(":focus-visible"),
+                painted: style.boxShadow !== "none" || style.outlineStyle !== "none",
+                left: nodeRect.left - left,
+                right: right - nodeRect.right,
+                top: nodeRect.top - top,
+                bottom: bottom - nodeRect.bottom,
+              }
+            }, target.focusTarget)
+            const clearance = target.minimumFocusClearancePx ?? 4
+            expect(focusGeometry.focused, `${target.id}[${index}] target must receive keyboard-visible focus`).toBe(true)
+            expect(focusGeometry.painted, `${target.id}[${index}] focus indicator must be painted`).toBe(true)
+            for (const [edge, value] of Object.entries(focusGeometry)) {
+              if (edge === "left" || edge === "right" || edge === "top" || edge === "bottom") {
+                expect(value, `${target.id}[${index}] focus paint clearance at ${edge}`).toBeGreaterThanOrEqual(clearance)
+              }
+            }
           }
           if (target.requireOverflow) expect(before.extent, `${target.id}[${index}] should contain overflow on ${target.axis}`).toBeGreaterThan(1)
           if (before.extent > 1) expect(before.overflow, `${target.id}[${index}] overflowing axis must be scrollable`).toMatch(/^(auto|scroll)$/)
