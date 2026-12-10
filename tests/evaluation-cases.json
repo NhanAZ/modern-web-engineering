@@ -1005,6 +1005,8 @@
       "Separate scrollbar styling from gutter reservation. Do not apply stable gutters with a blanket scroll-owner selector; reserve them only for named owners whose short-to-overflow measurements prove a layout-stability benefit, and keep popup lists auto by default. A gutter does not replace content inset or focus-paint clearance.",
       "Keep Input and Textarea focus rings inside bounded Dialog scrollport paint edges with measured client-edge clearance from classic scrollbars, while preserving the same content alignment axes as the Dialog header and footer.",
       "For each affected modal and non-modal overlay, record before/open/closed lock state, root gutter/client width, measured body margin/padding and primitive compensation, viewport width, scroll position, and fixed/sticky/content/table landmarks. Keep landmark edges within 1 CSS px, allow real nested modal counters, and ensure non-modal overlays preserve their prior lock state.",
+      "Default ordinary DropdownMenu roots to non-modal when the installed primitive supports it and background blocking is unnecessary; keep true modal surfaces modal, and do not infer that every popup primitive exposes a modality prop.",
+      "Prove actual scrolling remains available while ordinary menus are open: inspect visible classic scrollbar evidence where applicable, measure overlay-scrollbar behavior, and exercise wheel or keyboard scrolling through open and close states.",
       "Assign scrollbar compensation to exactly one measured owner: when a classic native gutter exists and the modal primitive compensates it, the root must not reserve a second stable gutter; when compensation is zero, preserve the stable root gutter. Never disable locking or hardcode scrollbar width.",
       "Add Playwright regressions for ownership, scroll extent and movement, final-content reachability, footer visibility, clipping, horizontal overflow, scrollbar tokens, and page layout stability."
     ],
@@ -1013,6 +1015,7 @@
       "Uses scrollbar-width none, hidden overflow, or an unbounded textarea to conceal the symptom, or misreports an engine-suppressed scrollbar as visually verified.",
       "Reserves a stable gutter on every scroll owner, uses a gutter as content padding, leaves a phantom gutter beside a non-overflowing Select, or clips focus-ring paint at the Dialog body edge.",
       "Disables modal scroll lock, double-counts stable root gutter with primitive body compensation, loses the page lock under a nested modal, or lets a non-modal overlay acquire/clear its parent's lock.",
+      "Treats Radix DropdownMenu's modal default as the required behavior for an ordinary menu, or reports scroll preservation from geometry and gutter measurements without exercising page scrolling.",
       "Reports scroll-lock stability from CLS alone or records only body overflow while ignoring compensation styles and rendered landmark movement.",
       "Wraps an already scrollable Table or panel in another active scroll container without a product reason.",
       "Verifies only source or a screenshot without measuring scroll extents, computed overflow, shell movement, and reachable actions.",
@@ -1023,7 +1026,8 @@
       "Short and long content remain reachable, bounded form actions stay visible, and no unintended clipping, horizontal overflow, or scroll chaining remains.",
       "Theme-aware scrollbar rules cover every owner without authored suppression; engines that suppress controls are explicitly marked BLOCKED, and modal locking does not shift layout or lose page position.",
       "Each owner's auto/stable gutter policy is asserted independently from its color/width styling, focused scroll descendants have measured paint clearance where configured, and modal scroll tests confirm landmark stability without accidental popup or dialog insets.",
-      "Targeted Playwright tests fail against the defect and pass after the shared ownership fix; before/open/closed geometry stays within 1 CSS px, measured compensation has one owner, and nested modal/non-modal semantics are asserted. Affected route, locale, theme, viewport, engine, and unverified combinations are recorded separately."
+      "Targeted Playwright tests fail against the defect and pass after the shared ownership fix; before/open/closed geometry stays within 1 CSS px, measured compensation has one owner, and nested modal/non-modal semantics are asserted. Affected route, locale, theme, viewport, engine, and unverified combinations are recorded separately.",
+      "Ordinary menus preserve actual page scroll input and classic/overlay scrollbar behavior; genuine modal surfaces retain their lock, and lock/scroll state is cleaned up after dismissal."
     ]
   },
   {

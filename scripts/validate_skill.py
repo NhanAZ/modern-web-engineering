@@ -260,6 +260,10 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
         "computed body overflow/margin/padding",
         "within 1 CSS px",
         "non-modal overlays neither acquire nor clear a parent lock",
+        "ordinary menus/popups non-modal",
+        "classic-scrollbar browser",
+        "overlay-scrollbar engines verify the real scroll range",
+        "Geometry assertions alone do not prove scrolling remained available",
     ):
         if required.lower() not in component.lower():
             errors.append(f"Component Quality Contract must enforce scroll-lock viewport stability: {required}")
