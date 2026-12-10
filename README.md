@@ -2,6 +2,8 @@
 
 A portable Agent Skill for designing, building, rebuilding, refining, and auditing production web frontends. It combines a concise workflow with on-demand references, reusable project templates, and explicit quality gates.
 
+This repository is the `modern-web-engineering` skill package. Its root contains `SKILL.md` and all supporting files.
+
 The skill is shadcn-first for new React interfaces. It directs agents to the current official shadcn skill, CLI, component docs, registries, and theme system without bundling a copy of upstream guidance. A verified Base UI/Nova/Neutral/Geist/Lucide starter preset is included for new Next.js projects. Existing projects keep their compatible base and architecture.
 
 ## Supported agents
@@ -19,7 +21,7 @@ See the current client guidance for [Codex](https://learn.chatgpt.com/docs/build
 
 ## Installation
 
-Copy this whole folder into the supported location for the target agent. Keep the nested `references/` and `assets/` folders beside `SKILL.md`. References are local files and are not fetched from web links automatically. Restart or reload the agent if it does not discover a new skill. Use the client's own import flow when it does not support project-folder discovery.
+Clone or download [the repository](https://github.com/NhanAZ/modern-web-engineering), then copy its root contents into the supported location for the target agent, such as `.agents/skills/modern-web-engineering/`. Keep `SKILL.md` beside `references/`, `assets/`, `agents/`, and `scripts/`. References are local files and are not fetched from web links automatically. Restart or reload the agent if it does not discover a new skill. Use the client's own import flow when it does not support project-folder discovery.
 
 This repository does not install external skills, packages, browser drivers, or plugins. Check the agent client's current installation guidance before using a different location or distribution method.
 

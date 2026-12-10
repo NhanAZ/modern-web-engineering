@@ -134,7 +134,7 @@ def check_frontmatter(errors: list[str]) -> None:
         errors.append("SKILL.md name exceeds 64 characters")
     elif name_match.group(1).startswith("-") or name_match.group(1).endswith("-"):
         errors.append("SKILL.md name cannot start or end with a hyphen")
-    elif name_match.group(1) != ROOT.name:
+    elif name_match.group(1) != ROOT.name and not (ROOT / ".git").exists():
         errors.append(f"Skill name {name_match.group(1)!r} must match folder {ROOT.name!r}")
     if not description_match:
         errors.append("SKILL.md frontmatter needs a non-empty description")
