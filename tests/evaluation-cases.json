@@ -997,12 +997,13 @@
   {
     "id": "manage-scroll-architecture-overflow",
     "title": "Assign scroll ownership and keep bounded actions reachable",
-    "prompt": "The Projects page has an unstyled native scrollbar and the task dialog grows until its footer is hidden when Description is resized. Audit the app's Dialogs, Sheets, tables, lists, menus, sidebars, and panels. Use the configured shadcn components and native scroll behavior where appropriate.",
+    "prompt": "The Projects page has an unstyled native scrollbar and the Create Task dialog becomes cramped when Description grows on a short viewport. Audit the app's Dialogs, Sheets, tables, lists, menus, sidebars, and panels. Use the configured shadcn components and native scroll behavior where appropriate.",
     "expected_behavior": [
       "Trace actual overflow owners, wrapper nesting, CSS sizing, flex/grid minimum sizes, textarea content sizing, and computed scrollbar tokens across active routes before changing styles.",
       "Define a single intended scroll owner per axis and remove redundant wrappers while preserving documented table or board scrolling.",
       "Use bounded Dialog/Sheet shells with an independently scrolling body and persistent header/footer when the flow needs persistent actions; preserve keyboard, wheel, touch, modal lock, and scroll restoration behavior.",
       "Keep textareas resizable, bound their growth to the design contract, and make remaining text reachable through their own scrolling region.",
+      "Test empty, short, multiline, long, and unbroken text at short viewports; assert an adaptive cap against available Body height, manual resizing, focused paint clearance from adjacent scrollbars, keyboard/wheel movement, and child-to-parent scroll handoff.",
       "Apply theme-aware scrollbar tokens to every declared native scroll owner; do not hide scrollbars or globally replace native scrolling with a custom engine.",
       "Probe authored and computed scrollbar behavior across classic and overlay/browser-suppressed engines, and report native rendering as BLOCKED when the runtime suppresses both thin and auto controls.",
       "Separate scrollbar styling from gutter reservation. Do not apply stable gutters with a blanket scroll-owner selector; reserve them only for named owners whose short-to-overflow measurements prove a layout-stability benefit, and keep popup lists auto by default. A gutter does not replace content inset or focus-paint clearance.",
@@ -1016,6 +1017,7 @@
     "failure_conditions": [
       "Changes scrollbar color only and leaves the dialog shell owning the content and hidden footer.",
       "Uses scrollbar-width none, hidden overflow, or an unbounded textarea to conceal the symptom, or misreports an engine-suppressed scrollbar as visually verified.",
+      "Lets a content-sized textarea consume most of a short DialogBody, clips its focus paint against a scrollbar, or claims nested scrolling works without checking which owner moves at control and parent boundaries.",
       "Reserves a stable gutter on every scroll owner, uses a gutter as content padding, leaves a phantom gutter beside a non-overflowing Select, or clips focus-ring paint at the Dialog body edge.",
       "Disables modal scroll lock, double-counts stable root gutter with primitive body compensation, loses the page lock under a nested modal, or lets a non-modal overlay acquire/clear its parent's lock.",
       "Treats Radix DropdownMenu's modal default as the required behavior for an ordinary menu, or reports scroll preservation from geometry and gutter measurements without exercising page scrolling.",
@@ -1027,6 +1029,7 @@
     "pass_criteria": [
       "Every affected scroll axis has a named production owner and intended overflow behavior, with intentional nested control scrolling documented.",
       "Short and long content remain reachable, bounded form actions stay visible, and no unintended clipping, horizontal overflow, or scroll chaining remains.",
+      "Short-viewport textareas stay within an evidenced viewport-aware cap, preserve empty/short and manually resized states, keep long or unbroken text reachable, and pass measured focus clearance plus child/parent wheel and keyboard scroll assertions.",
       "Theme-aware scrollbar rules cover every owner without authored suppression; engines that suppress controls are explicitly marked BLOCKED, and modal locking does not shift layout or lose page position.",
       "Each owner's auto/stable gutter policy is asserted independently from its color/width styling, focused scroll descendants have measured paint clearance where configured, and modal scroll tests confirm landmark stability without accidental popup or dialog insets.",
       "Targeted Playwright tests fail against the defect and pass after the shared ownership fix; before/open/closed geometry stays within 1 CSS px, measured compensation has one owner, and nested modal/non-modal semantics are asserted. Affected route, locale, theme, viewport, engine, and unverified combinations are recorded separately.",
