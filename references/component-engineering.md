@@ -9,4 +9,4 @@ Load only the relevant contract modules:
 - [Spatial integrity](spatial-integrity.md): alignment, insets, overlays, scroll ownership, overflow, clipping, painted bounds, or layout rhythm.
 - [Theme, locale, and validation](component-validation.md): theme/localization, brand/toast integrity, regression tests, screenshots, or production verification.
 
-Record a failing, passing, blocked, or inapplicable result using [quality-gates.md](quality-gates.md). A source diff or representative instance is not system-wide evidence.
+Record a failing, passing, blocked, or inapplicable result using [quality-gates.md](quality-gates.md). A source diff or representative instance is not system-wide evidence. For page-level visual review, use the screenshot capture/inspection loop in [browser-validation.md](browser-validation.md); this component contract does not duplicate it.

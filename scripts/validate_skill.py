@@ -318,6 +318,100 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
             errors.append(f"Component Quality Contract must enforce brand asset integrity: {required}")
 
 
+def check_screenshot_visual_review_contract(errors: list[str]) -> None:
+    browser_path = ROOT / "references" / "browser-validation.md"
+    gates_path = ROOT / "references" / "quality-gates.md"
+    browser = browser_path.read_text(encoding="utf-8").lower()
+    gates = gates_path.read_text(encoding="utf-8").lower()
+
+    def has_any(text: str, terms: tuple[str, ...]) -> bool:
+        return any(term in text for term in terms)
+
+    paragraphs = browser.split("\n\n")
+    full_page_routes = any(
+        has_any(paragraph, ("full-page", "full page", "entire-page"))
+        and has_any(paragraph, ("screenshot", "capture", "image"))
+        and has_any(paragraph, ("primary route", "critical route", "route/page type", "page type"))
+        for paragraph in paragraphs
+    )
+    if not full_page_routes:
+        errors.append("Browser validation must capture full-page images for primary route/page types")
+
+    viewport_paragraphs = [
+        paragraph for paragraph in paragraphs
+        if all(term in paragraph for term in ("mobile", "tablet", "laptop", "desktop"))
+    ]
+    if not viewport_paragraphs:
+        errors.append("Browser validation must cover representative mobile, tablet, laptop, and desktop widths")
+
+    boundary_coverage = any(
+        "breakpoint" in paragraph
+        and has_any(paragraph, ("above", "before", "either side", "both sides"))
+        and has_any(paragraph, ("below", "after", "either side", "both sides"))
+        for paragraph in paragraphs
+    )
+    if not boundary_coverage:
+        errors.append("Browser validation must inspect both sides of material responsive breakpoints")
+
+    supplemental_capture = any(
+        has_any(paragraph, ("section", "component", "viewport"))
+        and has_any(paragraph, ("downscal", "scale", "unreadable", "dense", "long page"))
+        and has_any(paragraph, ("capture", "screenshot", "image"))
+        for paragraph in paragraphs
+    )
+    if not supplemental_capture:
+        errors.append("Browser validation must add focused captures where full-page scaling hides detail")
+
+    direct_inspection = any(
+        has_any(paragraph, ("open and inspect", "open and review", "directly inspect", "actually inspect"))
+        and has_any(paragraph, ("image", "screenshot", "diff"))
+        for paragraph in paragraphs
+    )
+    if not direct_inspection:
+        errors.append("Browser validation must require actual inspection of captured images")
+    stable_capture = (
+        has_any(browser, ("settle", "stable", "finish", "complete"))
+        and has_any(browser, ("animations", "motion"))
+        and has_any(browser, ("transition itself", "transition under review", "reviewing that transition"))
+    )
+    if not stable_capture:
+        errors.append("Browser validation must capture settled UI states and distinguish intentional transition captures")
+    if not has_any(browser, ("asynchronous content", "async content", "dynamic content")):
+        errors.append("Browser validation must wait for asynchronous content before screenshot capture")
+
+    review_signals = (
+        ("wrap", "typography", "heading balance"),
+        ("inset", "alignment", "spacing"),
+        ("clipping", "overflow", "overlap"),
+        ("hierarchy", "rhythm", "surface"),
+    )
+    if not all(has_any(browser, alternatives) for alternatives in review_signals):
+        errors.append("Browser validation must identify wrapping, geometry, containment, and composition defects")
+
+    if not (has_any(browser, ("actionable findings", "actionable visual findings")) and "intentional design" in browser):
+        errors.append("Browser validation must record findings and distinguish intentional design decisions")
+
+    review_loop = (
+        ("capture", "screenshot"),
+        ("inspect", "review"),
+        ("diagnose", "root cause"),
+        ("fix", "repair"),
+        ("recapture", "capture again"),
+        ("review", "inspect"),
+        ("verify", "confirm"),
+    )
+    if not _contains_ordered_concepts(browser, review_loop):
+        errors.append("Browser validation must define the capture, inspection, diagnosis, repair, recapture, review, and verification loop")
+    if not ("after a fix" in browser and has_any(browser, ("recapture", "capture again")) and "again" in browser):
+        errors.append("Browser validation must require a reviewed post-fix recapture")
+    if not ("unreadable" in browser and has_any(browser, ("blocked", "not verified"))):
+        errors.append("Browser validation must keep unavailable or unreadable visual evidence out of PASS")
+
+    visual_gate = next((line for line in gates.splitlines() if "| browser visual and responsive |" in line), "")
+    if "browser-validation.md" not in visual_gate or not has_any(visual_gate, ("reviewed findings", "record findings", "recorded review")):
+        errors.append("The browser visual gate must route to screenshot review and require evidence-backed findings")
+
+
 def check_guidance_feedback_loop(errors: list[str]) -> None:
     gates = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8").lower()
     marker = "## guidance discrepancy feedback"
@@ -731,6 +825,7 @@ def main() -> int:
     check_required_files(errors)
     check_writing_style_routing(errors)
     check_systemic_regression_guidance(errors)
+    check_screenshot_visual_review_contract(errors)
     check_guidance_feedback_loop(errors)
     check_architecture_profiles(errors)
     check_orchestration_contract(errors)

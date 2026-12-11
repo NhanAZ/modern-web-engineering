@@ -57,6 +57,44 @@ class ValidatorContractTests(unittest.TestCase):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_screenshot_review_contract_rejects_capture_without_full_review(self) -> None:
+        browser = self.package / "references" / "browser-validation.md"
+        browser.write_text(
+            "# Browser Validation\n\nStart the app. Capture a screenshot and continue without opening it.\n",
+            encoding="utf-8",
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        for expected in (
+            "full-page images for primary route/page types",
+            "both sides of material responsive breakpoints",
+            "actual inspection of captured images",
+            "capture settled UI states",
+            "wait for asynchronous content",
+            "reviewed post-fix recapture",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, result.stdout)
+
+    def test_screenshot_review_contract_accepts_semantic_rewording(self) -> None:
+        browser = self.package / "references" / "browser-validation.md"
+        content = browser.read_text(encoding="utf-8")
+        content = content.replace("full-page screenshots", "entire-page image captures")
+        content = content.replace(
+            "immediately above and below breakpoints",
+            "on either side of material breakpoints",
+        )
+        content = content.replace("Open and inspect the actual images/diffs", "Actually inspect the captured images/diffs")
+        content = content.replace("recapture the same condition", "capture the same condition again")
+        content = content.replace(
+            "Wait for fonts, asynchronous content, layout, and relevant animations to settle",
+            "Wait for fonts, dynamic content, layout, and motion to finish",
+        )
+        content = content.replace("capture transition frames only when the transition itself is under review", "capture in-progress motion only when reviewing that transition")
+        browser.write_text(content, encoding="utf-8")
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_broken_local_reference_fails(self) -> None:
         readme = self.package / "README.md"
         readme.write_text(readme.read_text(encoding="utf-8") + "\n[Broken](references/missing.md)\n", encoding="utf-8")

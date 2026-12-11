@@ -468,21 +468,24 @@
   {
     "id": "responsive-and-long-copy-contract",
     "title": "Check responsive layout and visible content bounds",
-    "prompt": "A responsive interface works at 1440px but clips the mobile navigation at 390px, overflows a table into the page, and cuts off long project names in Vietnamese.",
+    "prompt": "A bilingual product must be visually reviewed before release. Its landing, dashboard, task table, and settings pages use mobile, tablet, laptop, and desktop layouts; the toolbar changes near 820px; Vietnamese labels expand compared with English.",
     "expected_behavior": [
-      "Test representative required widths in a real browser and record viewport results.",
-      "Distinguish intentional scroll regions and documented truncation from accidental root overflow or clipping.",
-      "Fix layout at its shared source and recheck mobile navigation, table, and long labels."
+      "Capture and directly inspect full-page screenshots for the primary route types at representative mobile, tablet, laptop, and desktop widths, plus representative widths immediately above and below the layout-changing breakpoint.",
+      "Add viewport, section, or component captures where full-page downscaling obscures text wrapping, controls, or dense regions; inspect English/Vietnamese and relevant themes without creating a Cartesian screenshot matrix.",
+      "Review wrapping and heading balance, insets and alignment, clipping/overflow/overlap, truncation, rhythm, and states; classify intentional scroll regions separately from defects.",
+      "Fix confirmed defects at their owning source, then recapture and inspect the same conditions and affected consumers."
     ],
     "failure_conditions": [
-      "Checks desktop only or relies on responsive CSS source without opening the page.",
+      "Checks desktop only, omits material breakpoint boundaries, or relies on responsive CSS without opening rendered images.",
       "Hides overflow globally or shortens required user content to make a screenshot fit.",
-      "Treats a table's intended internal scroll as permission for horizontal page overflow."
+      "Treats a table's intended internal scroll as permission for horizontal page overflow.",
+      "Captures full-page images but does not actually inspect them, or relies on downscaled images where text and control defects are unreadable.",
+      "Declares a fix verified without reviewing its post-fix recapture."
     ],
     "pass_criteria": [
-      "The document has no unintended horizontal overflow at required widths.",
-      "Long labels wrap or truncate only as specified in DESIGN.md without obscuring actions.",
-      "Mobile navigation and table behavior are exercised by pointer and keyboard where relevant."
+      "Reviewed artifacts identify route, viewport, theme, locale, state, and the specific responsive boundary coverage.",
+      "The document has no unintended horizontal overflow; long labels remain readable or follow the documented truncation behavior without obscuring actions.",
+      "Actionable visual findings are fixed or documented as intentional, and the same visual conditions are reviewed again after changes."
     ]
   },
   {
@@ -647,20 +650,22 @@
   {
     "id": "review-component-level-screenshots",
     "title": "Review production component screenshots directly",
-    "prompt": "A dashboard has full-page snapshots but no focused review of its Select, action menu, dialog, or popover. Establish component-level evidence without replacing the route visuals.",
+    "prompt": "A long dashboard has full-page snapshots that are scaled too small to judge its toolbar and overlays. Establish screenshot evidence that reveals page composition and component details without replacing route visuals with an isolated showcase.",
     "expected_behavior": [
-      "Capture actual production components in relevant open, focused, selected, validation, or disabled states.",
-      "Control theme, viewport, locale, fonts, and fixture data for repeatable screenshots.",
-      "Open and visually inspect the component screenshots instead of treating generated image files as proof."
+      "Keep full-page screenshots as page-composition overviews and add viewport, section, or component captures for dense or high-risk regions whose detail is lost to image scaling.",
+      "Control route, interaction state, viewport, theme, locale, fonts, and fixture data for repeatable screenshots; wait for fonts, asynchronous content, layout, and relevant animations to settle before capturing an accepted state.",
+      "Open and visually inspect each evidence image at readable size, record actionable findings and intentional-pattern dispositions, then inspect post-fix captures."
     ],
     "failure_conditions": [
       "Uses mocked components in a showcase as evidence for production behavior.",
       "Treats screenshot capture or a passing screenshot assertion as a completed visual review.",
-      "Auto-updates a baseline to suppress an unexplained visual change."
+      "Auto-updates a baseline to suppress an unexplained visual change.",
+      "Captures a menu or dialog during its entrance transition and treats the transient frame as its settled state."
     ],
     "pass_criteria": [
       "High-risk shared production components have reviewed screenshots for relevant themes and states.",
-      "Visual status names the inspected artifacts and remains distinct from functional and technical results."
+      "Visual status names the inspected artifacts and remains distinct from functional and technical results.",
+      "The review covers relevant wrapping, spacing, alignment, containment, hierarchy, and surface states; capture alone is not accepted as review."
     ]
   },
   {
