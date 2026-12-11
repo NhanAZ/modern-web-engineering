@@ -2,11 +2,19 @@
 
 import { createRequire } from "node:module";
 import path from "node:path";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const GROUP_FIELDS = ["page", "region", "role", "component", "variant", "size", "purpose", "composition", "colorIntent", "locale", "theme", "viewport", "motion", "state"];
 const GROUP_KEY_FIELDS = GROUP_FIELDS.filter((field) => field !== "page");
+const PARITY_FIELDS = ["role", "component", "variant", "size", "purpose", "colorIntent", "locale", "theme", "viewport", "motion", "state"];
+const PARITY_METRICS = [
+  "height", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "gap", "fontSize", "lineHeight", "borderRadius", "borderWidth",
+  "contentInsetStart", "iconCenterDeltaX", "iconCenterDeltaY", "textRangeCenterDeltaY", "glyphInkCenterDeltaY",
+  "color", "backgroundColor", "borderColor", "boxShadow", "outline", "display", "alignItems", "justifyContent", "transition", "animation",
+];
+export const INVENTORY_SELECTOR = "button, input, textarea, select, a[href], [role], [data-slot], svg, kbd";
+export const INTERACTION_SELECTOR = "button, input, textarea, select, a[href], [role=button], [role=link], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=tab]";
 const NUMERIC_THRESHOLDS = {
   height: 1,
   paddingTop: 1,
@@ -24,6 +32,8 @@ const NUMERIC_THRESHOLDS = {
   iconCenterDeltaX: 1,
   iconCenterDeltaY: 1,
   textCenterDeltaY: 1,
+  textRangeCenterDeltaY: 1,
+  glyphInkCenterDeltaY: 1,
 };
 const COLOR_FIELDS = ["color", "backgroundColor", "borderColor"];
 
@@ -59,6 +69,8 @@ function metricApplies(metric, sample) {
     if (metric === "textCenterDeltaY") return controlRoles.has(role) || styledLink || /avatar-fallback|badge/.test(component);
     return (["button", "menuitem", "menuitemcheckbox", "menuitemradio", "option", "tab"].includes(role) || styledLink) && sample.hasText;
   }
+  if (metric === "textRangeCenterDeltaY") return controlRoles.has(role) || role === "kbd" || styledLink || /avatar-fallback|badge/.test(component);
+  if (metric === "glyphInkCenterDeltaY") return role === "kbd" && component === "kbd" && !sample.isIconRecord;
   if (["fontSize", "lineHeight"].includes(metric)) return sample.hasText && !component.startsWith("svg:") && component !== "avatar" && !["td", "th", "tr", "table"].includes(role);
   if (["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "gap", "borderRadius", "borderWidth"].includes(metric)) {
     return controlRoles.has(role) || styledLink || Boolean(sample.attributes?.dataSlot) || ["menu", "listbox", "dialog", "grid"].includes(role);
@@ -101,7 +113,7 @@ function candidateFingerprint(candidate) {
 }
 
 /** Group only semantically comparable instances. The returned candidates are leads, never automatic defects. */
-export function analyzeInventory(records, { minimumGroupSize = 4 } = {}) {
+export function analyzeInventory(records, { minimumGroupSize = 4, contracts = [] } = {}) {
   const grouped = new Map();
   for (const record of records) {
     const key = groupKey(record);
@@ -159,6 +171,8 @@ export function analyzeInventory(records, { minimumGroupSize = 4 } = {}) {
     summaries.push(summary);
   }
 
+  const routeParityCandidates = findContextParityCandidates(records);
+  const normativeFindings = evaluateNormativeContracts(records, contracts);
   const uniqueGroups = [...new Map(candidates.map((candidate) => [candidateId(candidate), candidate])).values()];
   const deduplicatedByEvidence = new Map();
   for (const candidate of uniqueGroups) {
@@ -178,8 +192,84 @@ export function analyzeInventory(records, { minimumGroupSize = 4 } = {}) {
     groupCount: summaries.length,
     candidateCount: deduplicated.length,
     candidates: deduplicated,
+    routeParityCount: routeParityCandidates.length,
+    routeParityCandidates,
+    normativeFindings,
     groups: summaries.map(({ key, dimensions, count, metrics }) => ({ key, dimensions, count, metrics })),
   };
+}
+
+function findContextParityCandidates(records) {
+  const grouped = new Map();
+  for (const record of records) {
+    if (record.isIconRecord || !record.attributes?.dataSlot) continue;
+    const key = PARITY_FIELDS.map((field) => record[field] ?? "unspecified").join("\u001f");
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(record);
+  }
+
+  const results = [];
+  for (const [key, samples] of grouped) {
+    const contexts = new Map();
+    for (const sample of samples) {
+      const contextKey = `${sample.route ?? "unspecified"}\u001f${sample.region ?? "unspecified"}`;
+      if (!contexts.has(contextKey)) contexts.set(contextKey, []);
+      contexts.get(contextKey).push(sample);
+    }
+    if (contexts.size < 2) continue;
+
+    const dimensions = Object.fromEntries(PARITY_FIELDS.map((field) => [field, samples[0][field] ?? "unspecified"]));
+    for (const metric of PARITY_METRICS) {
+      const values = [...contexts.entries()].map(([contextKey, contextSamples]) => {
+        const candidates = contextSamples.map((sample) => sample.metrics?.[metric]).filter((value) => value != null);
+        if (!candidates.length) return null;
+        const value = typeof candidates[0] === "number" ? median(candidates) : frequencies(candidates)[0].value;
+        const [route, region] = contextKey.split("\u001f");
+        return { route, region, value, count: candidates.length };
+      }).filter(Boolean);
+      if (values.length < 2) continue;
+      const numeric = values.every(({ value }) => typeof value === "number");
+      const tolerance = NUMERIC_THRESHOLDS[metric] ?? 0;
+      const distinct = numeric
+        ? Math.max(...values.map(({ value }) => value)) - Math.min(...values.map(({ value }) => value)) > tolerance
+        : new Set(values.map(({ value }) => String(value))).size > 1;
+      if (!distinct) continue;
+      results.push({
+        groupKey: key,
+        dimensions,
+        metric,
+        contexts: values,
+        interpretation: "investigate: equivalent component states differ across routes or regions; confirm intentional composition variation",
+      });
+    }
+  }
+  return results.sort((a, b) => a.metric.localeCompare(b.metric) || a.dimensions.component.localeCompare(b.dimensions.component));
+}
+
+function evaluateNormativeContracts(records, contracts) {
+  return contracts.flatMap((contract) => {
+    if (!contract.id || !contract.metric || !contract.source || !contract.reason || ![contract.min, contract.max, contract.maxAbs].some(Number.isFinite)) {
+      throw new Error("Each design contract requires id, metric, source, reason, and at least one finite min, max, or maxAbs bound.");
+    }
+    const matches = records.filter((record) => Object.entries(contract.match ?? {}).every(([field, expected]) => record[field] === expected));
+    const measured = matches.map((record) => ({ record, value: record.metrics?.[contract.metric] })).filter(({ value }) => typeof value === "number" && Number.isFinite(value));
+    const minimumCount = contract.minimumCount ?? 1;
+    const violations = measured.filter(({ value }) =>
+      (Number.isFinite(contract.maxAbs) && Math.abs(value) > contract.maxAbs)
+      || (Number.isFinite(contract.min) && value < contract.min)
+      || (Number.isFinite(contract.max) && value > contract.max));
+    if (measured.length >= minimumCount && !violations.length) return [];
+    return [{
+      id: contract.id,
+      metric: contract.metric,
+      status: measured.length < minimumCount ? "not-observed" : "violation",
+      bounds: { min: contract.min, max: contract.max, maxAbs: contract.maxAbs },
+      source: contract.source,
+      reason: contract.reason,
+      measuredCount: measured.length,
+      violations: violations.map(({ record, value }) => ({ route: record.route, region: record.region, component: record.component, state: record.state, theme: record.theme, viewport: record.viewport, value })),
+    }];
+  });
 }
 
 function parseArgs(argv) {
@@ -205,6 +295,7 @@ function parseArgs(argv) {
     else if (name === "themes") options.themes = value.split(",").filter(Boolean);
     else if (name === "motion") options.motion = value.split(",").filter(Boolean);
     else if (name === "output") options.output = value;
+    else if (name === "contracts") options.contracts = value;
     else if (name === "max-interactions") options.maxInteractions = Number(value);
     else if (name === "max-overlays") options.maxOverlays = Number(value);
     else throw new Error(`Unknown option: --${name}`);
@@ -232,8 +323,8 @@ function reportMarkdown(result, metadata) {
     "# Design System Consistency Audit",
     "",
     `- Target: ${metadata.baseUrl}`,
-    `- Captured records: ${result.inventoryCount}; contextual groups: ${result.groupCount}; anomaly candidates: ${result.candidateCount}.`,
-    "- Candidate values are investigation leads, not automatic defects.",
+    `- Captured records: ${result.inventoryCount}; contextual groups: ${result.groupCount}; distribution candidates: ${result.candidateCount}; route/region parity candidates: ${result.routeParityCount}.`,
+    `- Normative findings: ${result.normativeFindings.length}; findings are review evidence, not automatic defect classifications.`,
     "",
     "## Candidates",
     "",
@@ -247,6 +338,18 @@ function reportMarkdown(result, metadata) {
     lines.push(`- **${candidate.metric}** — ${context}. ${repeatedContexts.length > 1 ? `Repeated contexts: ${repeatedContexts.join(", ")}. ` : ""}Distribution: ${distribution}. Candidate instances: ${samples}.`);
   }
   if (result.candidates.length > 30) lines.push(`- ${result.candidates.length - 30} additional candidate groups are available in the JSON report.`);
+  lines.push("", "## Cross-context parity candidates", "");
+  if (!result.routeParityCandidates.length) lines.push("No shared component style differences were observed across matching route/region contexts.");
+  for (const candidate of result.routeParityCandidates.slice(0, 30)) {
+    const contexts = candidate.contexts.map(({ route, region, value }) => `${route} [${region}] = ${value}`).join("; ");
+    lines.push(`- **${candidate.metric}** — ${candidate.dimensions.component} / ${candidate.dimensions.state} / ${candidate.dimensions.theme}: ${contexts}.`);
+  }
+  lines.push("", "## Normative findings", "");
+  if (!result.normativeFindings.length) lines.push("All observed contract measurements were within their declared bounds.");
+  for (const finding of result.normativeFindings.slice(0, 30)) {
+    const values = finding.violations.map(({ route, region, value }) => `${route} [${region}] = ${value}`).join("; ");
+    lines.push(`- **${finding.id} (${finding.status})** — ${finding.metric}; measured ${finding.measuredCount}; ${finding.reason}${values ? `. Instances: ${values}` : ""}. Source: ${finding.source}.`);
+  }
   lines.push("", "## Interpretation", "", "Confirm candidates against source intent, official component patterns, computed styles, interaction states, and reviewed screenshots. Record intentional exceptions and false positives. Fix only verified defects, then recapture and rerun affected groups.");
   return `${lines.join("\n")}\n`;
 }
@@ -265,10 +368,10 @@ async function waitForVisualSettle(page) {
 }
 
 async function collectPage(page, { route, page: pageFamily, viewport, theme, motion, state = "default", targetId }) {
-  return page.evaluate(({ route, pageFamily, viewport, theme, motion, state, targetId }) => {
+  return page.evaluate(({ route, pageFamily, viewport, theme, motion, state, targetId, inventorySelector }) => {
     const nodes = targetId
       ? [...document.querySelectorAll(`[data-mwe-audit-id="${targetId}"]`)]
-      : [...document.querySelectorAll("button, input, textarea, select, a[href], [role], [data-slot], svg")];
+      : [...document.querySelectorAll(inventorySelector)];
     const visible = (element) => {
       const rect = element.getBoundingClientRect();
       const style = getComputedStyle(element);
@@ -390,6 +493,26 @@ async function collectPage(page, { route, page: pageFamily, viewport, theme, mot
         textNode = walker.nextNode();
       }
       const labelRect = textNodes.length ? { left: Math.min(...textNodes.map((rect) => rect.left)), top: Math.min(...textNodes.map((rect) => rect.top)), right: Math.max(...textNodes.map((rect) => rect.right)), bottom: Math.max(...textNodes.map((rect) => rect.bottom)) } : null;
+      const glyphInkCenterDeltaY = (() => {
+        if (element.tagName.toLowerCase() !== "kbd" || element.dataset.slot !== "kbd" || !labelRect) return null;
+        const text = element.textContent?.trim();
+        if (!text || !["flex", "inline-flex"].includes(style.display) || style.alignItems !== "center") return null;
+        const context = document.createElement("canvas").getContext("2d");
+        if (!context) return null;
+        context.font = `${style.fontStyle} ${style.fontVariant} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const measured = context.measureText(text);
+        const values = [measured.fontBoundingBoxAscent, measured.fontBoundingBoxDescent, measured.actualBoundingBoxAscent, measured.actualBoundingBoxDescent, Number.parseFloat(style.lineHeight)];
+        if (!values.every(Number.isFinite)) return null;
+        const [fontAscent, fontDescent, inkAscent, inkDescent, lineHeight] = values;
+        const borderTop = Number.parseFloat(style.borderTopWidth) || 0;
+        const borderBottom = Number.parseFloat(style.borderBottomWidth) || 0;
+        const paddingTop = Number.parseFloat(style.paddingTop) || 0;
+        const paddingBottom = Number.parseFloat(style.paddingBottom) || 0;
+        const contentHeight = elementRect.height - borderTop - borderBottom - paddingTop - paddingBottom;
+        const lineTop = elementRect.top + borderTop + paddingTop + (contentHeight - lineHeight) / 2;
+        const baseline = lineTop + (lineHeight - fontAscent - fontDescent) / 2 + fontAscent;
+        return Math.round((baseline + (inkDescent - inkAscent) / 2 - (elementRect.top + elementRect.height / 2)) * 100) / 100;
+      })();
       const isOverlay = Boolean(host.closest("[role=menu], [role=listbox], [role=dialog], [role=tooltip], [role=grid]"));
       const itemRoles = isOverlay ? [...host.querySelectorAll("[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option]")].map((node) => node.getAttribute("role")) : [];
       const partCount = (selector) => host.querySelectorAll(selector).length;
@@ -429,6 +552,8 @@ async function collectPage(page, { route, page: pageFamily, viewport, theme, mot
           iconCenterDeltaX: iconRect ? toNumber(iconRect.left + iconRect.width / 2 - (rect.left + rect.width / 2)) : null,
           iconCenterDeltaY: iconRect ? toNumber(iconRect.top + iconRect.height / 2 - (rect.top + rect.height / 2)) : null,
           textCenterDeltaY: labelRect && !isSvg ? toNumber((labelRect.top + labelRect.bottom) / 2 - (rect.top + rect.height / 2)) : null,
+          textRangeCenterDeltaY: labelRect && !isSvg ? toNumber((labelRect.top + labelRect.bottom) / 2 - (rect.top + rect.height / 2)) : null,
+          glyphInkCenterDeltaY,
           color: normalizeColor(style.color), backgroundColor: normalizeColor(getComputedStyle(host).backgroundColor), borderColor: normalizeColor(getComputedStyle(host).borderTopColor),
           boxShadow: style.boxShadow, outline: `${style.outlineStyle} ${style.outlineWidth} ${style.outlineColor} / ${style.outlineOffset}`,
           display: getComputedStyle(host).display, alignItems: getComputedStyle(host).alignItems, justifyContent: getComputedStyle(host).justifyContent,
@@ -439,13 +564,13 @@ async function collectPage(page, { route, page: pageFamily, viewport, theme, mot
       };
     };
     return nodes.flatMap((element, index) => visible(element) ? [record(element, index)] : []);
-  }, { route, pageFamily, viewport, theme, motion, state, targetId });
+  }, { route, pageFamily, viewport, theme, motion, state, targetId, inventorySelector: INVENTORY_SELECTOR });
 }
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    process.stdout.write("Usage: node scripts/design-system-audit.mjs --base-url URL [--routes /,/settings/] [--viewports 390x844,1440x900] [--themes current,light,dark] [--motion normal,reduced] [--output report.json]\nRun from the target project so its @playwright/test dependency and browser are used. Candidate outliers require contextual human review.\n");
+    process.stdout.write("Usage: node scripts/design-system-audit.mjs --base-url URL [--routes /,/settings/] [--viewports 390x844,1440x900] [--themes current,light,dark] [--motion normal,reduced] [--contracts design-contracts.json] [--output report.json]\nRun from the target project so its @playwright/test dependency and browser are used. Distribution, cross-context, and normative findings require contextual human review.\n");
     return;
   }
   const projectRequire = createRequire(path.resolve(process.cwd(), "package.json"));
@@ -485,10 +610,9 @@ async function main() {
         }
         records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "default" }));
 
-        const samples = await page.evaluate((maxInteractions) => {
-          const selectors = "button, input, textarea, select, a[href], [role=button], [role=link], [role=menuitem], [role=option], [role=tab]";
+        const samples = await page.evaluate(({ maxInteractions, interactionSelector }) => {
           const visible = (element) => { const box = element.getBoundingClientRect(); const style = getComputedStyle(element); return box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden"; };
-          const elements = [...document.querySelectorAll(selectors)].filter(visible);
+          const elements = [...document.querySelectorAll(interactionSelector)].filter(visible);
           const seen = new Set();
           const sampleIds = [];
           for (let index = 0; index < elements.length; index += 1) {
@@ -501,7 +625,7 @@ async function main() {
             if (sampleIds.length < maxInteractions) sampleIds.push(id);
           }
           return sampleIds;
-        }, options.maxInteractions);
+        }, { maxInteractions: options.maxInteractions, interactionSelector: INTERACTION_SELECTOR });
 
         for (const id of samples) {
           const locator = page.locator(`[data-mwe-audit-id="${id}"]`);
@@ -640,13 +764,16 @@ async function main() {
     }
   } finally { await browser.close(); }
 
-  const analysis = analyzeInventory(records);
+  const contractPath = options.contracts ? path.resolve(process.cwd(), options.contracts) : null;
+  const contracts = contractPath ? JSON.parse(await readFile(contractPath, "utf8")) : [];
+  if (!Array.isArray(contracts)) throw new Error("The design contract file must contain a JSON array.");
+  const analysis = analyzeInventory(records, { contracts });
   const report = { metadata, issues, ...analysis };
   const output = path.resolve(process.cwd(), options.output);
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(report, null, 2)}\n`, "utf8");
   await writeFile(output.replace(/\.json$/i, ".md"), reportMarkdown(analysis, metadata), "utf8");
-  process.stdout.write(`Design inventory: ${analysis.inventoryCount} rendered samples, ${analysis.groupCount} contextual groups, ${analysis.candidateCount} outlier candidates, ${issues.length} browser errors.\nReport: ${output}\n`);
+  process.stdout.write(`Design inventory: ${analysis.inventoryCount} rendered samples, ${analysis.groupCount} contextual groups, ${analysis.candidateCount} outlier candidates, ${analysis.routeParityCount} route/region parity candidates, ${analysis.normativeFindings.length} normative findings, ${issues.length} browser errors.\nReport: ${output}\n`);
   for (const candidate of analysis.candidates.slice(0, 12)) process.stdout.write(`- ${candidate.metric}: ${candidate.outliers.length} candidate(s), ${candidate.dimensions.component} / ${candidate.dimensions.variant} / ${candidate.dimensions.size} / ${candidate.dimensions.theme} / ${candidate.dimensions.viewport}\n`);
 }
 

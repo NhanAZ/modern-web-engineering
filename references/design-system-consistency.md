@@ -1,6 +1,6 @@
 # Design System Consistency Audit
 
-Use for broad UI audits, repeated cross-route inconsistencies, or shared-system changes. Skip statistical collection for a small isolated edit; follow [Browser Validation](browser-validation.md) and the relevant [Component Quality Contract](component-engineering.md) modules instead.
+Use for shared-component, token, shell, repeated-state, broad acceptance, or reported cross-route work. For an isolated local change, use the relevant [Component Quality Contract](component-engineering.md) test and affected screenshots; do not run a whole-site inventory on every edit. Run this collector during implementation/acceptance when changed shared foundations have many consumers, and in CI only for broad shared-system changes or explicit project contracts. Ordinary CI uses focused regression tests.
 
 ## Collect and compare
 
@@ -8,13 +8,15 @@ Use for broad UI audits, repeated cross-route inconsistencies, or shared-system 
 2. Use the reusable Playwright collector from the skill repository when the target project already exposes `@playwright/test`:
 
    ```sh
-   node "/path/to/modern-web-engineering/scripts/design-system-audit.mjs" --base-url http://127.0.0.1:4173/ --routes /,/projects/,/settings/ --viewports 390x844,768x1024,1440x900 --themes light,dark --motion normal,reduced --output test-results/design-system-audit.json
+   node "/path/to/modern-web-engineering/scripts/design-system-audit.mjs" --base-url http://127.0.0.1:4173/ --routes /,/projects/,/settings/ --viewports 390x844,768x1024,1440x900 --themes light,dark --motion normal,reduced --contracts tests/design-contracts.json --output test-results/design-system-audit.json
    ```
 
-   Run it from the target project so it resolves that project's browser dependency. It records visible semantic/component roles, variants, sizes, token classes, computed styles, child geometry, state attributes, and sampled hover, focus, keyboard-highlight, and open-overlay states. Wait for fonts and active CSS transitions/animations to settle before sampling; verify that the requested theme reaches the document root. `--themes` sets the common root theme class/attribute for a style sweep; use project UI flows to verify actual preference switching and persistence. The Markdown report is concise; use JSON only to inspect a specific candidate. Extend route-specific interaction coverage with the project's existing Playwright tests for selection, forms, drag/drop, loading, empty, or error states that cannot be safely inferred from generic controls.
-3. Compare only equivalent peers. Group by region, semantic role, component family, variant, size, composition/purpose, locale, theme, viewport class, motion preference, and interaction state; retain page families and routes as candidate context. Cross-route comparison is useful only when those other fields match. Inspect frequencies and robust numeric deviations (median/MAD); compare colors only within the same semantic and theme context. Small groups are reported without statistical inference.
+   Run it from the target project so it resolves that project's browser dependency. Inventory covers native `<kbd>` elements and all ARIA roles, including radio and checkbox menu items; interaction sampling includes those menu-item roles. It records computed styles, component and child geometry, Range text bounds, and for supported shadcn Kbd components a Canvas `actualBoundingBox` glyph-ink estimate. Wait for fonts, hydration, and active transitions/animations to settle; verify the requested theme was applied. A direct theme sweep does not verify persistence. Extend with project Playwright tests for states the generic collector cannot safely trigger.
+3. Review three separate signals: statistical distributions, paired component styles across routes/regions, and optional numeric contracts derived from `DESIGN.md` or same-base upstream implementations. A contract entry uses `{ "id", "match", "metric", "maxAbs" | "min"/"max", "source", "reason" }`; it flags violations and unobserved samples but does not decide intent. Route/region parity candidates work with two contexts and bypass the statistical minimum, while retaining locale, theme, viewport, motion, variant, purpose, and state. Use exact matching contexts; do not compare unlike content or semantics as a single statistical cohort.
 
-The analyzer reports **candidates**, never defects or automatic quality-gate failures. Its thresholds are triage aids; sample size, DOM inference, dynamic content, browser/font differences, and semantic differences can create false positives or hide defects. A common value can also be wrong.
+Element rectangles are DOM geometry; Range rectangles are text-layout bounds; Canvas actual ink bounds are font-metric evidence, not a screenshot. Shadows, outlines, antialiasing, clipping, and perceived balance still require readable image inspection. Compare shared implementations with official same-base source and project design contracts so a uniformly wrong majority can be found; neither upstream nor frequency alone proves correctness.
+
+Every analyzer output is a **candidate or measurement finding**, never a defect or automatic quality-gate failure. Thresholds and contracts guide investigation; dynamic content, font/browser differences, route composition, and incomplete inventory can create false positives or misses. A common value can still be wrong, and no report replaces a screenshot or upstream/source review.
 
 ## Verify and close
 

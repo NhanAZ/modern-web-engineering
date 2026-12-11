@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeInventory } from "../scripts/design-system-audit.mjs";
+import { analyzeInventory, INTERACTION_SELECTOR, INVENTORY_SELECTOR } from "../scripts/design-system-audit.mjs";
 
 function makeRecord(index, overrides = {}) {
   return {
@@ -227,4 +227,87 @@ test("does not deduplicate distinct semantic color evidence across themes", () =
   ]);
   assert.equal(result.candidateCount, 2);
   assert.equal(new Set(result.candidates.map((candidate) => candidate.frequencies.find(({ count }) => count === 1)?.value)).size, 2);
+});
+
+test("collector selectors include keyboard semantics and every menu-item state role", () => {
+  assert.match(INVENTORY_SELECTOR, /(?:^|,\s*)kbd(?:,|$)/);
+  assert.match(INVENTORY_SELECTOR, /\[role\]/);
+  for (const role of ["menuitem", "menuitemcheckbox", "menuitemradio", "option"]) {
+    assert.ok(INTERACTION_SELECTOR.includes(`[role=${role}]`), `${role} must be sampled for interaction states`);
+  }
+});
+
+test("cross-context parity catches a two-route state mismatch across different regions", () => {
+  const common = {
+    page: "landing",
+    role: "menuitemradio",
+    component: "dropdown-menu-radio-item",
+    variant: "default",
+    size: "text-sm",
+    purpose: "overlay-item",
+    colorIntent: "bg-accent+text-accent-foreground",
+    locale: "en-US",
+    theme: "light",
+    viewport: "desktop",
+    motion: "normal",
+    state: "focus-visible+highlighted+selected",
+  };
+  const records = [
+    makeRecord(0, { ...common, route: "/", region: "overlay", attributes: { dataSlot: "dropdown-menu-radio-item" }, metrics: { outline: "solid 1px rgb(30 30 30)" } }),
+    makeRecord(1, { ...common, page: "dashboard", route: "/dashboard/", region: "overlay", attributes: { dataSlot: "dropdown-menu-radio-item" }, metrics: { outline: "none 0px rgba(0, 0, 0, 0)" } }),
+  ];
+  const result = analyzeInventory(records);
+  assert.equal(result.candidateCount, 0, "two routes are below the statistical outlier sample size");
+  const candidate = result.routeParityCandidates.find(({ metric }) => metric === "outline");
+  assert.ok(candidate, "paired component states must be compared independently of outlier statistics");
+  assert.equal(candidate.contexts.length, 2);
+  assert.match(candidate.interpretation, /confirm intentional/);
+});
+
+test("normative contracts detect a consistently wrong common-mode measurement", () => {
+  const records = Array.from({ length: 6 }, (_, index) => makeRecord(index, {
+    route: index % 2 ? "/dashboard/" : "/",
+    page: index % 2 ? "dashboard" : "landing",
+    region: index % 2 ? "workspace-toolbar" : "public-header",
+    role: "kbd",
+    component: "kbd",
+    metrics: { height: 20, textRangeCenterDeltaY: 0, glyphInkCenterDeltaY: 1.5 },
+  }));
+  const contract = {
+    id: "keyboard-glyph-ink-center",
+    match: { role: "kbd", component: "kbd" },
+    metric: "glyphInkCenterDeltaY",
+    maxAbs: 1,
+    minimumCount: 1,
+    source: "project design contract and current shadcn Kbd composition",
+    reason: "The glyph ink center stays within one CSS pixel of its key surface center.",
+  };
+  const result = analyzeInventory(records, { contracts: [contract] });
+  assert.equal(result.candidateCount, 0, "identical wrong values create no distribution outlier");
+  assert.ok(result.routeParityCount >= 0);
+  assert.equal(result.normativeFindings.length, 1);
+  assert.equal(result.normativeFindings[0].status, "violation");
+  assert.equal(result.normativeFindings[0].violations.length, 6);
+  assert.equal(result.normativeFindings[0].violations[0].value, 1.5);
+});
+
+test("normative checks keep DOM range geometry distinct from Canvas glyph ink metrics", () => {
+  const records = Array.from({ length: 4 }, (_, index) => makeRecord(index, {
+    role: "kbd",
+    component: "kbd",
+    metrics: { textRangeCenterDeltaY: 0, glyphInkCenterDeltaY: index < 3 ? 0.5 : -0.75 },
+  }));
+  const result = analyzeInventory(records, {
+    contracts: [{
+      id: "ink-center",
+      match: { component: "kbd" },
+      metric: "glyphInkCenterDeltaY",
+      maxAbs: 1,
+      source: "approved keyboard shortcut composition",
+      reason: "Canvas actual glyph bounds check optical centering separately from Range bounds.",
+    }],
+  });
+  assert.equal(result.normativeFindings.length, 0);
+  assert.ok(result.groups.some(({ metrics }) => metrics.textRangeCenterDeltaY?.median === 0));
+  assert.ok(result.groups.some(({ metrics }) => metrics.glyphInkCenterDeltaY?.median === 0.5));
 });
