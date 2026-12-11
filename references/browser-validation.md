@@ -10,4 +10,6 @@ Use browser automation for UI or interaction changes. Source review, build outpu
 6. Add or run deterministic Playwright regressions for measurable contracts. Keep baselines reviewed; never update them solely to clear a test. After fixes, rerun affected routes and all instances in the defect inventory.
 7. For deployment, confirm the live source revision and exercise changed production routes and interactions. If the revision or rendered result cannot be checked, deployment or visual status is BLOCKED.
 
+For a STATIC export, inspect the generated output with the target host's file-resolution behavior. Direct-load and refresh each required locale/base-path route and verify its assets; a development server or custom rewrite is not proof unless that rewrite also exists on the target host. `scripts/check_static_routes.py` can preflight directory-index output, but does not replace a browser run on a target-equivalent host. Then verify the deployed URLs when deployment is in scope.
+
 Record technical, functional, interaction, visual, responsive, accessibility, theme, and deployment evidence separately using [quality-gates.md](quality-gates.md). A screenshot proves neither behavior nor accessibility; a passing test suite proves neither the visual design nor that production serves the tested revision.

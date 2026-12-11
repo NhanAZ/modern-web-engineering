@@ -24,11 +24,13 @@
     "should_trigger": true,
     "expected_behavior": [
       "Select CREATE and default a new project to STATIC unless the inspected requirements call for a runtime.",
-      "Preserve the Vietnamese product language and implement the inquiry interaction."
+      "Preserve the Vietnamese product language and implement the inquiry interaction.",
+      "Validate direct static routes against target-host file-resolution behavior rather than assuming an export or development preview is sufficient."
     ],
     "failure_conditions": [
       "Does not activate because the user omitted the skill name or mode keywords.",
-      "Adds a backend without a demonstrated requirement or returns only advice."
+      "Adds a backend without a demonstrated requirement or returns only advice.",
+      "Uses an unconfigured local rewrite as proof of static-host route compatibility."
     ],
     "pass_criteria": [
       "The web task is recognized and executed without asking for already inferable choices.",
