@@ -222,3 +222,30 @@ This update reconciles the earlier audit with the current repositories. The eval
 - Current reference Markdown: **93,374 bytes**, compared with the historical 87,865 bytes (+6.3%). The set of references is larger overall; progressive disclosure is not proven to reduce actual context in an agent run.
 - A routed static-site reference set is a **36,683-byte estimate**, not an observed load trace. No actual reference-load count or valid before/after token benchmark was captured.
 - The Daymark defect prevention run demonstrates regression coverage and deployed UI behavior, but not causal improvement from the skill. Agent effectiveness, controlled A/B success, and token savings remain **NOT VERIFIED**. No skill instructions were changed based on an uncompleted evaluation.
+
+## Evidence-driven upstream alignment (2026-12-11)
+
+### Finding and research
+
+Before this change, the entrypoint directed agents to current specialist documentation and the quality contract required evidence for product completion. It did not define how to challenge a potentially stale skill rule, distinguish a project defect from a reusable guidance gap, or preserve authorization boundaries while proposing a correction.
+
+Current official documentation confirms that relevant capabilities change over time: the shadcn [Skill](https://ui.shadcn.com/docs/skills) describes project-aware configuration discovery and component discovery through docs, search, and MCP; its [CLI reference](https://ui.shadcn.com/docs/cli) currently documents `apply`, `migrate`, `search`, `view`, and other commands. The [shadcn changelog](https://ui.shadcn.com/docs/changelog) lists October 2026 Trace, Code Block, and AI Elements releases, as well as September `cn` package changes. The current [Next.js static export guide](https://nextjs.org/docs/app/guides/static-exports) describes build-time output and runtime feature limitations. These sources were checked on 2026-12-11; the Next.js guide does not pin its content to the version installed in a particular project, so agents must still verify project-version compatibility.
+
+The upstream additions are research examples, not adoption requirements. They support dynamic, task-relevant research and the need to assess compatibility and product fit instead of treating either the skill or a new release as automatically correct.
+
+### Change and expected benefit
+
+- Added a concise route from the entrypoint to the existing quality-gate workflow when reproducible evidence challenges guidance.
+- Integrated a feedback loop into `references/quality-gates.md`: verify versions and behavior, classify local versus reusable causes, inspect enforcement gaps, respect authorization, make the smallest justified change, and record evidence, risks, results, and limitations in the existing report/handoff.
+- Added evaluations for selective discovery of new official capabilities, correction of stale guidance only within verified scope, and separation of local regressions from skill gaps.
+- Strengthened the validator with ordered semantic checks instead of requiring one exact paragraph. Mutation tests verify that removing the feedback loop or any required evaluation fails, while a semantically reworded loop still passes.
+- Skill implementation commit: [`b65ccef`](https://github.com/NhanAZ/modern-web-engineering/commit/b65ccef527abf9471141cf9da1faf77034ce32a6).
+
+The expected benefit is a reversible, evidence-backed correction path that avoids both unquestioned inherited rules and unreviewed adoption of newer upstream features. Compatibility risk and scope creep are constrained by version checks, local-versus-general classification, minimal edits, user authorization, and affected evaluations.
+
+### Validation and limits
+
+- `python scripts/validate_skill.py`: **PASS**; 37 required files, 62 product/quality evaluations, 12 orchestration evaluations, and `SKILL.md` 37/500 lines.
+- `python -m unittest discover -s tests -p test_validate_skill.py`: **PASS**, 10 tests. This includes missing-loop and missing-evaluation mutations and an accepted semantic rewording mutation.
+- Official web research was completed for shadcn and Next.js sources above. No Daymark application files were changed, and no application build, browser run, or deployment was in scope.
+- The new evaluations are specifications enforced for presence/schema; they were not run against an agent harness. No controlled before/after task-success, token-consumption, or visual-quality measurement was made. Effectiveness and context savings remain **NOT VERIFIED**.
