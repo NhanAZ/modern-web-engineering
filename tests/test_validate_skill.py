@@ -18,6 +18,7 @@ COPY_PATHS = (
     "IMPROVEMENT-REPORT.md",
     "THIRD_PARTY_NOTICES.md",
     "LICENSE",
+    "evidence",
     ".github",
     "agents",
     "assets",
