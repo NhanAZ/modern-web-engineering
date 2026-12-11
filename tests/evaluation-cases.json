@@ -1086,9 +1086,9 @@
     "title": "Detect shared shadcn CSS and upstream parity drift",
     "prompt": "A Radix Nova app has visible Slider thumbs without tracks, invisible Switch tracks, and orientation-dependent components with inconsistent geometry. Audit the shadcn foundation before changing individual components.",
     "expected_behavior": [
-      "Inspect components.json, installed imports, dependency graph, Tailwind version, global stylesheet imports/layers, and the actual Radix attributes before diagnosing selectors.",
+      "Inspect components.json, installed imports, dependency graph, Tailwind version, global stylesheet imports/layers, the actual Radix attributes, and every semantic token alias required by the official components in use before diagnosing selectors.",
       "Use the official shadcn skill, CLI info/docs, and same-base registry source. Generate a clean reference with the official CLI if the working project needs a parity fixture; compare anatomy, state attributes, computed styles, geometry, and interaction behavior.",
-      "Separate the imported shadcn Tailwind variant mappings from the app's base layer. Confirm global border-border and outline-ring/50 defaults (or tested equivalents) compile and that generic borders/default outlines resolve to semantic tokens in real components across Light and Dark; restore missing foundations rather than patching each component.",
+      "Separate the imported shadcn Tailwind variant mappings from the app's base layer. Confirm global border-border and outline-ring/50 defaults (or tested equivalents) compile and that generic borders/default outlines resolve to semantic tokens in real components across Light and Dark. For an adopted Sidebar composition, verify all source-consumed primary, accent, border, and ring aliases map to the corresponding --sidebar-* variables and their utilities resolve in both themes; restore missing foundations rather than patching each component.",
       "Confirm whether official shadcn Tailwind mappings or an equivalent are present and compiled. Restore missing shared mappings and use official state/orientation aliases where appropriate, preserving documented project tokens and accessibility behavior.",
       "Keep the configured Radix base; do not switch metadata to Base UI or overwrite local component source without a compatible migration requirement.",
       "Exercise affected production components in a dev-only lab with Playwright assertions for visible anatomy, checked states, orientations, compositions, and directly reviewed screenshots in Light/Dark and responsive contexts."
@@ -1102,7 +1102,7 @@
     ],
     "pass_criteria": [
       "The root cause is supported by current working-tree and generated-CSS evidence, and the shared foundation resolves the actual primitive state/orientation attributes.",
-      "A real generic border utility on the mobile Sheet and default outline resolve to their semantic theme tokens in Light and Dark, and the regression fails when the base-layer mapping is removed.",
+      "Generic border and outline utilities resolve to their semantic tokens, and each Sidebar utility resolves to its matching Sidebar variable in Light and Dark on the rendered composition; mutation tests fail when either base-layer or composition-specific token aliases are removed.",
       "Local differences from same-base upstream are listed as intentional or corrected without losing needed product behavior.",
       "Regression tests fail when the shared mapping is removed and pass after the fix; computed style, geometry, and interaction evidence is recorded for affected instances.",
       "Direct visual review covers relevant component states and theme/viewport variants; unavailable contexts are marked BLOCKED."
@@ -1243,21 +1243,25 @@
   {
     "id": "reconcile-upstream-reuse-before-acceptance",
     "title": "Reconcile planned UI inventory and upstream reuse",
-    "prompt": "Review a completed settings and project workflow implementation. The task plan lists routes, shared controls, tables, and overlays; the repository contains an official same-base form component and a dashboard block that would add several unrelated dependencies.",
+    "prompt": "Review an existing localized SaaS app with a custom responsive application shell, a project table, a task table, and simulated authentication screens. Its audit rejected the official same-base dashboard-01 block because the complete block adds chart, row-reordering, validation, and table dependencies. The app already has shadcn Table primitives and compact pagination, but the desktop sidebar and mobile navigation Sheet are separate custom implementations. Compare dashboard-01, sidebar-01, and the simple login-01 block as separate candidates. Decide which parts to adopt, compose, or retain without changing product behavior.",
     "expected_behavior": [
       "Compare the in-scope plan with implemented routes, component families, states, and intentional omissions before acceptance.",
-      "Inspect the form candidate's official API and same-base compatibility, then decide whether it improves the actual composition without an out-of-scope migration.",
-      "Inspect the dashboard block and its dependencies, and retain a fitting product-specific composition when adopting the block would add unrelated features or libraries.",
-      "Record missed candidates, accepted custom code, unresolved items, evidence, and any required follow-up; in AUDIT mode, report findings without editing the application."
+      "Inspect same-base source and rendered desktop/mobile previews for dashboard-01, sidebar-01, and login-01; decompose the shell, grouped navigation, toolbar, table, pagination, form fields, sample data, and optional features before comparing individual parts.",
+      "Adapt the official SidebarProvider/Sidebar/SidebarInset composition to unify the desktop and mobile shell while preserving product routes, active states, locales, account controls, and the established visual system.",
+      "Compare the dashboard table with shadcn Table and Pagination compositions. Evaluate TanStack state management separately from drag-and-drop, charts, validation, and sample data; preserve tailored product tables only when their actual sorting, filtering, selection, paging, responsive, accessibility, and localization requirements justify them.",
+      "Evaluate login-01's Field/Card layout independently from its generic copy and fake links. Retain or adapt the existing authentication flows according to real validation, password visibility, confirmation, accessibility, localization, and visual requirements.",
+      "Record missed candidates, accepted partial adoption, retained custom work, unresolved items, source evidence, and follow-up; in AUDIT mode, report findings without editing the application."
     ],
     "failure_conditions": [
       "Declares completion from screenshots or a component checklist without reconciling the in-scope routes and states.",
-      "Adopts every official block by default, ignores dependencies/compatibility, or rewrites working UI solely to increase upstream reuse.",
+      "Treats dashboard-01, sidebar-01, or login-01 as indivisible; searches only one broad category; or rejects a fitting shell without evaluating its parts because unrelated dependencies exist.",
+      "Replaces product-specific table behavior without measuring feature, responsive, accessibility, localization, complexity, dependency, and maintenance trade-offs.",
       "Fails to investigate a material missed reuse candidate or marks an unverified comparison as PASS."
     ],
     "pass_criteria": [
       "The final inventory reconciles planned and actual scope, and each material adoption/retention decision has official source and compatibility evidence.",
-      "Useful upstream reuse is not missed, while irrelevant blocks, dependencies, or migrations are rejected with product-specific reasons.",
+      "At least one fitting high-level block composition is adopted or adapted independently, while dashboard, table/pagination, and authentication decisions remain separately supported by source, preview, feature, and cost evidence.",
+      "Unneeded chart/reorder/sample features are excluded, while the retained product table preserves required feature and localization coverage.",
       "The audit changes no application source; implementation changes remain within the requested mode and scope."
     ]
   },

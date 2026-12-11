@@ -295,6 +295,21 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     for required in ("shadcn/tailwind.css", "same-base", "shadcn info --json", "add --diff", "computed styles", "rendered states"):
         if required.lower() not in component.lower() and required.lower() not in (ROOT / "references" / "shadcn-ecosystem.md").read_text(encoding="utf-8").lower():
             errors.append(f"Upstream parity guidance is missing {required}")
+    sidebar_token_contract = ("full semantic token set", "--color-*", "--sidebar-*", "both themes", "real rendered composition")
+    if not all(term in component.lower() for term in sidebar_token_contract):
+        errors.append("Component foundation guidance must verify the full token set consumed by reused compositions")
+    reuse = (ROOT / "references" / "shadcn-ecosystem.md").read_text(encoding="utf-8").lower()
+    hierarchy = (("blocks",), ("compositions",), ("components",), ("primitives",), ("custom",))
+    if not _contains_ordered_concepts(reuse, hierarchy):
+        errors.append("Shadcn reuse guidance must prioritize blocks, compositions, components, primitives, then custom")
+    if not ("block" in reuse and "partial adoption" in reuse and "independently" in reuse):
+        errors.append("Shadcn reuse guidance must require evaluating block parts for partial adoption")
+    for required in ("rendered desktop/mobile previews", "dependency cost", "implementation complexity", "sample content"):
+        if required not in reuse:
+            errors.append(f"Shadcn block reuse guidance must compare {required}")
+    block_search_paragraphs = [paragraph for paragraph in reuse.split("\n\n") if "search official blocks" in paragraph]
+    if not any(all(term in paragraph for term in ("dashboard", "sidebar/application shell", "data table", "authentication")) for paragraph in block_search_paragraphs):
+        errors.append("Shadcn reuse guidance must search independently by relevant block area")
     for required in ("base layer", "border-border", "outline-ring/50", "both themes", "real components"):
         if required.lower() not in component.lower():
             errors.append(f"Tailwind v4 semantic border/outline defaults are missing {required}")
@@ -532,6 +547,27 @@ def check_evaluation_cases(errors: list[str]) -> None:
     missing_ids = REQUIRED_EVALUATION_IDS - seen_ids
     if missing_ids:
         errors.append(f"Evaluation suite is missing required regression cases: {', '.join(sorted(missing_ids))}")
+
+    reuse_case = next((case for case in cases if isinstance(case, dict) and case.get("id") == "reconcile-upstream-reuse-before-acceptance"), None)
+    if reuse_case:
+        prompt = str(reuse_case.get("prompt", "")).lower()
+        for candidate in ("dashboard-01", "sidebar-01", "login-01"):
+            if candidate not in prompt:
+                errors.append(f"Upstream reuse evaluation prompt must name candidate block {candidate}")
+        reuse_text = " ".join([
+            str(reuse_case.get("prompt", "")),
+            *[str(item) for field in ("expected_behavior", "failure_conditions", "pass_criteria") for item in reuse_case.get(field, [])],
+        ]).lower()
+        coverage = {
+            "dashboard block": (("dashboard-01", "dashboard block"),),
+            "sidebar block": (("sidebar-01", "sidebar block"),),
+            "authentication block": (("login-01", "login block", "authentication block"),),
+            "table and pagination": (("data table", "table"), ("pagination",)),
+            "responsive source comparison": (("responsive",), ("source",), ("preview",)),
+        }
+        for label, concept_groups in coverage.items():
+            if not all(any(term in reuse_text for term in alternatives) for alternatives in concept_groups):
+                errors.append(f"Upstream reuse evaluation must compare {label} candidates independently")
 
 
 def check_orchestration_cases(errors: list[str]) -> None:

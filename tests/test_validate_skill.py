@@ -118,6 +118,48 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("discover-upstream-candidates-before-substantive-ui", result.stdout)
 
+    def test_upstream_reuse_hierarchy_order_is_enforced(self) -> None:
+        reference = self.package / "references" / "shadcn-ecosystem.md"
+        content = reference.read_text(encoding="utf-8")
+        content = content.replace(
+            "Blocks → Compositions → Components → Primitives → Custom",
+            "Components → Blocks → Compositions → Primitives → Custom",
+        )
+        reference.write_text(content, encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("prioritize blocks, compositions, components, primitives, then custom", result.stdout)
+
+    def test_block_partial_adoption_contract_is_enforced(self) -> None:
+        reference = self.package / "references" / "shadcn-ecosystem.md"
+        content = reference.read_text(encoding="utf-8")
+        content = content.replace("Adopt or adapt fitting parts even when the full block does not fit; ", "")
+        content = content.replace("beneficial partial adoption", "a useful upstream candidate")
+        reference.write_text(content, encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("evaluating block parts for partial adoption", result.stdout)
+
+    def test_block_discovery_covers_product_areas_independently(self) -> None:
+        reference = self.package / "references" / "shadcn-ecosystem.md"
+        content = reference.read_text(encoding="utf-8")
+        changed = content.replace(", data table, and authentication)", ", and authentication)", 1)
+        self.assertNotEqual(content, changed, "the mutation must remove one independently searched product area")
+        reference.write_text(changed, encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("search independently by relevant block area", result.stdout)
+
+    def test_reuse_evaluation_covers_independent_block_candidates(self) -> None:
+        cases_path = self.package / "tests" / "evaluation-cases.json"
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+        case = next(case for case in cases if case["id"] == "reconcile-upstream-reuse-before-acceptance")
+        case["prompt"] = case["prompt"].replace("sidebar-01", "a sidebar pattern")
+        cases_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must name candidate block sidebar-01", result.stdout)
+
     def test_missing_shadcn_base_layer_token_contract_fails(self) -> None:
         foundation_path = self.package / "references" / "component-foundation.md"
         foundation = foundation_path.read_text(encoding="utf-8")
@@ -127,6 +169,16 @@ class ValidatorContractTests(unittest.TestCase):
         result = self.run_validator()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Tailwind v4 semantic border/outline defaults are missing", result.stdout)
+
+    def test_missing_composition_token_parity_contract_fails(self) -> None:
+        foundation_path = self.package / "references" / "component-foundation.md"
+        foundation = foundation_path.read_text(encoding="utf-8")
+        sentence = "- When reusing a shadcn composition, register the full semantic token set its source consumes. In Tailwind v4, map each required `--color-*` alias in `@theme inline` and define the matching role variables for both themes. For Sidebar, verify primary, accent, border, and ring utilities against their corresponding `--sidebar-*` variables on the real rendered composition; a generic border probe does not prove component-specific token parity.\n"
+        self.assertIn(sentence, foundation)
+        foundation_path.write_text(foundation.replace(sentence, ""), encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("full token set consumed by reused compositions", result.stdout)
 
     def test_missing_static_route_regression_contract_fails(self) -> None:
         for relative in ("scripts/check_static_routes.py", "tests/test_check_static_routes.py"):
