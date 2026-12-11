@@ -952,10 +952,12 @@
   {
     "id": "measure-content-inset-and-containment",
     "title": "Detect missing padding and spatial imbalance across bordered content",
-    "prompt": "A dashboard chart is nearly flush with the top edge of its bordered panel and has much more space below. A full-bleed mobile navigation Sheet also has an active link and preference controls flush with the panel edges. Inspect shared surfaces, lists, tables, forms, dialogs, menus, and popovers. Fix the owning compositions and verify all affected instances.",
+    "prompt": "A dashboard chart is nearly flush with the top edge of its bordered panel, a mobile Sheet has controls flush with its content edge, and the Edit Task Project Select extends beyond its Grid track into Assignee when a project name is long. Inspect shared surfaces, lists, tables, forms, dialogs, menus, and popovers. Fix the owning compositions and verify all affected instances.",
     "expected_behavior": [
       "Trace the DOM composition, box model, spacing tokens, computed and inherited padding, first/last children, and nested content before selecting a fix layer.",
       "Inventory rendered instances across routes, repeated rows, views, locales, themes, and responsive layouts; retain every component and interaction.",
+      "Stress constrained Grid/Flex groups with realistic long, unbroken, localized, and dynamic values across the layout-changing breakpoint; assert each control stays inside its allocated track and preserves its peer gap.",
+      "Preserve the full value in the option and accessible content when the one-line trigger requires truncation; do not shorten fixture data to make the geometry pass.",
       "Use shared tokens or variants where the same surface type needs consistent insets, while preserving documented edge-to-edge or scrollable compositions.",
       "Separate Sheet surface bounds from child-content bounds; measure the mobile navigation, preferences, and account against the shared Header–Body–Footer inset while one named body owns scrolling.",
       "Add a Playwright regression that measures actual container-to-content bounds and fails for missing or unintended asymmetric insets, clipping, and overflow.",
@@ -964,6 +966,7 @@
     "failure_conditions": [
       "Adds a one-off page offset, removes the border/component, or changes component type to hide the spacing defect.",
       "Checks only declared CSS padding or one representative screenshot instead of measured first/last rendered content across affected instances.",
+      "Checks only document overflow or default sample values and misses an intrinsic-size control that crosses its allocated track or sibling clearance.",
       "Forces one universal inset onto structurally different components without checking their adjacent headers, rows, cells, or scroll behavior.",
       "Treats an edge-attached Sheet shell or full-bleed scroll surface as permission for ordinary navigation and preference content to touch the panel edges.",
       "Treats scrollWidth as visual overflow without distinguishing documented scroll regions or intentional touch-target expansion.",
