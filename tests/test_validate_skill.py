@@ -1,0 +1,97 @@
+"""Structural and mutation tests for the Agent Skill package validator."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[1]
+COPY_PATHS = (
+    "SKILL.md",
+    "README.md",
+    "IMPROVEMENT-REPORT.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE",
+    ".github",
+    "agents",
+    "assets",
+    "references",
+    "scripts",
+    "tests",
+)
+
+
+class ValidatorContractTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp_directory = tempfile.TemporaryDirectory(prefix="skill-validator-")
+        self.package = Path(self.temp_directory.name) / "modern-web-engineering"
+        self.package.mkdir()
+        for relative in COPY_PATHS:
+            source = PACKAGE_ROOT / relative
+            destination = self.package / relative
+            if source.is_dir():
+                shutil.copytree(source, destination)
+            else:
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
+
+    def tearDown(self) -> None:
+        self.temp_directory.cleanup()
+
+    def run_validator(self) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(self.package / "scripts" / "validate_skill.py")],
+            cwd=self.package,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_valid_package_passes(self) -> None:
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_broken_local_reference_fails(self) -> None:
+        readme = self.package / "README.md"
+        readme.write_text(readme.read_text(encoding="utf-8") + "\n[Broken](references/missing.md)\n", encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Broken local link", result.stdout)
+
+    def test_invalid_evaluation_schema_fails(self) -> None:
+        cases_path = self.package / "tests" / "evaluation-cases.json"
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+        cases[0].pop("pass_criteria")
+        cases_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("pass_criteria", result.stdout)
+
+    def test_reworded_defect_sequence_preserves_semantic_order(self) -> None:
+        component = self.package / "references" / "component-engineering.md"
+        content = component.read_text(encoding="utf-8")
+        original = "Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression"
+        replacement = "Trace the underlying cause, locate every affected instance, repair the shared component foundation, confirm the fix, and prevent regressions"
+        self.assertIn(original, content)
+        component.write_text(content.replace(original, replacement), encoding="utf-8")
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_missing_required_case_fails(self) -> None:
+        cases_path = self.package / "tests" / "evaluation-cases.json"
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+        cases[:] = [case for case in cases if case["id"] != "alignment-geometry-one-pixel-contract"]
+        cases_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("alignment-geometry-one-pixel-contract", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -224,9 +224,15 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     )
     browser = (ROOT / "references" / "browser-validation.md").read_text(encoding="utf-8")
     gates = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8")
-    workflow = "Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression"
-    if workflow not in component:
-        errors.append("Component engineering must enforce the system-wide defect resolution sequence")
+    workflow_concepts = (
+        ("root cause", "underlying cause", "cause"),
+        ("affected instances", "all affected", "every affected", "all instances"),
+        ("shared foundation", "shared component", "shared source"),
+        ("verify", "validate", "confirm"),
+        ("regression", "recurrence"),
+    )
+    if not any(_contains_ordered_concepts(line.lower(), workflow_concepts) for line in component.splitlines()):
+        errors.append("Component engineering must define cause analysis, full-instance coverage, shared repair, verification, and regression prevention in order")
     for required in ('position="popper"', "alignItemWithTrigger={false}"):
         if required not in component:
             errors.append(f"Component Quality Contract must define detached Select positioning for {required}")
@@ -394,6 +400,8 @@ def check_validation_workflow(errors: list[str]) -> None:
         errors.append("Validation workflow must pin actions/checkout to a full commit SHA")
     if "run: python scripts/validate_skill.py" not in workflow:
         errors.append("Validation workflow must execute the package validator")
+    if "run: python -m unittest discover -s tests -p 'test_validate_skill.py'" not in workflow:
+        errors.append("Validation workflow must run validator structural and mutation tests")
     if re.search(r"^\s+run:.*\$\{\{", workflow, re.MULTILINE):
         errors.append("Validation workflow must not interpolate Actions expressions into shell commands")
 
@@ -606,6 +614,17 @@ def check_ui_regression_template(errors: list[str]) -> None:
     for required in ("scrollbarProbe", "authoredWidths", "engineSuppressesScrollbarWidth", "pseudoThumb", "scrollbarColor"):
         if required not in source:
             errors.append(f"UI regression template must validate cross-engine scrollbar rendering with {required}")
+
+
+def _contains_ordered_concepts(text: str, groups: tuple[tuple[str, ...], ...]) -> bool:
+    cursor = 0
+    for alternatives in groups:
+        matches = [text.find(term, cursor) for term in alternatives]
+        matches = [position for position in matches if position >= 0]
+        if not matches:
+            return False
+        cursor = min(matches) + 1
+    return True
 
 
 def main() -> int:

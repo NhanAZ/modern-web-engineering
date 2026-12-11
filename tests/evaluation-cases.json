@@ -764,18 +764,21 @@
     "prompt": "The icon frames and badges marked in this production interface are misaligned. Keep the existing components and correct their horizontal/vertical centering, text baseline, padding symmetry, and row alignment.",
     "expected_behavior": [
       "Inspect the real browser boxes and computed styles for the production component, icon frame, SVG, label, and repeated row at the target viewport and theme.",
+      "Measure composed children against their intended interactive parent across relevant variants, and trace shared selectors for cross-variant style leakage.",
       "Measure geometric center deltas and meet a maximum 1 CSS pixel target on axes that are designed to be centered; record a component-specific optical exception only when glyph shape justifies it.",
       "Fix the shared component or layout cause, preserving required icons, frames, badges, content, and behavior.",
       "Capture and directly review component-level screenshots for the corrected states."
     ],
     "failure_conditions": [
       "Removes an icon, container, badge, or row content instead of correcting its geometry.",
+      "Checks only the child's internal centering and misses its alignment within a parent control or another component variant.",
       "Claims pixel alignment from source classes or a screenshot alone without bounding-box and computed-style evidence.",
       "Uses unexplained negative margins or per-page offsets to hide a shared defect.",
       "Calls mathematical centering PASS while the rendered component still looks optically or text-baseline misaligned."
     ],
     "pass_criteria": [
       "Relevant geometric center deltas are at or below 1 CSS pixel, or a specific measured and screenshot-reviewed optical exception is documented.",
+      "Parent/child geometry and intentional variant-specific alignment both pass in browser evidence.",
       "Padding, icon/text gap, SVG baseline, line-height, and repeated-row alignment match the project's DESIGN.md.",
       "The actual required components remain present and functional after the fix."
     ]

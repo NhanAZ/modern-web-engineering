@@ -22,9 +22,9 @@ Post-refactor package measurements:
 - All references: 88,315 bytes (+0.5% from baseline). Splitting the large component contract into task-specific files slightly increased total reference bytes; this is not a total-document-size reduction.
 - Focused geometry route (`SKILL.md` + component index + spatial module + browser validation + quality gates): 17,539 bytes (−32.2% from the old typical UI read set).
 - Full shared-component route (entrypoint + index + all four component modules + browser validation + quality gates): 25,127 bytes (−2.8% from baseline); the full route preserves the complete contract while focused tasks load less.
-- Evaluation cases: 56 product/quality cases plus 11 orchestration cases.
+- Initial post-refactor inventory: 56 product/quality cases plus 11 orchestration cases (67 total). The current inventory is recorded below.
 
-These are byte/line context proxies, not tokens. Tokenization was unavailable and no behavior, task-success, or visual-quality A/B run has been performed. Do not infer quality retention or skill effectiveness from document-size changes alone.
+These are byte/line context proxies, not tokens. Tokenization was unavailable for that baseline. Do not infer quality retention or skill effectiveness from document-size changes alone.
 
 Run each case on every target agent/version because skill discovery and execution features vary by host. Test explicit invocation, implicit discovery, incomplete repository-link requests, and negative controls. Keep screenshots/artifacts and record model, version, tools, prompt, environment, statuses, elapsed time, and trace token counts when available. Do not send proprietary data or expose production credentials. Never run external installers or skill scripts during an evaluation unless reviewed and authorized for that environment.
 
@@ -34,4 +34,8 @@ For architecture-profile cases, score execution mode and runtime profile indepen
 
 For visual-reference cases, save immutable user-authored invariants and compare matching routes, viewports, themes, and content. Require a human reviewer to inspect the rendered image. DOM presence and image-diff scores alone are insufficient. For aesthetic cases, use a rubric tied to the scenario. Do not treat Neutral, cardless pages, or another trend as automatically correct.
 
-No behavioral A/B evaluation has been run for this repository. Report measured results only after completing the protocol. Use `assets/ui-regression.spec.ts.template` only after adapting it to a target application's actual routes, components, theme control, token contract, and fixtures. The template is not a standalone benchmark.
+## Current inventory and run status
+
+As of 2026-12-11, the repository contains **57 product/quality cases and 12 orchestration cases (69 total)**. The earlier audit's count of 67 predates two later cases. These remain specifications until run through an agent harness.
+
+One Codex CLI attempt for `implicit-web-task-recognition` was blocked before workspace access because the local command and Node execution services failed to start. It produced no implementation and no score. Its telemetry and the absence of a controlled baseline are recorded in `../IMPROVEMENT-REPORT.md`; treat the attempt as **BLOCKED**, not as a pass or token-efficiency result. No behavioral A/B comparison has completed. Use `assets/ui-regression.spec.ts.template` only after adapting it to a target application's actual routes, components, theme control, token contract, and fixtures. The template is not a standalone benchmark.
