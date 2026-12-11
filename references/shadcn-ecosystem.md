@@ -23,6 +23,16 @@ The optional shadcn skill is not a hard dependency. Do not install it or an MCP 
 
 When no CLI or MCP is available, the current component documentation remains authoritative. Never invent a component API or copy examples without checking their base and project aliases.
 
+## Scoped upstream discovery and reuse
+
+For substantive UI work, inventory only the in-scope routes, layouts/sections, shared component families, controls/forms, data displays/charts, important states, and project utilities. Inspect the running project and installed source before looking for replacements. In **AUDIT**, discover and compare without changing the application.
+
+Search relevant official component docs, examples, registry items, blocks, and chart patterns; inspect source with the official Skill/CLI when available. Do not crawl the catalog. For each decision that materially affects implementation, keep a compact record of the current pattern, official candidate and source URL/registry item, base/API and dependency compatibility, decision, and reason. Use **REUSE**, **ADOPT**, **COMPOSE**, **UPDATE**, **KEEP CUSTOM**, or **BUILD CUSTOM**. A custom pattern is valid when official pieces do not meet the product behavior or composition need; do not replace working product UI merely because a block exists.
+
+Scope discovery by mode: **CREATE** covers the requested product routes and sections; **REFINE** covers changed surfaces and shared dependencies; **REDESIGN** covers the affected presentation; **REBUILD** derives reusable behavior from the functional specification while creating a fresh presentation; **AUDIT** remains read-only and limited to the requested scope.
+
+Before accepting substantive UI work, reconcile the in-scope inventory with implementation: mark planned pieces implemented, intentionally omitted, or unresolved; check whether a relevant upstream candidate was missed and whether custom code or dependencies remain justified. Verify candidates against the configured base and project compatibility. Use `shadcn add <item> --dry-run` and `--diff` for comparison only; review every diff and preserve local behavior. Do not apply changes during AUDIT.
+
 ## Official default preset
 
 For a **new** project without supplied brand requirements or an existing design system, start with Base UI, Nova, Neutral base color, Neutral theme, Geist, Lucide, default radius, and subtle menu accent. The official builder generated the current preset in `assets/shadcn-default-preset.json`. The official CLI decoded the code and confirmed its values on 2026-12-10 with shadcn CLI 4.24.1. Base and template are explicit CLI options and are not encoded in the preset code. The Neutral preset does not override an approved product palette or user-provided brand.

@@ -20,7 +20,7 @@ Use this skill for a clear web task whether invoked explicitly or recognized fro
 ## References: load by task
 
 - [Execution modes](references/execution-modes.md): read when scope is ambiguous or to confirm mode boundaries. [Clean-slate rebuild](references/clean-slate-rebuild.md): **REBUILD only**.
-- [Preferred stack](references/preferred-stack.md): new projects, runtime/profile choices, dependencies, backend, or deployment. [shadcn ecosystem](references/shadcn-ecosystem.md): shadcn projects, component APIs, CLI, presets, or foundation changes.
+- [Preferred stack](references/preferred-stack.md): new projects, runtime/profile choices, dependencies, backend, or deployment. [shadcn ecosystem](references/shadcn-ecosystem.md): shadcn projects, upstream discovery and reuse, component APIs, CLI, presets, or foundation changes.
 - [Design direction](references/design-direction.md) and [design system](references/design-system.md): CREATE/REDESIGN/REBUILD or token/system changes. [Visual references](references/visual-references.md): only when the user supplies or approves a visual reference. [Anti-slop](references/anti-slop.md): visual design, creation, or audit.
 - [Component Quality Contract index](references/component-engineering.md): substantive UI/shared-component work. Load its linked [foundation](references/component-foundation.md), [anatomy and state](references/component-anatomy.md), [spatial integrity](references/spatial-integrity.md), or [theme, locale, and regression](references/component-validation.md) modules only for affected concerns.
 - [Browser validation](references/browser-validation.md) and [quality gates](references/quality-gates.md): all UI/behavior changes; deployment checks when deployment is requested.

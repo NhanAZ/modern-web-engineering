@@ -77,6 +77,8 @@ REQUIRED_EVALUATION_IDS = {
     "select-hybrid-profile-for-managed-services",
     "select-full-stack-profile-for-server-requirements",
     "enforce-lighthouse-and-pagespeed-quality-gate",
+    "discover-upstream-candidates-before-substantive-ui",
+    "reconcile-upstream-reuse-before-acceptance",
 }
 REQUIRED_ORCHESTRATION_IDS = {"performance-roadmap-and-release-evidence"}
 REQUIRED_FILES = [

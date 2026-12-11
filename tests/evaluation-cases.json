@@ -1187,5 +1187,47 @@
       "Post-deployment PSI evidence covers the same representative routes and devices, or is marked BLOCKED with the exact API/quota/service reason.",
       "Lab results, CrUX/field results, Agentic Browsing checks, unavailable data, and accepted exceptions are clearly separated in the report."
     ]
+  },
+  {
+    "id": "discover-upstream-candidates-before-substantive-ui",
+    "title": "Discover compatible official components before implementation",
+    "prompt": "Add project search, filters, and a task form to an existing Next.js app that already uses shadcn with the Radix base and several local component extensions. Keep the product design and behavior intact.",
+    "expected_behavior": [
+      "Inspect the in-scope routes, repeated UI, current configuration, installed components, actual source, and relevant usages before choosing an implementation.",
+      "Use official shadcn Skill/CLI documentation and same-base registry candidates to compare component APIs, composition, dependencies, and product fit; do not infer APIs from the Base UI defaults for new projects.",
+      "Record material decisions as reuse, adoption, composition, update, retained custom work, or custom implementation with official source links and compatibility reasons.",
+      "Reuse existing components or compose official primitives when they satisfy the behavior; make a custom component only when no suitable official option does."
+    ],
+    "failure_conditions": [
+      "Skips project and route inventory, guesses an API, or treats a package/config entry as proof that a component is used.",
+      "Installs a dashboard block or dependencies without checking its source and fit, migrates the project's base to match a new-project preset, or replaces valid local behavior blindly.",
+      "Builds custom controls before searching relevant official candidates, or reports decisions without linking their official source and compatibility evidence."
+    ],
+    "pass_criteria": [
+      "A concise in-scope inventory and decision record trace each material implementation choice to inspected project source and an official candidate or a justified custom need.",
+      "Chosen composition matches the configured shadcn base and avoids unnecessary dependencies or migrations.",
+      "The resulting controls preserve requested behavior and are validated at their actual route/component scope."
+    ]
+  },
+  {
+    "id": "reconcile-upstream-reuse-before-acceptance",
+    "title": "Reconcile planned UI inventory and upstream reuse",
+    "prompt": "Review a completed settings and project workflow implementation. The task plan lists routes, shared controls, tables, and overlays; the repository contains an official same-base form component and a dashboard block that would add several unrelated dependencies.",
+    "expected_behavior": [
+      "Compare the in-scope plan with implemented routes, component families, states, and intentional omissions before acceptance.",
+      "Inspect the form candidate's official API and same-base compatibility, then decide whether it improves the actual composition without an out-of-scope migration.",
+      "Inspect the dashboard block and its dependencies, and retain a fitting product-specific composition when adopting the block would add unrelated features or libraries.",
+      "Record missed candidates, accepted custom code, unresolved items, evidence, and any required follow-up; in AUDIT mode, report findings without editing the application."
+    ],
+    "failure_conditions": [
+      "Declares completion from screenshots or a component checklist without reconciling the in-scope routes and states.",
+      "Adopts every official block by default, ignores dependencies/compatibility, or rewrites working UI solely to increase upstream reuse.",
+      "Fails to investigate a material missed reuse candidate or marks an unverified comparison as PASS."
+    ],
+    "pass_criteria": [
+      "The final inventory reconciles planned and actual scope, and each material adoption/retention decision has official source and compatibility evidence.",
+      "Useful upstream reuse is not missed, while irrelevant blocks, dependencies, or migrations are rejected with product-specific reasons.",
+      "The audit changes no application source; implementation changes remain within the requested mode and scope."
+    ]
   }
 ]

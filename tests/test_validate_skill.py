@@ -109,6 +109,15 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("alignment-geometry-one-pixel-contract", result.stdout)
 
+    def test_missing_upstream_reuse_evaluation_fails(self) -> None:
+        cases_path = self.package / "tests" / "evaluation-cases.json"
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+        cases[:] = [case for case in cases if case["id"] != "discover-upstream-candidates-before-substantive-ui"]
+        cases_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("discover-upstream-candidates-before-substantive-ui", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
