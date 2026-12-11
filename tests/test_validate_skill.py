@@ -147,6 +147,26 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("alignment-geometry-one-pixel-contract", result.stdout)
 
+    def test_agent_readiness_gate_and_evaluation_are_enforced(self) -> None:
+        gates_path = self.package / "references" / "quality-gates.md"
+        gates = gates_path.read_text(encoding="utf-8")
+        readiness_line = next(line for line in gates.splitlines() if line.startswith("| Agent readiness |"))
+        gates_path.write_text(gates.replace(readiness_line + "\n", ""), encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("one Agent readiness gate", result.stdout)
+
+        shutil.copy2(PACKAGE_ROOT / "references" / "quality-gates.md", gates_path)
+        cases_path = self.package / "tests" / "evaluation-cases.json"
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+        cases_path.write_text(
+            json.dumps([case for case in cases if case["id"] != "verify-agent-readiness-with-valid-scope"], ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("verify-agent-readiness-with-valid-scope", result.stdout)
+
     def test_missing_upstream_reuse_evaluation_fails(self) -> None:
         cases_path = self.package / "tests" / "evaluation-cases.json"
         cases = json.loads(cases_path.read_text(encoding="utf-8"))

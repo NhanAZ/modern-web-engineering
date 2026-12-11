@@ -20,5 +20,6 @@ Use at most one specialist skill for the current phase. Check its source, curren
 | [Emil Kowalski Skills](https://github.com/emilkowalski/skills) | Motion and micro-interactions are a substantial part of the requested work. | Load only the relevant animation skill after layout and interaction states are established. |
 | [Impeccable](https://github.com/pbakaus/impeccable) | A late-stage polish pass or visual language critique is requested. | Review its CLI, hooks, downloads, and telemetry behavior first. Keep its changes within scope. |
 | [Vercel Web Design Guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) | A targeted web-interface quality review is requested or needed. | Use its current source only. Retain this package's browser evidence gates if unavailable. |
+| [Google Chrome modern web guidance](https://github.com/GoogleChrome/modern-web-guidance) | A task needs current platform guidance, a legacy-pattern scan, or a targeted browser/API recommendation. | Search or retrieve only relevant guides; do not install the full toolset by default or duplicate its reference knowledge here. |
 
 When two optional skills overlap, choose the one closest to the phase and skip the other. Never load the full set just because it is installed.

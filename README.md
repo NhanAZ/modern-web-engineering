@@ -1,6 +1,6 @@
 # Modern Web Engineering
 
-Shadcn-first Agent Skill for building, refining, redesigning, rebuilding, and auditing production web interfaces. It uses progressive disclosure: the agent reads `SKILL.md` first and loads focused references only when the task needs them.
+Shadcn-first Agent Skill for building, refining, redesigning, rebuilding, and auditing production web interfaces, including agent-oriented readiness. It uses progressive disclosure: the agent reads `SKILL.md` first and loads focused references only when the task needs them.
 
 ## Supported agents
 
@@ -29,7 +29,7 @@ Replace the frontend while preserving routes and authentication.
 Check this dialog on mobile and in both themes.
 ```
 
-The skill infers one execution mode and one architecture profile independently. Modes are **CREATE**, **REFINE**, **REDESIGN**, **REBUILD**, and **AUDIT**. Profiles are **STATIC** (new-project default), **HYBRID**, and **FULL-STACK**. See [`references/preferred-stack.md`](references/preferred-stack.md) when runtime or deployment choices matter.
+The skill infers one execution mode and one architecture profile independently. Modes are **CREATE**, **REFINE**, **REDESIGN**, **REBUILD**, and **AUDIT**. Profiles are **STATIC** (new-project default), **HYBRID**, and **FULL-STACK**. Public-site and agent-operated flows include task-specific agent-readiness evidence; this does not require agent APIs or protocols. See [`references/preferred-stack.md`](references/preferred-stack.md) when runtime or deployment choices matter.
 
 For new Next.js work, the verified official shadcn/Create preset is in [`assets/shadcn-default-preset.json`](assets/shadcn-default-preset.json); [the shadcn reference](references/shadcn-ecosystem.md) explains when to use it. Existing projects retain compatible foundations unless a change is needed and authorized.
 

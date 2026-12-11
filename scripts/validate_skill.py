@@ -80,6 +80,7 @@ REQUIRED_EVALUATION_IDS = {
     "enforce-lighthouse-and-pagespeed-quality-gate",
     "profile-runtime-interaction-performance",
     "discover-upstream-candidates-before-substantive-ui",
+    "verify-agent-readiness-with-valid-scope",
     "reconcile-upstream-reuse-before-acceptance",
     "discover-new-official-capabilities-selectively",
     "correct-guidance-only-with-verified-scope",
@@ -508,11 +509,14 @@ def check_performance_contract(errors: list[str]) -> None:
         "repeatable medians": ("3–5", "median"),
         "field percentile thresholds": ("75th percentile", "lcp", "inp", "cls"),
         "production-build route budgets": ("production", "representative route", "transfer budgets"),
-        "Agentic Browsing evidence": ("agentic browsing", "does not have a 0–100 category score"),
     }
     for label, concepts in performance_contracts.items():
         if not all(concept in performance for concept in concepts):
             errors.append(f"Performance reference is missing {label} requirements")
+    if "agentic browsing" not in performance or not any(
+        phrase in performance for phrase in ("does not have a 0–100 category score", "no weighted 0–100 category score")
+    ):
+        errors.append("Performance reference is missing Agentic Browsing evidence requirements")
 
     runtime_contracts = {
         "load and interaction performance distinction": ("page-load", "runtime", "feel smooth"),
@@ -592,6 +596,31 @@ def check_performance_contract(errors: list[str]) -> None:
     ):
         if required_url not in performance:
             errors.append(f"Performance guidance must link official current documentation: {required_url}")
+
+
+def check_agent_readiness_contract(errors: list[str]) -> None:
+    quality = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8").lower()
+    browser = (ROOT / "references" / "browser-validation.md").read_text(encoding="utf-8").lower()
+    modern_web = (ROOT / "references" / "external-skills.md").read_text(encoding="utf-8").lower()
+    cases = json.loads((ROOT / "tests" / "evaluation-cases.json").read_text(encoding="utf-8"))
+    by_id = {case["id"]: case for case in cases}
+    evaluation = json.dumps(by_id.get("verify-agent-readiness-with-valid-scope", {}), ensure_ascii=False).lower()
+
+    readiness_rows = [line for line in quality.splitlines() if line.startswith("| agent readiness |")]
+    if len(readiness_rows) != 1:
+        errors.append("Definition of Done must contain one Agent readiness gate")
+    elif not all(term in readiness_rows[0] for term in ("public", "browser", "not verified")):
+        errors.append("Agent readiness gate must scope public/browser checks and mismatched evidence")
+
+    required_browser_sections = ("## agent-oriented validation", "is-agentic.com", "webmcp", "accessibility tree")
+    if not all(term in browser for term in required_browser_sections):
+        errors.append("Browser validation must cover agent-oriented evidence, scan scope, and optional integrations")
+    if "github.com/googlechrome/modern-web-guidance" not in modern_web:
+        errors.append("External skills must route targeted platform research to Google Chrome modern web guidance")
+
+    for concept in ("is-agentic.com", "shared host", "representative task", "webmcp", "not verified"):
+        if concept not in evaluation:
+            errors.append(f"Agent readiness evaluation must exercise {concept}")
 
 
 def check_validation_workflow(errors: list[str]) -> None:
@@ -868,6 +897,7 @@ def main() -> int:
     check_architecture_profiles(errors)
     check_orchestration_contract(errors)
     check_performance_contract(errors)
+    check_agent_readiness_contract(errors)
     check_validation_workflow(errors)
     check_local_markdown_links(errors)
     check_evaluation_cases(errors)

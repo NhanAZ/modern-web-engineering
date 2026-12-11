@@ -1,6 +1,6 @@
 ---
 name: modern-web-engineering
-description: Build, refine, redesign, rebuild, or audit production web interfaces and applications. Use for frontend implementation, shared UI quality, or web deployment; preserve existing product behavior and verify changes with evidence.
+description: Build, refine, redesign, rebuild, or audit production web interfaces and applications. Use for frontend implementation, shared UI quality, agent readiness, or web deployment; preserve existing product behavior and verify changes with evidence.
 ---
 
 # Modern Web Engineering

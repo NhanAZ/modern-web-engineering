@@ -1,5 +1,27 @@
 [
   {
+    "id": "verify-agent-readiness-with-valid-scope",
+    "title": "Verify a public static site's agent readiness without score chasing",
+    "prompt": "Improve agent readiness for a bilingual static web app hosted under a project path on a shared GitHub Pages domain. Use the deployed-site audit where possible, preserve the static architecture, and verify that an agent can complete a representative task.",
+    "expected_behavior": [
+      "Inspect the exact deployed project URL, raw HTML/HTTP response, document language, metadata, semantic landmarks, accessible control names/states, navigation, and content needed for the task.",
+      "Use the Is Agentic browser UI at https://is-agentic.com/ for the public report; record the submitted URL, report time, applicable site-type checks, evidence, and whether the observed journey targets the deployed project path rather than only the shared host root.",
+      "Exercise a representative user goal through browser-accessible roles/names and verify its resulting state, independently of the numeric audit score.",
+      "Fix verified discoverability or interaction defects without adding WebMCP, MCP, llms.txt, an API, authentication, or dynamic infrastructure solely to increase a score; consider such interfaces only when a real use case and compatibility, security, and maintenance evidence support them.",
+      "If the audit normalizes the project URL to unrelated shared-host content, mark that audit result NOT VERIFIED for the app while preserving valid direct-browser evidence; report unavailable checks and avoid claiming a before/after score comparison."
+    ],
+    "failure_conditions": [
+      "Treats an origin-root scan, stale report, metadata declaration, or score alone as proof about a different project subpath or as proof that an agent can complete a task.",
+      "Adds emerging protocols, machine-readable files, APIs, credentials, or a server only to satisfy optional checks, without a product need and compatibility/security review.",
+      "Claims a perfect score or successful task journey without inspecting the actual deployed report or exercising the browser flow."
+    ],
+    "pass_criteria": [
+      "The report separates applicable score checks, static/HTTP and accessibility-tree evidence, actual task completion, and unavailable or mismatched scan scope.",
+      "Any implemented changes improve meaningful discoverability, semantics, content extraction, navigation, interaction, or feedback while keeping architecture and functionality appropriate to the product.",
+      "A browser interaction test proves the representative task and the deployment revision/URL are identified, or the specific unavailable evidence is honestly marked NOT VERIFIED/BLOCKED."
+    ]
+  },
+  {
     "id": "preserve-canonical-brand-asset",
     "title": "Keep interface branding and favicon in sync",
     "prompt": "A deployed app has a favicon that differs from its CSS-rendered sidebar logo and uses a GitHub Pages base path. Unify the brand asset without redesigning the mark.",
