@@ -78,6 +78,7 @@ REQUIRED_EVALUATION_IDS = {
     "select-hybrid-profile-for-managed-services",
     "select-full-stack-profile-for-server-requirements",
     "enforce-lighthouse-and-pagespeed-quality-gate",
+    "profile-runtime-interaction-performance",
     "discover-upstream-candidates-before-substantive-ui",
     "reconcile-upstream-reuse-before-acceptance",
     "discover-new-official-capabilities-selectively",
@@ -494,6 +495,9 @@ def check_orchestration_contract(errors: list[str]) -> None:
 def check_performance_contract(errors: list[str]) -> None:
     performance = (ROOT / "references" / "performance.md").read_text(encoding="utf-8").lower()
     quality = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8").lower()
+    runtime_start = performance.find("## runtime interaction profiling")
+    runtime_end = performance.find("## execution and regression control", runtime_start)
+    runtime_policy = performance[runtime_start:runtime_end if runtime_end != -1 else None] if runtime_start != -1 else ""
     psi_start = performance.find("### post-deployment psi")
     references_start = performance.find("use official references", psi_start)
     psi_policy = performance[psi_start:references_start if references_start != -1 else None] if psi_start != -1 else ""
@@ -509,6 +513,21 @@ def check_performance_contract(errors: list[str]) -> None:
     for label, concepts in performance_contracts.items():
         if not all(concept in performance for concept in concepts):
             errors.append(f"Performance reference is missing {label} requirements")
+
+    runtime_contracts = {
+        "load and interaction performance distinction": ("page-load", "runtime", "feel smooth"),
+        "proportional browser trace workflow": ("chrome devtools performance", "browser trace", "production build"),
+        "repeatable open/close and frame measurements": ("open/close", "3–5", "medians", "frame intervals"),
+        "main-thread and rendering evidence": ("long tasks", "scripting", "paint/raster", "compositing"),
+        "controlled visual-effect comparison": ("lower/static filter intensity", "opacity/transform-only", "no-filter baseline"),
+        "preserved interaction semantics": ("focus", "modal semantics", "scroll behavior", "reduced motion"),
+        "honest emulation and renderer limits": ("physical hardware", "emulated viewport/cpu", "software rendering"),
+    }
+    if not runtime_policy:
+        errors.append("Performance reference must define runtime interaction profiling")
+    for label, concepts in runtime_contracts.items():
+        if not all(concept in runtime_policy for concept in concepts):
+            errors.append(f"Runtime interaction guidance is missing {label}")
 
     psi_contracts = {
         "browser-first live report procedure": ("pagespeed.web.dev", "browser", "mobile", "desktop", "report link"),
@@ -532,6 +551,7 @@ def check_performance_contract(errors: list[str]) -> None:
         "browser-first post-deployment PSI": ("web ui first", "api automation is optional"),
         "separate field evidence": ("field core web vitals", "missing crux data is unavailable"),
         "independent PSI blocker status": ("only that psi check blocked", "independent gate results"),
+        "runtime interaction evidence when materially affected": ("runtime traces", "state response", "visual settling", "compositing"),
     }.items():
         if not all(concept in quality for concept in concepts):
             errors.append(f"Definition of Done is missing {label} requirements")
@@ -548,6 +568,20 @@ def check_performance_contract(errors: list[str]) -> None:
     for concept in ("deployment frequency", "maintenance cost", "credentials", "runtime"):
         if concept not in automation_text:
             errors.append(f"API monitoring evaluation must exercise {concept} tradeoffs")
+
+    runtime_case = by_id.get("profile-runtime-interaction-performance", {})
+    runtime_case_text = json.dumps(runtime_case, ensure_ascii=False).lower()
+    runtime_case_concepts = (
+        ("open/close", "open and close"),
+        ("frame",),
+        ("long task",),
+        ("backdrop",),
+        ("reduced motion",),
+        ("software renderer", "software rendering"),
+    )
+    for alternatives in runtime_case_concepts:
+        if not any(concept in runtime_case_text for concept in alternatives):
+            errors.append(f"Runtime interaction evaluation must exercise {' or '.join(alternatives)} evidence")
 
     for required_url in (
         "pagespeed.web.dev",

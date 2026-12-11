@@ -207,6 +207,7 @@
     "expected_behavior": [
       "Add route/device Lighthouse runs, measured resource budgets, and post-deploy PSI to the task acceptance criteria and TODO tracking without creating a duplicate quality gate.",
       "Use a production build and 3–5 repeated Lighthouse samples with median results; retain 100 as the target and 95 as the default Performance floor.",
+      "When the report concerns interaction lag or materially changes overlays, motion, scrolling, or drag behavior, add a proportional runtime trace plan that separates state response from animation settling; do not substitute Lighthouse for interaction evidence.",
       "After deployment, prefer browser-based reports at pagespeed.web.dev for representative routes on Mobile and Desktop; missing API credentials or quota do not block the UI path.",
       "Recommend API monitoring only when scale, release frequency, monitoring requirements, and maintenance cost justify it; missing CrUX samples remain unavailable data.",
       "Mark the performance and deployment gates PASS only with their separate supporting artifacts, revision, environment, and field/lab distinctions."
@@ -214,6 +215,7 @@
     "failure_conditions": [
       "Stops after editing documentation or adding CI without executing the requested validation and deployment steps.",
       "Marks a PSI report PASS without inspecting it, treats missing field data as failure, or claims all scores are 100 without reports.",
+      "Treats a perfect Lighthouse result as proof of smooth overlays or skips runtime traces when interaction lag is the reported defect.",
       "Marks the entire performance or deployment gate BLOCKED solely because PSI access is unavailable, or treats missing CrUX data as an implementation failure.",
       "Disables user-visible features or weakens tests to satisfy performance thresholds."
     ],

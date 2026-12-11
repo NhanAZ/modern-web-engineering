@@ -1228,6 +1228,30 @@
     ]
   },
   {
+    "id": "profile-runtime-interaction-performance",
+    "title": "Profile runtime interactions without sacrificing visual quality",
+    "prompt": "Opening and closing the Command Palette and Create Task dialog feels laggy. The app uses a full-screen blurred backdrop that contributes to its visual identity. Investigate the actual production-build interactions, compare the current effect with reasonable lower/static blur and no-filter variants, and improve responsiveness without changing modal behavior or discarding useful visual depth by default.",
+    "expected_behavior": [
+      "Distinguish page-load Lighthouse/PSI results from runtime interaction performance; use Chrome DevTools Performance, CDP, or an equivalent browser trace on the production build.",
+      "Measure open and close response to state separately from visual-settle time under matched route, browser, viewport, theme, content, CPU/device, and cold or warm module conditions; use 3–5 samples and medians.",
+      "Inspect frame intervals and missed frames, long tasks, scripting, style/layout, paint/raster, and compositing; test plausible non-filter causes such as React render scope, mounting, focus restoration, and scroll locking.",
+      "Compare current, lower-intensity or static blur, opacity/transform-only, and no-filter variants under equivalent conditions; review screenshots and retain backdrop blur when measured responsiveness is acceptable and the visual benefit remains valuable.",
+      "Preserve modal semantics, focus management, scroll locking, reduced-motion behavior, and the established product design while fixing only demonstrated bottlenecks.",
+      "Label emulated or CPU-throttled headless results and software rendering accurately; do not present them as physical-device or real-user evidence."
+    ],
+    "failure_conditions": [
+      "Blames backdrop blur solely from an upstream issue or removes it without controlled profiling and a visual comparison.",
+      "Treats Lighthouse, PSI, screenshots, CrUX, and runtime traces as interchangeable evidence, or reports smoothness without exercising the real interaction.",
+      "Compares effects using different builds, viewports, themes, content, module warmness, or device conditions without explaining the confounder.",
+      "Breaks focus restoration, modal semantics, scroll behavior, reduced motion, or useful visual separation to improve a benchmark."
+    ],
+    "pass_criteria": [
+      "The report contains reproducible 3–5-run medians, actual trace artifacts, state-response and visual-settle measurements, and relevant frame/main-thread/rendering evidence.",
+      "The selected visual treatment is supported by same-condition measurements and inspected screenshots; unresolved variability and renderer/device limitations are explicit.",
+      "Functional and accessibility behavior remains covered, and no claim of real-user or physical-hardware performance exceeds the evidence."
+    ]
+  },
+  {
     "id": "discover-upstream-candidates-before-substantive-ui",
     "title": "Discover compatible official components before implementation",
     "prompt": "Add project search, filters, and a task form to an existing Next.js app that already uses shadcn with the Radix base and several local component extensions. Keep the product design and behavior intact.",

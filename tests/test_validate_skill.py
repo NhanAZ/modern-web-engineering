@@ -271,6 +271,27 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("browser-first live report procedure", result.stdout)
 
+    def test_runtime_interaction_contract_cannot_be_removed(self) -> None:
+        performance_path = self.package / "references" / "performance.md"
+        performance = performance_path.read_text(encoding="utf-8")
+        start = performance.index("## Runtime interaction profiling")
+        end = performance.index("## Execution and regression control", start)
+        performance_path.write_text(performance[:start] + performance[end:], encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Performance reference must define runtime interaction profiling", result.stdout)
+
+    def test_runtime_interaction_evaluation_cannot_be_removed(self) -> None:
+        cases_path = self.package / "tests" / "evaluation-cases.json"
+        cases = json.loads(cases_path.read_text(encoding="utf-8"))
+        cases_path.write_text(
+            json.dumps([case for case in cases if case["id"] != "profile-runtime-interaction-performance"], ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("profile-runtime-interaction-performance", result.stdout)
+
     def test_psi_contract_rejects_default_api_automation_without_need_basis(self) -> None:
         performance_path = self.package / "references" / "performance.md"
         performance = performance_path.read_text(encoding="utf-8")
