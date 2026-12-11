@@ -118,6 +118,18 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("discover-upstream-candidates-before-substantive-ui", result.stdout)
 
+    def test_missing_static_route_regression_contract_fails(self) -> None:
+        for relative in ("scripts/check_static_routes.py", "tests/test_check_static_routes.py"):
+            with self.subTest(relative=relative):
+                (self.package / relative).unlink()
+                result = self.run_validator()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Required file is missing: {relative}", result.stdout)
+                source = PACKAGE_ROOT / relative
+                destination = self.package / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
+
     def test_missing_skill_evolution_evaluations_fail(self) -> None:
         required_ids = (
             "discover-new-official-capabilities-selectively",

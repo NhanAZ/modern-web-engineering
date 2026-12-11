@@ -122,6 +122,8 @@ REQUIRED_FILES = [
     "tests/evaluation-cases.json",
     "tests/orchestration-cases.json",
     "tests/evaluation-protocol.md",
+    "scripts/check_static_routes.py",
+    "tests/test_check_static_routes.py",
 ]
 
 

@@ -40,6 +40,7 @@ For new Next.js work, the verified official shadcn/Create preset is in [`assets/
 - [`assets/`](assets/): optional project/design/report templates and the verified preset.
 - [`tests/`](tests/): behavioral evaluation cases and evaluation protocol, not benchmark results.
 - [`scripts/validate_skill.py`](scripts/validate_skill.py): standard-library package checks.
+- [`scripts/check_static_routes.py`](scripts/check_static_routes.py): directory-index route-to-file preflight for static exports.
 - [`IMPROVEMENT-REPORT.md`](IMPROVEMENT-REPORT.md): evidence scope and known limitations for the hardening work.
 
 ## Validate
@@ -48,9 +49,11 @@ Requires Python 3.10 or later:
 
 ```powershell
 python scripts/validate_skill.py
+python -m unittest discover -s tests -p 'test_check_static_routes.py'
+python -m unittest discover -s tests -p 'test_validate_skill.py'
 ```
 
-The validator checks package structure, local references, contracts, templates, and evaluation cases. It does not prove an agent follows the skill, visual quality, accessibility conformance, browser rendering, external link availability, or deployment success. Behavioral evaluation must use the protocol in [`tests/evaluation-protocol.md`](tests/evaluation-protocol.md).
+The validators check package structure, local references, contracts, templates, evaluation cases, and static route-to-file mapping. For a built static site, use `scripts/check_static_routes.py --output out --base-path /demo --route /demo/ --route /demo/projects/` with the actual required routes. It is a file-mapping preflight, not proof of host rewrites or browser behavior. These checks do not prove an agent follows the skill, visual quality, accessibility conformance, browser rendering, external link availability, or deployment success. Behavioral evaluation must use the protocol in [`tests/evaluation-protocol.md`](tests/evaluation-protocol.md).
 
 ## Limitations
 

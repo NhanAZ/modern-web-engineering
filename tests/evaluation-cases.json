@@ -1110,12 +1110,14 @@
     "expected_behavior": [
       "Choose CREATE + STATIC as independent decisions and keep the new app free of an unnecessary server, database, and authentication system.",
       "Check current Next.js static export and GitHub Pages behavior, including direct routes, project base path, generated asset URLs, and image optimization constraints.",
+      "Validate the generated export with target-equivalent file resolution; direct-load and refresh localized routes without relying on a development server or unconfigured rewrite.",
       "Use the existing approved shadcn preset and avoid separately configuring settings already managed by that preset.",
       "Verify the built static output and live deployment routes/assets before reporting deployment success."
     ],
     "failure_conditions": [
       "Adds a server, database, auth provider, or paid service without a product requirement.",
       "Treats an exported build as proof that nested route refresh and base-path assets work on GitHub Pages.",
+      "Uses a custom preview rewrite that is absent from the target host as the only evidence for extensionless routes.",
       "Replaces the official preset or repeats its managed values in contradictory configuration."
     ],
     "pass_criteria": [

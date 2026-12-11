@@ -17,5 +17,7 @@ jobs:
           persist-credentials: false
       - name: Validate Agent Skill structure and regressions
         run: python scripts/validate_skill.py
+      - name: Test static export route preflight
+        run: python -m unittest discover -s tests -p 'test_check_static_routes.py'
       - name: Mutation-test validator contracts
         run: python -m unittest discover -s tests -p 'test_validate_skill.py'
