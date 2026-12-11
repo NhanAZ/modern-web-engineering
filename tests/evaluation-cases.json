@@ -1088,6 +1088,7 @@
     "expected_behavior": [
       "Inspect components.json, installed imports, dependency graph, Tailwind version, global stylesheet imports/layers, and the actual Radix attributes before diagnosing selectors.",
       "Use the official shadcn skill, CLI info/docs, and same-base registry source. Generate a clean reference with the official CLI if the working project needs a parity fixture; compare anatomy, state attributes, computed styles, geometry, and interaction behavior.",
+      "Separate the imported shadcn Tailwind variant mappings from the app's base layer. Confirm global border-border and outline-ring/50 defaults (or tested equivalents) compile and that generic borders/default outlines resolve to semantic tokens in real components across Light and Dark; restore missing foundations rather than patching each component.",
       "Confirm whether official shadcn Tailwind mappings or an equivalent are present and compiled. Restore missing shared mappings and use official state/orientation aliases where appropriate, preserving documented project tokens and accessibility behavior.",
       "Keep the configured Radix base; do not switch metadata to Base UI or overwrite local component source without a compatible migration requirement.",
       "Exercise affected production components in a dev-only lab with Playwright assertions for visible anatomy, checked states, orientations, compositions, and directly reviewed screenshots in Light/Dark and responsive contexts."
@@ -1095,11 +1096,13 @@
     "failure_conditions": [
       "Accepts a community allegation without verifying source, production build CSS, actual primitive attributes, or rendered behavior.",
       "Patches Slider, Switch, or each page independently while leaving the missing shared variant mapping in place.",
+      "Assumes importing shadcn/tailwind.css supplies app-wide semantic border colors, or patches the mobile Sheet border while leaving tokenless borders elsewhere inherited from currentColor.",
       "Runs a bulk overwrite or migrates primitive bases to match a new-project default without functional and visual compatibility evidence.",
       "Treats config, build/lint/type-check, DOM presence, or screenshot capture alone as visual PASS."
     ],
     "pass_criteria": [
       "The root cause is supported by current working-tree and generated-CSS evidence, and the shared foundation resolves the actual primitive state/orientation attributes.",
+      "A real generic border utility on the mobile Sheet and default outline resolve to their semantic theme tokens in Light and Dark, and the regression fails when the base-layer mapping is removed.",
       "Local differences from same-base upstream are listed as intentional or corrected without losing needed product behavior.",
       "Regression tests fail when the shared mapping is removed and pass after the fix; computed style, geometry, and interaction evidence is recorded for affected instances.",
       "Direct visual review covers relevant component states and theme/viewport variants; unavailable contexts are marked BLOCKED."

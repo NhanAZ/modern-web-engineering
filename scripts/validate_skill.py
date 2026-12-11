@@ -295,6 +295,9 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     for required in ("shadcn/tailwind.css", "same-base", "shadcn info --json", "add --diff", "computed styles", "rendered states"):
         if required.lower() not in component.lower() and required.lower() not in (ROOT / "references" / "shadcn-ecosystem.md").read_text(encoding="utf-8").lower():
             errors.append(f"Upstream parity guidance is missing {required}")
+    for required in ("base layer", "border-border", "outline-ring/50", "both themes", "real components"):
+        if required.lower() not in component.lower():
+            errors.append(f"Tailwind v4 semantic border/outline defaults are missing {required}")
     for required in ("canonical SVG brand mark", "favicon metadata", "base-path-aware", "16px and 32px", "both themes"):
         if required.lower() not in component.lower():
             errors.append(f"Component Quality Contract must enforce brand asset integrity: {required}")

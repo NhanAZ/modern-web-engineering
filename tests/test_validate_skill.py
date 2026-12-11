@@ -118,6 +118,16 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("discover-upstream-candidates-before-substantive-ui", result.stdout)
 
+    def test_missing_shadcn_base_layer_token_contract_fails(self) -> None:
+        foundation_path = self.package / "references" / "component-foundation.md"
+        foundation = foundation_path.read_text(encoding="utf-8")
+        sentence = "- Treat the shared Tailwind import and the app's theme base layer as separate foundations. In token-based Tailwind v4 setups, verify the base layer applies `border-border` and `outline-ring/50` globally (or a browser-tested equivalent); the shared import alone does not set these semantic defaults. Assert that tokenless upstream `border-*` utilities and default outlines resolve to the theme tokens in both themes on real components such as Sheet/Sidebar, not only on an explicit token probe. Fix a missing default at the base layer rather than coloring individual components.\n"
+        self.assertIn(sentence, foundation)
+        foundation_path.write_text(foundation.replace(sentence, ""), encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Tailwind v4 semantic border/outline defaults are missing", result.stdout)
+
     def test_missing_static_route_regression_contract_fails(self) -> None:
         for relative in ("scripts/check_static_routes.py", "tests/test_check_static_routes.py"):
             with self.subTest(relative=relative):
