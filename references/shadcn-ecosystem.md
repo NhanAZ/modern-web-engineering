@@ -35,6 +35,8 @@ Scope discovery by mode: **CREATE** covers requested routes and sections; **REFI
 
 Before accepting substantive UI work, reconcile the in-scope inventory with implementation: mark planned pieces implemented, intentionally omitted, or unresolved; check whether a relevant upstream candidate or beneficial partial adoption was missed; and justify remaining custom code and dependencies. Verify candidates against the configured base and project compatibility. Use `shadcn view`, `docs`, and targeted `add --dry-run`/`--diff` for comparison; review every diff and preserve local behavior. Do not apply changes during AUDIT.
 
+For repeated rendered inconsistencies, use the [contextual design-system audit](design-system-consistency.md), then compare meaningful candidates with current same-base upstream source and actual composition. A majority implementation is evidence of convention, not proof that it is correct.
+
 ## Official default preset
 
 For a **new** project without supplied brand requirements or an existing design system, start with Base UI, Nova, Neutral base color, Neutral theme, Geist, Lucide, default radius, and subtle menu accent. The official builder generated the current preset in `assets/shadcn-default-preset.json`. The official CLI decoded the code and confirmed its values on 2026-12-10 with shadcn CLI 4.24.1. Base and template are explicit CLI options and are not encoded in the preset code. The Neutral preset does not override an approved product palette or user-provided brand.

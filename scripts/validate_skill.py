@@ -83,6 +83,7 @@ REQUIRED_EVALUATION_IDS = {
     "discover-new-official-capabilities-selectively",
     "correct-guidance-only-with-verified-scope",
     "separate-project-defect-from-skill-gap",
+    "investigate-contextual-design-system-outliers",
 }
 REQUIRED_ORCHESTRATION_IDS = {"performance-roadmap-and-release-evidence"}
 REQUIRED_FILES = [
@@ -103,6 +104,7 @@ REQUIRED_FILES = [
     "references/component-anatomy.md",
     "references/spatial-integrity.md",
     "references/component-validation.md",
+    "references/design-system-consistency.md",
     "references/anti-slop.md",
     "references/writing-style.md",
     "references/motion.md",
@@ -124,7 +126,9 @@ REQUIRED_FILES = [
     "tests/orchestration-cases.json",
     "tests/evaluation-protocol.md",
     "scripts/check_static_routes.py",
+    "scripts/design-system-audit.mjs",
     "tests/test_check_static_routes.py",
+    "tests/design-system-audit.test.mjs",
 ]
 
 

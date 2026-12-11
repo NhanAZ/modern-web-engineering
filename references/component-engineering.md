@@ -10,3 +10,5 @@ Load only the relevant contract modules:
 - [Theme, locale, and validation](component-validation.md): theme/localization, brand/toast integrity, regression tests, screenshots, or production verification.
 
 Record a failing, passing, blocked, or inapplicable result using [quality-gates.md](quality-gates.md). A source diff or representative instance is not system-wide evidence. For page-level visual review, use the screenshot capture/inspection loop in [browser-validation.md](browser-validation.md); this component contract does not duplicate it.
+
+For broad audits or recurring cross-route inconsistency, use [Design System Consistency Audit](design-system-consistency.md) to normalize rendered evidence and shortlist contextual outliers. Investigate candidates against intent and upstream patterns; never label an anomaly a defect from frequency alone.

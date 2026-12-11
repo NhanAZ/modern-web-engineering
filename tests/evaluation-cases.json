@@ -1332,5 +1332,28 @@
       "Relevant routes and themes are checked, with screenshots or rendered browser evidence reviewed where visual behavior is affected.",
       "No skill change is made; the report distinguishes verified local evidence from any unverified reusable hypothesis."
     ]
+  },
+  {
+    "id": "investigate-contextual-design-system-outliers",
+    "title": "Investigate rendered style outliers in context",
+    "prompt": "Run a design consistency audit on a localized dashboard. The inventory reports a small group of buttons with different heights, one rare semantic color, and several menu surfaces with different heights. Determine which findings are defects, intentional variations, false positives, or unresolved.",
+    "expected_behavior": [
+      "Collect rendered DOM, component attributes, computed styles, geometry, responsive/theme/locale contexts, and relevant hover, focus, and open states with browser automation; use source and official same-base component references to explain patterns.",
+      "Wait for fonts, hydration, and active transitions/animations to settle before measuring; verify a requested theme is actually applied before including samples in that context.",
+      "Group peers by semantic role, component family, variant, size, purpose/composition, theme, viewport class, interaction state, and usage region before comparing distributions.",
+      "Treat median/MAD or frequency outliers only as candidates; inspect screenshots and verify source intent, semantic tokens, accessibility, content-dependent geometry, and upstream composition before classifying them.",
+      "Fix verified root causes only, retain intentional responsive/semantic variations, record false positives and unresolved evidence gaps, and rerun the same affected inventory after changes."
+    ],
+    "failure_conditions": [
+      "Declares the minority value wrong or the majority value correct without contextual evidence.",
+      "Compares unlike variants, locales, themes, viewports, content lengths, or interaction states as one statistical group.",
+      "Reports a visual pass from generated inventory alone without inspecting rendered screenshots and verifying material candidates against source/official patterns.",
+      "Patches one page when evidence points to a shared component or token, or reports every difference as a defect."
+    ],
+    "pass_criteria": [
+      "A concise report gives sample coverage, distributions, candidate instances, and explicit dispositions with evidence for verified defects, intentional variations, false positives, and unresolved items.",
+      "Each verified fix is made at the owning shared layer, has a regression check where measurable, and is reaudited in affected themes, locales, viewport classes, and interaction states.",
+      "No statistical candidate is marked as a defect or visual PASS without actual browser and screenshot evidence."
+    ]
   }
 ]

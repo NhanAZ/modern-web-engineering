@@ -21,3 +21,5 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_check_static_routes.py'
       - name: Mutation-test validator contracts
         run: python -m unittest discover -s tests -p 'test_validate_skill.py'
+      - name: Mutation-test contextual design audit analysis
+        run: node --test tests/design-system-audit.test.mjs
