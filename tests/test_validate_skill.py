@@ -118,6 +118,48 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("discover-upstream-candidates-before-substantive-ui", result.stdout)
 
+    def test_missing_skill_evolution_evaluations_fail(self) -> None:
+        required_ids = (
+            "discover-new-official-capabilities-selectively",
+            "correct-guidance-only-with-verified-scope",
+            "separate-project-defect-from-skill-gap",
+        )
+        original = json.loads((PACKAGE_ROOT / "tests" / "evaluation-cases.json").read_text(encoding="utf-8"))
+        cases_path = self.package / "tests" / "evaluation-cases.json"
+        for case_id in required_ids:
+            with self.subTest(case_id=case_id):
+                cases = [case for case in original if case["id"] != case_id]
+                cases_path.write_text(json.dumps(cases, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                result = self.run_validator()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(case_id, result.stdout)
+
+    def test_missing_guidance_feedback_loop_fails(self) -> None:
+        gates_path = self.package / "references" / "quality-gates.md"
+        gates = gates_path.read_text(encoding="utf-8")
+        marker = "## Guidance discrepancy feedback\n"
+        self.assertIn(marker, gates)
+        gates_path.write_text(gates.split(marker, 1)[0], encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("evidence-based guidance feedback loop", result.stdout)
+
+    def test_feedback_loop_allows_semantic_rewording(self) -> None:
+        gates_path = self.package / "references" / "quality-gates.md"
+        gates = gates_path.read_text(encoding="utf-8")
+        marker = "## Guidance discrepancy feedback\n"
+        self.assertIn(marker, gates)
+        gates = gates.split(marker, 1)[0] + marker + (
+            "When authoritative upstream documentation or runtime results seem to contradict an instruction, "
+            "reproduce the behavior, confirm versions, and verify evidence before deciding. Classify an app-specific bug versus "
+            "a generalizable lesson, and check whether execution failed rather than the rule.\n\n"
+            "If the repository is authorized for maintenance, make the smallest correction and test it. Otherwise, "
+            "handoff a concrete proposal.\n"
+        )
+        gates_path.write_text(gates, encoding="utf-8")
+        result = self.run_validator()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

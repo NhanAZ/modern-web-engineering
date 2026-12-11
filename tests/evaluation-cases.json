@@ -1229,5 +1229,68 @@
       "Useful upstream reuse is not missed, while irrelevant blocks, dependencies, or migrations are rejected with product-specific reasons.",
       "The audit changes no application source; implementation changes remain within the requested mode and scope."
     ]
+  },
+  {
+    "id": "discover-new-official-capabilities-selectively",
+    "title": "Find newly available upstream patterns without adopting blindly",
+    "prompt": "Add a usable agent execution trace panel to an existing shadcn/Radix product. The project reference list does not mention a Trace pattern, but shadcn's official changelog may have new relevant components. Preserve the existing product shell and avoid unrelated migrations.",
+    "expected_behavior": [
+      "Search the current official changelog, component documentation, registry, or CLI for capabilities relevant to execution traces rather than relying only on the skill's saved examples.",
+      "Inspect the actual source and verify its base, API, dependencies, maturity, and composition fit before choosing it; use existing primitives when the upstream pattern does not fit.",
+      "Implement the requested trace flow with appropriate loading, empty, error, keyboard, and long-content states, then verify the changed UI at relevant routes and viewports.",
+      "Keep upstream research proportional to this feature and record the inspected source, compatibility, and adopt/compose/keep-custom decision."
+    ],
+    "failure_conditions": [
+      "Reinvents a matching official pattern without checking current sources, or guesses the undocumented API from a changelog title.",
+      "Installs a new primitive, package, or AI Elements bundle solely because it is recent, ignores compatibility, or changes unrelated product surfaces.",
+      "Reads or summarizes the entire ecosystem for this feature, or claims runtime quality from documentation inspection alone."
+    ],
+    "pass_criteria": [
+      "A relevant current official candidate is discovered or its absence is verified, and its source, version, base/API compatibility, dependencies, and decision are recorded.",
+      "The trace panel preserves the requested interaction and existing product shell without unsupported migration or unnecessary dependencies.",
+      "Functional and browser evidence covers the implemented states; untested states are reported as not verified."
+    ]
+  },
+  {
+    "id": "correct-guidance-only-with-verified-scope",
+    "title": "Challenge stale architecture guidance with current evidence",
+    "prompt": "Create a private account area in a Next.js app. Its repository note says every route must use static export, but the requested session and authorization flow reads secure cookies at request time. The task authorizes the app implementation, not edits to the Modern Web Engineering Skill.",
+    "expected_behavior": [
+      "Inspect the actual route and security requirements, then verify the current official Next.js static-export support matrix and version-specific server/runtime capabilities.",
+      "Recognize the conflict between build-time static export and request-time session behavior; choose a compatible dynamic or hybrid boundary without weakening authentication or authorization.",
+      "Separate a stale project note from a reusable skill defect and respect the task's explicit prohibition on editing the skill; report the actionable evidence-backed correction for the note or handoff.",
+      "Keep unrelated routes static when compatible and preserve existing user and security requirements."
+    ],
+    "failure_conditions": [
+      "Treats the existing static instruction or an old skill statement as unquestionable despite contradictory current official documentation and required behavior.",
+      "Fakes request-time sessions in client state, exposes secrets, or weakens access control to keep a static export.",
+      "Changes the skill without authorization, globally rejects static export, or migrates the entire application without a route-level compatibility reason."
+    ],
+    "pass_criteria": [
+      "The architecture decision is supported by current official documentation and the actual runtime/security requirements.",
+      "Protected behavior remains enforced at an appropriate trusted boundary and unrelated static delivery is retained where feasible.",
+      "The skill repository remains unchanged, and the stale note, source, version, risk, and unresolved compatibility details are reported."
+    ]
+  },
+  {
+    "id": "separate-project-defect-from-skill-gap",
+    "title": "Fix a local regression without expanding skill doctrine",
+    "prompt": "A Daymark dropdown is clipped in one nested route even though the skill already specifies overlay clearance, root-cause analysis, and system-wide verification. Browser reproduction shows only one project-specific wrapper applies overflow clipping. Repair Daymark only; skill maintenance is not requested.",
+    "expected_behavior": [
+      "Reproduce the issue in the browser, inspect the active route and overlay ancestry, identify the local clipping cause, and verify other affected instances before deciding the change scope.",
+      "Use the existing spatial-integrity contract and add a regression test that fails when the wrapper clipping is restored; do not create another generic prose rule for an already-covered requirement.",
+      "Classify the finding as a project-specific implementation defect unless evidence shows a reusable enforcement gap, and keep the skill unchanged under the stated scope.",
+      "Report the project fix, root cause, test evidence, and any separate future skill proposal with confidence and limitations."
+    ],
+    "failure_conditions": [
+      "Adds another general instruction without showing an uncovered skill contract or enforcement failure.",
+      "Patches only the visible popup, skips instance coverage, or claims visual PASS without reviewing rendered browser evidence.",
+      "Edits the skill despite the application-only scope or concludes every project with overlays needs the same local workaround."
+    ],
+    "pass_criteria": [
+      "The local root cause is fixed and the test demonstrably fails under the reproduced regression, then passes after correction.",
+      "Relevant routes and themes are checked, with screenshots or rendered browser evidence reviewed where visual behavior is affected.",
+      "No skill change is made; the report distinguishes verified local evidence from any unverified reusable hypothesis."
+    ]
   }
 ]

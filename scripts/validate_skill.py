@@ -79,6 +79,9 @@ REQUIRED_EVALUATION_IDS = {
     "enforce-lighthouse-and-pagespeed-quality-gate",
     "discover-upstream-candidates-before-substantive-ui",
     "reconcile-upstream-reuse-before-acceptance",
+    "discover-new-official-capabilities-selectively",
+    "correct-guidance-only-with-verified-scope",
+    "separate-project-defect-from-skill-gap",
 }
 REQUIRED_ORCHESTRATION_IDS = {"performance-roadmap-and-release-evidence"}
 REQUIRED_FILES = [
@@ -292,6 +295,26 @@ def check_systemic_regression_guidance(errors: list[str]) -> None:
     for required in ("canonical SVG brand mark", "favicon metadata", "base-path-aware", "16px and 32px", "both themes"):
         if required.lower() not in component.lower():
             errors.append(f"Component Quality Contract must enforce brand asset integrity: {required}")
+
+
+def check_guidance_feedback_loop(errors: list[str]) -> None:
+    gates = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8").lower()
+    marker = "## guidance discrepancy feedback"
+    if marker not in gates:
+        errors.append("Quality gates must include the evidence-based guidance feedback loop")
+        return
+    feedback = gates.split(marker, 1)[1]
+    concepts = (
+        ("current official guidance", "official docs", "authoritative guidance", "upstream"),
+        ("reproduced behavior", "reproducible evidence", "reproduce"),
+        ("verify versions", "confirm versions", "versioned evidence"),
+        ("project-specific defect", "project-specific", "app-specific bug", "local defect"),
+        ("reusable lesson", "reusable finding", "generalizable lesson", "general guidance"),
+        ("authorized skill-maintenance scope", "authorized repository scope", "authorized scope", "authorized for maintenance"),
+        ("report an actionable proposal", "handoff a concrete proposal", "actionable proposal"),
+    )
+    if not _contains_ordered_concepts(feedback, concepts):
+        errors.append("Guidance feedback must verify current evidence, classify reusable scope, respect authorization, and report proposals in order")
 
 
 def check_architecture_profiles(errors: list[str]) -> None:
@@ -635,6 +658,7 @@ def main() -> int:
     check_required_files(errors)
     check_writing_style_routing(errors)
     check_systemic_regression_guidance(errors)
+    check_guidance_feedback_loop(errors)
     check_architecture_profiles(errors)
     check_orchestration_contract(errors)
     check_performance_contract(errors)

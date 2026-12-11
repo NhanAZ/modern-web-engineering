@@ -35,3 +35,9 @@ Evidence boundaries:
 - A successful deployment job does not prove the expected revision is live; match its source commit and inspect production.
 - Lighthouse/PSI lab scores do not prove field Core Web Vitals; post-deploy API failure or missing CrUX data is not a pass.
 - Keep evidence specific: route/component, state, environment, command or artifact, result, and evidence class.
+
+## Guidance discrepancy feedback
+
+Treat this skill as revisable. When current official guidance, installed source, or reproduced behavior conflicts with a skill instruction, verify versions and evidence before deciding which is wrong; distinguish a project-specific defect from a reusable lesson and check whether the existing rule failed in enforcement instead of content. Do not treat “newer” or “official” alone as proof that a change is better.
+
+Within authorized skill-maintenance scope, correct or remove the smallest affected instruction and update only its linked validator, template, or evaluation. Outside that scope, report an actionable proposal without changing the skill. For a meaningful change, record the prior guidance, source/version, reproducible evidence, rationale, expected benefit, compatibility/regression risks, validation and limitations, and relevant commit in the existing report or handoff. Run skill validation and affected evaluations; preserve user requirements, security boundaries, quality standards, and Git history.
