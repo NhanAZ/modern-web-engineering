@@ -74,14 +74,31 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertIn("pass_criteria", result.stdout)
 
     def test_reworded_defect_sequence_preserves_semantic_order(self) -> None:
-        component = self.package / "references" / "component-engineering.md"
-        content = component.read_text(encoding="utf-8")
         original = "Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression"
         replacement = "Trace the underlying cause, locate every affected instance, repair the shared component foundation, confirm the fix, and prevent regressions"
-        self.assertIn(original, content)
-        component.write_text(content.replace(original, replacement), encoding="utf-8")
+        occurrences = 0
+        for filename in ("component-engineering.md", "component-validation.md"):
+            component = self.package / "references" / filename
+            content = component.read_text(encoding="utf-8")
+            occurrences += content.count(original)
+            component.write_text(content.replace(original, replacement), encoding="utf-8")
+        self.assertEqual(occurrences, 2, "the mutation must replace every duplicate workflow anchor")
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_reordered_defect_sequence_fails(self) -> None:
+        original = "Identify → Trace Root Cause → Find All Affected Instances → Fix Shared Foundation → Verify All Instances → Prevent Regression"
+        replacement = "Prevent regression first, verify all instances, repair the shared component foundation, locate every affected instance, and trace the underlying cause"
+        occurrences = 0
+        for filename in ("component-engineering.md", "component-validation.md"):
+            component = self.package / "references" / filename
+            content = component.read_text(encoding="utf-8")
+            occurrences += content.count(original)
+            component.write_text(content.replace(original, replacement), encoding="utf-8")
+        self.assertEqual(occurrences, 2, "the mutation must replace every duplicate workflow anchor")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("define cause analysis", result.stdout)
 
     def test_missing_required_case_fails(self) -> None:
         cases_path = self.package / "tests" / "evaluation-cases.json"
