@@ -187,3 +187,36 @@ Local validation after the app fix: focused cross-overlay test **4/4 PASS**; act
 - No controlled before/after agent evaluation was run; actual token and task-success deltas remain unverified.
 - GitHub Actions [run 48613555700](https://github.com/NhanAZ/modern-web-engineering/actions/runs/48613555700) passed for commit `965bea0afb9cf57f5b96b06c08d07c5110b422aa`. An earlier successful run surfaced a Node 20 deprecation warning from checkout v4; the pinned action was updated to official checkout v6.0.1 (Node 24), and the follow-up run passed without that deprecation warning.
 - Total reference bytes increased slightly to preserve the complete quality contract while allowing focused loading. The measured reduction applies to the specific geometry workflow only.
+
+## Evidence-first stabilization (2026-12-11)
+
+This update reconciles the earlier audit with the current repositories. The evaluation inventory is **57 product/quality cases + 12 orchestration cases (69 total)**; earlier references to 67 describe the previous inventory. Cases are specifications unless an agent run is recorded.
+
+### Agent evaluation status
+
+- Attempted `implicit-web-task-recognition` with Codex CLI `0.174.0-alpha.17`, model `gpt-6-luna`, low reasoning, and a static Vietnamese tea-site task. The Windows app runner failed before the agent could read or write the treatment workspace (`registered Core process has no package identity`). Skill activation, reference reads, implementation, and scoring are therefore **BLOCKED**. No independent static site was produced.
+- A baseline workspace was prepared but not run. There is no controlled with/without-skill comparison, no successful evaluation subset, and no task-success or visual-quality delta. Do not interpret Daymark bug fixes as a controlled skill-efficacy result.
+- The failed invocation reported 133,242 input tokens, 71,168 cached input tokens, and 480 output tokens. Those figures include host/system context and failed setup; they cannot be attributed to the skill, compared with a baseline, or used as a token-efficiency result. Reference loading and unnecessary reads remain **NOT VERIFIED**.
+
+### Validator and package evidence
+
+- The latest code change fixes a false-green mutation test: it previously edited one of two duplicate workflow statements while the unmodified copy kept the validator green. Both copies are now mutated together. A semantic rewording passes, while reversing the required sequence fails. This is a test-enforcement correction based on a reproduced validator gap; skill policy text was not expanded.
+- `python scripts/validate_skill.py`: **PASS** (37 required files, 57 + 12 evaluation cases, `SKILL.md` 37/500 lines).
+- `python -m unittest discover -s tests -p 'test_validate_skill.py' -v`: **PASS**, 6/6 structural and mutation tests.
+- Official `skill-creator` `quick_validate.py`: **PASS** (“Skill is valid!”) on the package revision before the final test-only mutation case; the skill package content itself is unchanged by that test adjustment.
+- GitHub Actions [run 48686721675](https://github.com/NhanAZ/modern-web-engineering/actions/runs/48686721675) passed for skill commit `1ca9a66b13bb22256af3476bfa343400bdeb2757`. The subsequent test-only commit [`17b5be3`](https://github.com/NhanAZ/modern-web-engineering/commit/17b5be3734bd8f7baa80a577d6300c4bf8daace2) passed GitHub Actions [run 48689339078](https://github.com/NhanAZ/modern-web-engineering/actions/runs/48689339078).
+
+### Daymark evidence
+
+- Daymark fix commit [`5e38b56`](https://github.com/NhanAZ/modern-web-engineering-demo/commit/5e38b561d198e96551271997d19614f977fc0496) removes the shared compact-account alignment override; regression coverage is in [`716cdde`](https://github.com/NhanAZ/modern-web-engineering-demo/commit/716cdde7a988627c936db101dfcd91da5d96c803). The exact production revision `7911e57c3b9f6f8d5ab0027a260da4a365d9e000` was served by GitHub Pages during the Playwright run. Production Playwright finished **117 passed, 6 skipped, 0 failed** in 5.3 minutes. The six showcase cases were run separately in development: **6/6 passed**.
+- An isolated Playwright CSS mutation restored the old `justify-content:flex-start` override in one browser page. The regression geometry assertion failed at a **2 CSS px** center delta (limit: 1 px), demonstrating that the test detects the original defect without modifying production or repository source.
+- CI Lighthouse used Lighthouse **13.8.0 / Chrome 158**, 3 runs for each of 8 representative routes on desktop and mobile. Desktop medians were 100 for Performance, Accessibility, Best Practices, SEO, and Agentic Browsing on all 8 routes. Mobile Accessibility, Best Practices, SEO, and Agentic Browsing were 100 on all routes; mobile Performance was 99 on Projects, Tasks, Settings, and English (UK) Settings, and 100 on the other four. All measured Performance results exceeded the 95 floor; 100 remains unmet on those four mobile routes.
+- Post-deployment PageSpeed Insights was **BLOCKED**: `PAGESPEED_INSIGHTS_API_KEY` is not configured, and the workflow sent no API requests. Real-user CrUX field data is consequently unavailable. These Lighthouse values are lab data, not field Core Web Vitals.
+- Detailed routes, artifacts, commit links, screenshots, and limits are recorded in the [Daymark demo report](https://github.com/NhanAZ/modern-web-engineering-demo/blob/main/DEMO-REPORT.md).
+
+### Context-size evidence and remaining limits
+
+- Current `SKILL.md`: **5,153 bytes / 37 lines**, compared with the recorded historical baseline of 6,292 bytes / 54 lines (−18.1% bytes, −31.5% lines).
+- Current reference Markdown: **93,374 bytes**, compared with the historical 87,865 bytes (+6.3%). The set of references is larger overall; progressive disclosure is not proven to reduce actual context in an agent run.
+- A routed static-site reference set is a **36,683-byte estimate**, not an observed load trace. No actual reference-load count or valid before/after token benchmark was captured.
+- The Daymark defect prevention run demonstrates regression coverage and deployed UI behavior, but not causal improvement from the skill. Agent effectiveness, controlled A/B success, and token savings remain **NOT VERIFIED**. No skill instructions were changed based on an uncompleted evaluation.
