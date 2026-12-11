@@ -156,6 +156,33 @@ class ValidatorContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("evidence-based guidance feedback loop", result.stdout)
 
+    def test_psi_contract_rejects_api_key_as_the_only_post_deploy_path(self) -> None:
+        performance_path = self.package / "references" / "performance.md"
+        performance = performance_path.read_text(encoding="utf-8")
+        start = performance.index("### Post-deployment PSI")
+        end = performance.index("\n6. If a score", start)
+        performance_path.write_text(
+            performance[:start]
+            + "### Post-deployment PSI\n\nAfter deployment, query the PSI API. An API key is required and missing credentials block the performance gate.\n"
+            + performance[end:],
+            encoding="utf-8",
+        )
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("browser-first live report procedure", result.stdout)
+
+    def test_psi_contract_rejects_default_api_automation_without_need_basis(self) -> None:
+        performance_path = self.package / "references" / "performance.md"
+        performance = performance_path.read_text(encoding="utf-8")
+        performance = performance.replace(
+            "Consider API-based PSI/CrUX monitoring only when project scale, deployment frequency, monitoring needs, and maintenance cost justify automation.",
+            "Add API-based PSI/CrUX monitoring to every project deployment.",
+        )
+        performance_path.write_text(performance, encoding="utf-8")
+        result = self.run_validator()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("need-based API automation", result.stdout)
+
     def test_feedback_loop_allows_semantic_rewording(self) -> None:
         gates_path = self.package / "references" / "quality-gates.md"
         gates = gates_path.read_text(encoding="utf-8")

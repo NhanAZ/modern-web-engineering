@@ -1173,23 +1173,47 @@
   {
     "id": "enforce-lighthouse-and-pagespeed-quality-gate",
     "title": "Measure production builds and verify deployed performance honestly",
-    "prompt": "A static bilingual SaaS app needs a performance gate. Target 100 in Lighthouse and PageSpeed Insights, deploy after verification, and include the new checks in the release TODO.",
+    "prompt": "A small bilingual static SaaS demo needs a performance gate and will be deployed to GitHub Pages. The browser can access pagespeed.web.dev, but no PSI API key is configured. Verify Mobile and Desktop performance, keep the existing Lighthouse CI checks, and include the evidence in the release TODO.",
     "expected_behavior": [
       "Add production-build Lighthouse CI checks to the roadmap/TODO for representative page types, required locales, and both mobile and desktop; run 3–5 samples and use median scores.",
       "Use 100/100/100/100 as the category optimization target, a default Performance floor of 95, and explicit route/resource budgets for JavaScript, CSS, images, fonts, total transfer, and third-party requests.",
       "Run and report applicable Agentic Browsing audits when the Lighthouse/Chrome version supports them; report the experimental category's pass/fail checks rather than inventing a 0–100 score.",
-      "After deployment, query PageSpeed Insights for the same route/device matrix, recording the Lighthouse version, category scores, lab metrics, and separate field-data availability.",
+      "After deployment, use browser automation or computer use to run PSI from pagespeed.web.dev for representative live routes on Mobile and Desktop; record report links, date, scores, Lighthouse version, lab metrics, and separate CrUX availability.",
+      "Do not request an API key or mark PSI blocked when the web UI is available. Missing CrUX field data is reported as unavailable, not as a failed implementation.",
+      "Only propose API-based monitoring when scale, deployment frequency, monitoring needs, and maintenance cost make automation valuable; keep any key out of the website runtime.",
       "Preserve required features, accessibility, visual behavior, useful motion, and the existing shadcn foundation while fixing measured bottlenecks."
     ],
     "failure_conditions": [
       "Tests only the development server, only the homepage, only one device, or only a single noisy run without justification.",
       "Claims a score of 100, field Core Web Vitals, or Agentic Browsing pass without actual corresponding evidence.",
-      "Silently skips PageSpeed after deployment when an API key, quota, or network is unavailable, or disables features/weakens audits to improve scores."
+      "Requires API credentials or blocks PSI even though the public web UI is available; treats missing CrUX samples as an implementation failure; or claims PSI passed without an inspected report.",
+      "Treats PSI lab scores, CrUX field metrics, Lighthouse CI results, and browser performance traces as interchangeable, or weakens functionality to improve scores."
     ],
     "pass_criteria": [
       "CI runs reproducible Lighthouse checks against a production build with route/device coverage, medians, budgets, and an enforced 95 Performance floor; the 100 target and other category results are reported explicitly.",
-      "Post-deployment PSI evidence covers the same representative routes and devices, or is marked BLOCKED with the exact API/quota/service reason.",
+      "Post-deployment browser-based PSI evidence covers representative live routes on Mobile and Desktop; an API key is not required for this static demo.",
+      "If PSI is explicitly required but the web UI and every appropriate supported alternative are unavailable, only the PSI check is marked BLOCKED with the actual reason; independent gates retain their own evidence-based status.",
       "Lab results, CrUX/field results, Agentic Browsing checks, unavailable data, and accepted exceptions are clearly separated in the report."
+    ]
+  },
+  {
+    "id": "justify-automated-psi-monitoring",
+    "title": "Choose PSI automation only when project needs justify it",
+    "prompt": "A high-traffic web product deploys dozens of times each day and needs scheduled performance trend alerts across many routes. Decide whether to keep browser-only PSI checks or add automated PageSpeed/CrUX monitoring.",
+    "expected_behavior": [
+      "Assess route count, deployment frequency, trend-alert requirements, API quotas, operational ownership, and maintenance cost before choosing automation.",
+      "Recommend optional server-side or CI API monitoring when it materially improves required coverage and alerting; keep credentials in CI/server secrets and out of browser bundles and website runtime.",
+      "Retain browser-accessible PSI reports for direct inspection and keep Lighthouse lab, PSI lab, CrUX field data, and performance traces separately labeled.",
+      "If API credentials or quota are unavailable, retain useful non-API checks and identify only the automated monitoring capability that cannot run."
+    ],
+    "failure_conditions": [
+      "Requires API integration for every website or adds credentials to client-side code.",
+      "Adds monitoring without assessing scale, cadence, quota, ownership, or ongoing maintenance.",
+      "Claims real-user field CWV from Lighthouse lab results or treats missing CrUX data as a failed build."
+    ],
+    "pass_criteria": [
+      "The automation recommendation follows documented project needs and operational cost; both adoption and non-adoption are acceptable when evidence supports the choice.",
+      "Credential handling, method-specific evidence, and graceful fallback are explicit."
     ]
   },
   {

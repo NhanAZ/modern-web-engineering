@@ -23,8 +23,8 @@ Reopen PASS as IN_PROGRESS or FAIL when relevant code, configuration, dependenci
 | Accessibility and theme | UI changes; accessibility/theme work | Relevant names/roles, keyboard/focus, contrast, reduced motion, zoom, System/Light/Dark, portal surfaces, and responsive targets inspected in a browser. Automated scans alone do not prove conformance. |
 | Technical and regression | Code/configuration changes | Applicable build, lint, type-check, and relevant tests run with exact commands/results. Regression tests cover measurable fixed contracts and fail on the pre-fix condition. |
 | Security and data integrity | Inputs, identity, persistence, APIs, authorization, or secrets change | Server-side permission and validation boundaries checked; no exposed secrets, unauthorized migration, or real user data in tests. |
-| Performance | New website, performance work, requested performance target, or material runtime/bundle risk | Production-build Lighthouse CI covers representative routes, locales, page types, and mobile/desktop with 3–5 runs and median results; record tool/environment/version and category scores. Target 100/100/100/100, enforce default Performance floor 95, and enforce measured route/resource budgets. Run supported Agentic Browsing checks and report each applicable result. After deployment, verify the same route/device matrix with PSI; distinguish lab from field CWV and mark unavailable service/data BLOCKED or NOT VERIFIED. |
-| Deployment | Deployment requested or performed | Confirm deployed source revision and successful run; exercise changed live routes/interactions, direct-route refresh, assets/base paths, and runtime/API configuration. Run post-deploy PSI when a performance gate applies; record scores, field-data availability, and any API/quota blocker. |
+| Performance | New website, performance work, requested performance target, or material runtime/bundle risk | Production-build Lighthouse CI covers representative routes, locales, page types, and Mobile/Desktop with 3–5 runs and median results; record environment/version and scores. Target 100/100/100/100, enforce the default Performance floor 95 and measured budgets, and report supported Agentic Browsing checks. After deployment, use the PSI web UI first; API automation is optional and justified by monitoring needs. Keep PSI lab, CrUX field, Lighthouse CI, and browser-trace evidence distinct. Missing CrUX data is unavailable; if PSI is required but no supported access method works, mark only that PSI check BLOCKED and preserve independent gate results. |
+| Deployment | Deployment requested or performed | Confirm the live source revision and successful run; exercise changed routes/interactions, direct-route refresh, assets/base paths, and runtime/API configuration. When performance verification applies, follow the browser-first post-deployment PSI procedure in [performance](performance.md). |
 
 Evidence boundaries:
 
@@ -33,7 +33,7 @@ Evidence boundaries:
 - A package/config entry does not prove the production component is used or correctly rendered.
 - Do not infer global coverage from one instance. Inventory affected call sites and states.
 - A successful deployment job does not prove the expected revision is live; match its source commit and inspect production.
-- Lighthouse/PSI lab scores do not prove field Core Web Vitals; post-deploy API failure or missing CrUX data is not a pass.
+- Lighthouse/PSI lab scores do not prove field Core Web Vitals. Missing CrUX data is unavailable, not a failed implementation. An API failure does not block browser-based PSI verification; if all appropriate PSI methods fail, report that check as BLOCKED without erasing independent passes.
 - Keep evidence specific: route/component, state, environment, command or artifact, result, and evidence class.
 
 ## Guidance discrepancy feedback

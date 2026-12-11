@@ -73,6 +73,7 @@ REQUIRED_EVALUATION_IDS = {
     "prevent-cross-overlay-inset-drift",
     "detect-shadcn-foundation-drift",
     "preserve-canonical-brand-asset",
+    "justify-automated-psi-monitoring",
     "select-static-profile-without-backend",
     "select-hybrid-profile-for-managed-services",
     "select-full-stack-profile-for-server-requirements",
@@ -377,32 +378,63 @@ def check_orchestration_contract(errors: list[str]) -> None:
 def check_performance_contract(errors: list[str]) -> None:
     performance = (ROOT / "references" / "performance.md").read_text(encoding="utf-8").lower()
     quality = (ROOT / "references" / "quality-gates.md").read_text(encoding="utf-8").lower()
-    for required in (
-        "100 performance / 100 accessibility / 100 best practices / 100 seo",
-        "performance regression floor is **95**",
-        "3–5 times",
-        "median",
-        "75th percentile",
-        "production settings",
-        "representative route",
-        "route-appropriate transfer budgets",
-        "after deployment, run psi",
-        "agentic browsing",
-        "does not have a 0–100 category score",
-        "field core web vitals",
-        "blocked",
-    ):
-        if required not in performance:
-            errors.append(f"Performance guidance is missing the required Lighthouse/PSI contract: {required}")
-    for required in (
-        "3–5 runs and median results",
-        "default performance floor 95",
-        "post-deploy psi",
-        "field cwv",
-    ):
-        if required not in quality:
-            errors.append(f"Definition of Done is missing performance evidence requirements: {required}")
+    psi_start = performance.find("### post-deployment psi")
+    references_start = performance.find("use official references", psi_start)
+    psi_policy = performance[psi_start:references_start if references_start != -1 else None] if psi_start != -1 else ""
+
+    performance_contracts = {
+        "four-category 100-point target": ("100/100/100/100", "performance", "accessibility", "best practices", "seo"),
+        "default Performance floor": ("95", "regression floor"),
+        "repeatable medians": ("3–5", "median"),
+        "field percentile thresholds": ("75th percentile", "lcp", "inp", "cls"),
+        "production-build route budgets": ("production", "representative route", "transfer budgets"),
+        "Agentic Browsing evidence": ("agentic browsing", "does not have a 0–100 category score"),
+    }
+    for label, concepts in performance_contracts.items():
+        if not all(concept in performance for concept in concepts):
+            errors.append(f"Performance reference is missing {label} requirements")
+
+    psi_contracts = {
+        "browser-first live report procedure": ("pagespeed.web.dev", "browser", "mobile", "desktop", "report link"),
+        "optional, need-based API automation": ("api optional", "scale", "deployment frequency", "maintenance cost"),
+        "credential and quota fallback": ("absent key", "quota", "does not block"),
+        "separate unavailable field evidence": ("crux", "field data", "unavailable", "not failed"),
+        "specific PSI blocker and independent gate status": ("psi check blocked", "independent", "results"),
+        "method-specific evidence": ("lighthouse", "performance traces", "distinct evidence"),
+    }
+    if not psi_policy:
+        errors.append("Performance reference must define a distinct post-deployment PSI procedure")
+    for label, concepts in psi_contracts.items():
+        if not all(concept in psi_policy for concept in concepts):
+            errors.append(f"Post-deployment PSI guidance is missing {label}")
+    if "api key is required" in psi_policy or "api credentials are required" in psi_policy:
+        errors.append("PSI API credentials must not be a default requirement")
+
+    for label, concepts in {
+        "Lighthouse route/device medians": ("3–5 runs and median results",),
+        "default Performance floor": ("default performance floor 95",),
+        "browser-first post-deployment PSI": ("web ui first", "api automation is optional"),
+        "separate field evidence": ("field core web vitals", "missing crux data is unavailable"),
+        "independent PSI blocker status": ("only that psi check blocked", "independent gate results"),
+    }.items():
+        if not all(concept in quality for concept in concepts):
+            errors.append(f"Definition of Done is missing {label} requirements")
+
+    evaluations = json.loads((ROOT / "tests" / "evaluation-cases.json").read_text(encoding="utf-8"))
+    by_id = {case["id"]: case for case in evaluations}
+    psi_case = by_id.get("enforce-lighthouse-and-pagespeed-quality-gate", {})
+    psi_text = json.dumps(psi_case, ensure_ascii=False).lower()
+    for concept in ("pagespeed.web.dev", "api key", "unavailable", "blocked", "crux"):
+        if concept not in psi_text:
+            errors.append(f"PSI evaluation must exercise {concept} behavior")
+    automation_case = by_id.get("justify-automated-psi-monitoring", {})
+    automation_text = json.dumps(automation_case, ensure_ascii=False).lower()
+    for concept in ("deployment frequency", "maintenance cost", "credentials", "runtime"):
+        if concept not in automation_text:
+            errors.append(f"API monitoring evaluation must exercise {concept} tradeoffs")
+
     for required_url in (
+        "pagespeed.web.dev",
         "developers.google.com/speed/docs/insights/v5/get-started",
         "web.dev/articles/vitals",
         "github.com/googlechrome/lighthouse-ci",
