@@ -1358,5 +1358,27 @@
       "Each verified fix is made at the owning shared layer, has a regression check where measurable, and is reaudited in affected themes, locales, viewport classes, and interaction states.",
       "No statistical candidate is marked as a defect or visual PASS without actual browser and screenshot evidence."
     ]
+  },
+  {
+    "id": "detect-cross-component-control-size-mismatch",
+    "title": "Compare adjacent controls by functional group",
+    "prompt": "A product landing header places a 28px Open workspace Button beside a 36px language Select and theme control. The site also uses compact page-heading actions and default-sized form controls. Determine which size differences are defects and correct the composition without flattening intentional variants.",
+    "expected_behavior": [
+      "Inspect the installed shadcn Button and Select variants, source-level size props, computed styles, bounding boxes, and rendered header composition before deciding whether the difference is a design choice or a mismatch.",
+      "Compare only controls that share a functional group and responsive row; measure their centers and surrounding group gaps at representative breakpoints and locales, including intentional mobile wrapping.",
+      "Audit representative toolbars, filters, forms, dialogs, and page-action groups for similar mismatches while preserving compact actions and distinct hit-area variants where their roles justify them.",
+      "Use a native shadcn size variant when it resolves the mismatch, then add or extend a Playwright regression that fails against the original source and review desktop and mobile screenshots."
+    ],
+    "failure_conditions": [
+      "Assumes every Button, Input, Select, and icon control across the site must have the same dimensions, or leaves a same-group mismatch without evidence that it is intentional.",
+      "Uses a hard-coded height or page-specific CSS patch when an existing native component size variant is appropriate.",
+      "Checks only source declarations or a screenshot artifact without measuring computed styles and geometry or visually inspecting the rendered result.",
+      "Changes unrelated compact page actions, form controls, or responsive grouping to force a site-wide uniform height."
+    ],
+    "pass_criteria": [
+      "The defect is classified from source and browser evidence, and equivalent controls align within the project's measured tolerance while distinct groups retain intentional size and spacing differences.",
+      "The responsive composition has no unintended overflow, mobile wrapping remains intentional, and representative English/Vietnamese control groups retain their expected native variants.",
+      "A regression test demonstrably fails against the original mismatch and passes after the fix; desktop and mobile screenshots are directly reviewed."
+    ]
   }
 ]
