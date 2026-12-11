@@ -947,11 +947,12 @@
   {
     "id": "measure-content-inset-and-containment",
     "title": "Detect missing padding and spatial imbalance across bordered content",
-    "prompt": "A dashboard chart is nearly flush with the top edge of its bordered panel and has much more space below. Inspect the shared surfaces, lists, tables, forms, dialogs, menus, and popovers. Fix the owning composition and verify all affected instances.",
+    "prompt": "A dashboard chart is nearly flush with the top edge of its bordered panel and has much more space below. A full-bleed mobile navigation Sheet also has an active link and preference controls flush with the panel edges. Inspect shared surfaces, lists, tables, forms, dialogs, menus, and popovers. Fix the owning compositions and verify all affected instances.",
     "expected_behavior": [
       "Trace the DOM composition, box model, spacing tokens, computed and inherited padding, first/last children, and nested content before selecting a fix layer.",
       "Inventory rendered instances across routes, repeated rows, views, locales, themes, and responsive layouts; retain every component and interaction.",
       "Use shared tokens or variants where the same surface type needs consistent insets, while preserving documented edge-to-edge or scrollable compositions.",
+      "Separate Sheet surface bounds from child-content bounds; measure the mobile navigation, preferences, and account against the shared Header–Body–Footer inset while one named body owns scrolling.",
       "Add a Playwright regression that measures actual container-to-content bounds and fails for missing or unintended asymmetric insets, clipping, and overflow.",
       "Review focused screenshots of affected panels and open overlays directly after the measurements pass."
     ],
@@ -959,6 +960,7 @@
       "Adds a one-off page offset, removes the border/component, or changes component type to hide the spacing defect.",
       "Checks only declared CSS padding or one representative screenshot instead of measured first/last rendered content across affected instances.",
       "Forces one universal inset onto structurally different components without checking their adjacent headers, rows, cells, or scroll behavior.",
+      "Treats an edge-attached Sheet shell or full-bleed scroll surface as permission for ordinary navigation and preference content to touch the panel edges.",
       "Treats scrollWidth as visual overflow without distinguishing documented scroll regions or intentional touch-target expansion.",
       "Claims spatial or visual PASS without regression results and direct review of component-level screenshots."
     ],
