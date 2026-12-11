@@ -1,0 +1,63 @@
+{
+  "route": "https://nhanaz.github.io/modern-web-engineering-demo/dashboard/",
+  "viewport": {
+    "width": 1536,
+    "height": 900,
+    "deviceScaleFactor": 3
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+  "upstream": "shadcn/radix-nova Kbd + KbdGroup; Lucide Command icon",
+  "commandInk": {
+    "deltaY": 0,
+    "topClearance": 5,
+    "bottomClearance": 5,
+    "pixelBounds": {
+      "top": 32,
+      "bottom": 351,
+      "left": 32,
+      "right": 351,
+      "width": 384,
+      "height": 384
+    },
+    "keyRect": {
+      "x": 1039.59375,
+      "y": 20.5,
+      "width": 20,
+      "height": 20
+    },
+    "svgRect": {
+      "x": 1043.59375,
+      "y": 24.5,
+      "width": 12,
+      "height": 12
+    },
+    "color": "lab(40.84 -0.0000149012 0.00000596046)"
+  },
+  "letterInk": {
+    "deltaY": -0.5,
+    "inkTopClearance": 5,
+    "inkBottomClearance": 6,
+    "actualBoundingBoxAscent": 9,
+    "actualBoundingBoxDescent": 0,
+    "fontBoundingBoxAscent": 12,
+    "fontBoundingBoxDescent": 4,
+    "keyRect": {
+      "x": 1063.59375,
+      "y": 20.5,
+      "width": 20,
+      "height": 20
+    },
+    "glyphRect": {
+      "x": 1069.65625,
+      "y": 22.5,
+      "width": 7.875,
+      "height": 16
+    },
+    "font": "500 12px GeistSans, \"GeistSans Fallback\""
+  },
+  "mutations": {
+    "commandTranslatedMinus2Px": -2,
+    "letterTranslatedMinus2Px": -2.5
+  },
+  "restoredLetterInk": -0.5
+}

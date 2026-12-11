@@ -1,0 +1,121 @@
+{
+  "routes": {
+    "landing": "https://nhanaz.github.io/modern-web-engineering-demo/",
+    "dashboard": "https://nhanaz.github.io/modern-web-engineering-demo/dashboard/"
+  },
+  "viewport": {
+    "width": 1536,
+    "height": 900,
+    "deviceScaleFactor": 3
+  },
+  "states": {
+    "landing/Light/pointer": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": true,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(94.2 0 0)",
+      "foreground": "lab(7.22637 -0.0000149012 0)",
+      "outline": "solid 2px lab(39.68 0 0) / 3px",
+      "border": "0px solid lab(87.24 -0.0000298023 0)",
+      "radius": "8px",
+      "shadow": "none"
+    },
+    "landing/Light/keyboard": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": false,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(94.2 0 0)",
+      "foreground": "lab(7.22637 -0.0000149012 0)",
+      "outline": "solid 2px lab(39.68 0 0) / 3px",
+      "border": "0px solid lab(87.24 -0.0000298023 0)",
+      "radius": "8px",
+      "shadow": "none"
+    },
+    "dashboard/Light/pointer": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": true,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(94.2 0 0)",
+      "foreground": "lab(7.22637 -0.0000149012 0)",
+      "outline": "solid 2px lab(39.68 0 0) / 3px",
+      "border": "0px solid lab(87.24 -0.0000298023 0)",
+      "radius": "8px",
+      "shadow": "none"
+    },
+    "dashboard/Light/keyboard": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": false,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(94.2 0 0)",
+      "foreground": "lab(7.22637 -0.0000149012 0)",
+      "outline": "solid 2px lab(39.68 0 0) / 3px",
+      "border": "0px solid lab(87.24 -0.0000298023 0)",
+      "radius": "8px",
+      "shadow": "none"
+    },
+    "landing/Dark/pointer": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": true,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(16.48 0 0)",
+      "foreground": "lab(91.88 0.0000298023 -0.0000119209)",
+      "outline": "solid 2px lab(62.88 -0.0000298023 0) / 3px",
+      "border": "0px solid lab(100 0 0 / 0.11)",
+      "radius": "8px",
+      "shadow": "none"
+    },
+    "landing/Dark/keyboard": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": false,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(16.48 0 0)",
+      "foreground": "lab(91.88 0.0000298023 -0.0000119209)",
+      "outline": "solid 2px lab(62.88 -0.0000298023 0) / 3px",
+      "border": "0px solid lab(100 0 0 / 0.11)",
+      "radius": "8px",
+      "shadow": "none"
+    },
+    "dashboard/Dark/pointer": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": true,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(16.48 0 0)",
+      "foreground": "lab(91.88 0.0000298023 -0.0000119209)",
+      "outline": "solid 2px lab(62.88 -0.0000298023 0) / 3px",
+      "border": "0px solid lab(100 0 0 / 0.11)",
+      "radius": "8px",
+      "shadow": "none"
+    },
+    "dashboard/Dark/keyboard": {
+      "selected": "true",
+      "highlighted": true,
+      "hovered": false,
+      "focused": true,
+      "focusVisible": true,
+      "background": "lab(16.48 0 0)",
+      "foreground": "lab(91.88 0.0000298023 -0.0000119209)",
+      "outline": "solid 2px lab(62.88 -0.0000298023 0) / 3px",
+      "border": "0px solid lab(100 0 0 / 0.11)",
+      "radius": "8px",
+      "shadow": "none"
+    }
+  },
+  "mutation": {
+    "focusOutlineRemoved": true,
+    "changedSignature": true
+  }
+}
