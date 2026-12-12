@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { analyzeInventory, INTERACTION_SELECTOR, INVENTORY_SELECTOR } from "../scripts/design-system-audit.mjs";
+import { attachSourceTrace } from "../scripts/source-component-inventory.mjs";
 
 function makeRecord(index, overrides = {}) {
   return {
@@ -235,6 +236,34 @@ test("collector selectors include keyboard semantics and every menu-item state r
   for (const role of ["menuitem", "menuitemcheckbox", "menuitemradio", "option"]) {
     assert.ok(INTERACTION_SELECTOR.includes(`[role=${role}]`), `${role} must be sampled for interaction states`);
   }
+});
+
+test("attaches shared implementation and caller trace without pretending to identify one runtime call site", () => {
+  const inventory = {
+    sourceMap: {
+      slots: {
+        button: {
+          definitions: [{ component: "Button", file: "src/components/ui/button.tsx", line: 24 }],
+          consumers: [{ component: "Button", file: "src/components/screens/home.tsx", line: 41, variant: "outline", size: "sm", visualOverrideCandidates: ["h-9"] }],
+        },
+      },
+    },
+  };
+  const records = attachSourceTrace([
+    makeRecord(0, { attributes: { dataSlot: "button" } }),
+    makeRecord(1, { attributes: { dataSlot: "unmapped-part" } }),
+    makeRecord(2, { attributes: {} }),
+  ], inventory);
+
+  assert.equal(records[0].sourceTrace.status, "mapped");
+  assert.equal(records[0].sourceTrace.definitions[0].file, "src/components/ui/button.tsx");
+  assert.equal(records[0].sourceTrace.consumers[0].visualOverrideCandidates[0], "h-9");
+  assert.match(records[0].sourceTrace.callSiteMatch, /not instrumented/);
+  assert.equal(records[1].sourceTrace.status, "unmapped-slot");
+  assert.equal(records[2].sourceTrace.status, "no-data-slot");
+
+  const missingDefinition = attachSourceTrace([records[0]], { sourceMap: { slots: {} } });
+  assert.equal(missingDefinition[0].sourceTrace.status, "unmapped-slot", "removing the shared slot mapping must be visible instead of silently passing as traced");
 });
 
 test("cross-context parity catches a two-route state mismatch across different regions", () => {

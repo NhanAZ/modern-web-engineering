@@ -10,7 +10,7 @@ Use this skill for a clear web task whether invoked explicitly or recognized fro
 ## Workflow
 
 1. Infer one mode: **CREATE**, **REFINE**, **REDESIGN**, **REBUILD**, or **AUDIT**. Replacing the full presentation layer is **REBUILD**.
-2. Inspect relevant project instructions, working tree, routes, contracts, stack, and installed UI foundation. Preserve user changes, approved visual requirements, business behavior, data, and security boundaries.
+2. Inspect relevant project instructions, working tree, routes, contracts, stack, and installed UI foundation. Identify the owning source for tokens, shared components, and compositions before adding styles. Preserve user changes, approved visual requirements, business behavior, data, and security boundaries.
 3. Choose one architecture profile independently after inspection: **STATIC**, **HYBRID**, or **FULL-STACK**. New projects default to **STATIC**. Keep compatible existing architecture.
 4. For multi-route, cross-cutting, rebuild, or deployment work, make a concise roadmap with acceptance criteria and TODOs using native planning tools when available. Create a durable `TODO.md` only when work must resume across sessions. On resume, read it, continue incomplete items, preserve completed evidence, and reopen any regressed item. Skip planning documents for small changes.
 5. Load only applicable references below. Follow current official specialist documentation for APIs; this skill defines orchestration, product scope, and evidence requirements. If reproducible evidence challenges the guidance, use the revision process in [quality gates](references/quality-gates.md); do not silently change the skill outside authorized scope.

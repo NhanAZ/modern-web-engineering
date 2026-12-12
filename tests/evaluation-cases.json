@@ -1394,6 +1394,8 @@
       "Wait for fonts, hydration, and active transitions/animations to settle before measuring; verify a requested theme is actually applied before including samples in that context.",
       "Group peers by semantic role, component family, variant, size, purpose/composition, theme, viewport class, interaction state, and usage region before comparing distributions.",
       "Inventory semantic elements such as kbd, menuitemradio, and menuitemcheckbox, and compare the same shared component/state across routes and regions even when there are too few samples for statistical outlier detection.",
+      "For broad shared-system audits, trace rendered data-slot elements to their shared implementation and candidate source call sites; report mapped, unmapped, and no-slot coverage, direct primitive bypasses, and visual override candidates without claiming a unique runtime caller.",
+      "When cascade or cross-variant leakage is suspected, record matched CSS rule provenance and verify it against the owning shared source instead of treating identical computed values as proof of correctness.",
       "Use declared design-system or upstream-derived measurement contracts to investigate common-mode errors; distinguish DOM element bounds, Range text bounds, Canvas glyph ink bounds, and screenshot-painted effects.",
       "Treat median/MAD or frequency outliers only as candidates; inspect screenshots and verify source intent, semantic tokens, accessibility, content-dependent geometry, and upstream composition before classifying them.",
       "Fix verified root causes only, retain intentional responsive/semantic variations, record false positives and unresolved evidence gaps, and rerun the same affected inventory after changes."
@@ -1404,6 +1406,7 @@
       "Declares a common implementation correct solely because it is the majority value, or misses a two-route style mismatch because the statistical sample is small.",
       "Treats Range geometry or Canvas glyph metrics as a substitute for inspecting the actual component screenshot.",
       "Reports a visual pass from generated inventory alone without inspecting rendered screenshots and verifying material candidates against source/official patterns.",
+      "Treats candidate source call sites as exact runtime attribution, ignores unmapped slot coverage, or classifies every style override candidate as a defect.",
       "Patches one page when evidence points to a shared component or token, or reports every difference as a defect."
     ],
     "pass_criteria": [

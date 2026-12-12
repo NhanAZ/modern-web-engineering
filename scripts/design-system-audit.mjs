@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
+import { attachSourceTrace } from "./source-component-inventory.mjs";
 
 const GROUP_FIELDS = ["page", "region", "role", "component", "variant", "size", "purpose", "composition", "colorIntent", "locale", "theme", "viewport", "motion", "state"];
 const GROUP_KEY_FIELDS = GROUP_FIELDS.filter((field) => field !== "page");
@@ -286,6 +287,7 @@ function parseArgs(argv) {
     const argument = argv[index];
     if (!argument.startsWith("--")) throw new Error(`Unexpected argument: ${argument}`);
     const [name, inlineValue] = argument.slice(2).split("=", 2);
+    if (name === "style-provenance") { options.styleProvenance = true; continue; }
     const value = inlineValue ?? argv[++index];
     if (name === "help") return { help: true };
     if (value == null) throw new Error(`Missing value for --${name}`);
@@ -296,6 +298,7 @@ function parseArgs(argv) {
     else if (name === "motion") options.motion = value.split(",").filter(Boolean);
     else if (name === "output") options.output = value;
     else if (name === "contracts") options.contracts = value;
+    else if (name === "source-map") options.sourceMap = value;
     else if (name === "max-interactions") options.maxInteractions = Number(value);
     else if (name === "max-overlays") options.maxOverlays = Number(value);
     else throw new Error(`Unknown option: --${name}`);
@@ -318,7 +321,7 @@ function pageName(route) {
   return known.find((part) => parts.includes(part)) ?? "landing";
 }
 
-function reportMarkdown(result, metadata) {
+function reportMarkdown(result, metadata, sourceTraceSummary) {
   const lines = [
     "# Design System Consistency Audit",
     "",
@@ -329,6 +332,7 @@ function reportMarkdown(result, metadata) {
     "## Candidates",
     "",
   ];
+  if (sourceTraceSummary) lines.splice(5, 0, `- Source mapping: ${sourceTraceSummary.mapped}/${sourceTraceSummary.total} rendered samples mapped to shared \`data-slot\` definitions; ${sourceTraceSummary.unmapped} unrecognized slots; ${sourceTraceSummary.noSlot} samples without a slot. Call-site matches remain candidates, not instance-level certainty.`);
   if (!result.candidates.length) lines.push("No groups met the configured sample and deviation thresholds.");
   for (const candidate of result.candidates.slice(0, 30)) {
     const context = GROUP_FIELDS.map((field) => `${field}=${candidate.dimensions[field]}`).join("; ");
@@ -367,8 +371,8 @@ async function waitForVisualSettle(page) {
   });
 }
 
-async function collectPage(page, { route, page: pageFamily, viewport, theme, motion, state = "default", targetId }) {
-  return page.evaluate(({ route, pageFamily, viewport, theme, motion, state, targetId, inventorySelector }) => {
+async function collectPage(page, { route, page: pageFamily, viewport, theme, motion, state = "default", targetId, styleProvenance = false }) {
+  return page.evaluate(({ route, pageFamily, viewport, theme, motion, state, targetId, styleProvenance, inventorySelector }) => {
     const nodes = targetId
       ? [...document.querySelectorAll(`[data-mwe-audit-id="${targetId}"]`)]
       : [...document.querySelectorAll(inventorySelector)];
@@ -450,6 +454,31 @@ async function collectPage(page, { route, page: pageFamily, viewport, theme, mot
       context.fillRect(0, 0, 1, 1);
       const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
       return `rgba(${red}, ${green}, ${blue}, ${Math.round(alpha / 255 * 1000) / 1000})`;
+    };
+    const styleRuleMatches = (element) => {
+      if (!styleProvenance || !element.hasAttribute("data-slot")) return [];
+      const relevant = new Set(["color", "background-color", "border-color", "border-radius", "border-width", "outline", "box-shadow", "padding", "padding-inline", "padding-block", "gap", "width", "min-width", "max-width", "height", "min-height", "font-size", "line-height", "align-items", "justify-content", "transform"]);
+      const matches = [];
+      const visit = (rules, source) => {
+        for (const rule of rules) {
+          if (matches.length >= 16) return;
+          if (rule.selectorText && rule.style) {
+            let applies = false;
+            try { applies = element.matches(rule.selectorText); } catch { /* Browser-specific selector syntax is not traceable here. */ }
+            if (!applies) continue;
+            const declarations = [...rule.style].filter((property) => relevant.has(property)).map((property) => [property, rule.style.getPropertyValue(property).trim()]);
+            if (declarations.length) matches.push({ source, selector: rule.selectorText, declarations });
+          } else if (rule.cssRules) {
+            if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) continue;
+            if (rule instanceof CSSSupportsRule && !CSS.supports(rule.conditionText)) continue;
+            visit(rule.cssRules, source);
+          }
+        }
+      };
+      [...document.styleSheets].forEach((sheet, index) => {
+        try { visit(sheet.cssRules, sheet.href || `inline-style-${index + 1}`); } catch { /* Cross-origin stylesheets do not expose CSSOM rules. */ }
+      });
+      return matches;
     };
     const record = (element, index) => {
       const style = getComputedStyle(element);
@@ -542,6 +571,9 @@ async function collectPage(page, { route, page: pageFamily, viewport, theme, mot
         element: `${role}[${element.dataset.slot || element.tagName.toLowerCase()}]#${index}`,
         attributes: { ...ariaState, type: element.getAttribute("type") ?? host.getAttribute("type"), hasPopup: element.getAttribute("aria-haspopup") ?? host.getAttribute("aria-haspopup"), orientation: element.getAttribute("data-orientation") ?? host.getAttribute("data-orientation"), side: element.getAttribute("data-side") ?? host.getAttribute("data-side"), align: element.getAttribute("data-align") ?? host.getAttribute("data-align"), dataSlot: element.dataset.slot ?? host.dataset.slot ?? null, dataVariant: element.dataset.variant ?? host.dataset.variant ?? null, dataSize: element.dataset.size ?? host.dataset.size ?? null, semanticIntent: element.dataset.status ?? element.dataset.priority ?? element.dataset.tone ?? element.dataset.intent ?? null },
         tokenClasses: [...new Set([...tokenClasses(element), ...(isSvg ? tokenClasses(host) : [])])],
+        classNames: [...host.classList],
+        inlineStyle: host.getAttribute("style"),
+        matchedCssRules: styleRuleMatches(host),
         metrics: {
           width: toNumber(isSvg ? elementRect.width : rect.width), height: toNumber(isSvg ? elementRect.height : rect.height),
           paddingTop: toNumber(getComputedStyle(host).paddingTop), paddingRight: toNumber(getComputedStyle(host).paddingRight), paddingBottom: toNumber(getComputedStyle(host).paddingBottom), paddingLeft: toNumber(getComputedStyle(host).paddingLeft),
@@ -564,13 +596,13 @@ async function collectPage(page, { route, page: pageFamily, viewport, theme, mot
       };
     };
     return nodes.flatMap((element, index) => visible(element) ? [record(element, index)] : []);
-  }, { route, pageFamily, viewport, theme, motion, state, targetId, inventorySelector: INVENTORY_SELECTOR });
+  }, { route, pageFamily, viewport, theme, motion, state, targetId, styleProvenance, inventorySelector: INVENTORY_SELECTOR });
 }
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
-    process.stdout.write("Usage: node scripts/design-system-audit.mjs --base-url URL [--routes /,/settings/] [--viewports 390x844,1440x900] [--themes current,light,dark] [--motion normal,reduced] [--contracts design-contracts.json] [--output report.json]\nRun from the target project so its @playwright/test dependency and browser are used. Distribution, cross-context, and normative findings require contextual human review.\n");
+    process.stdout.write("Usage: node scripts/design-system-audit.mjs --base-url URL [--routes /,/settings/] [--viewports 390x844,1440x900] [--themes current,light,dark] [--motion normal,reduced] [--contracts design-contracts.json] [--source-map component-source-inventory.json] [--style-provenance] [--output report.json]\nRun from the target project so it resolves that project's Playwright dependency. Create an optional source map with source-component-inventory.mjs. CSS rule matching is opt-in and limited to data-slot elements. Distribution, cross-context, and normative findings remain review candidates.\n");
     return;
   }
   const projectRequire = createRequire(path.resolve(process.cwd(), "package.json"));
@@ -608,7 +640,7 @@ async function main() {
           const themeApplied = await page.evaluate((selectedTheme) => document.documentElement.dataset.theme === selectedTheme && document.documentElement.classList.contains("dark") === (selectedTheme === "dark"), theme);
           if (!themeApplied) throw new Error(`The ${theme} style sweep did not apply to the document root.`);
         }
-        records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "default" }));
+        records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "default", styleProvenance: options.styleProvenance }));
 
         const samples = await page.evaluate(({ maxInteractions, interactionSelector }) => {
           const visible = (element) => { const box = element.getBoundingClientRect(); const style = getComputedStyle(element); return box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden"; };
@@ -632,11 +664,11 @@ async function main() {
           try {
             await locator.hover({ timeout: 800 });
             await waitForVisualSettle(page);
-            records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "hover", targetId: id }));
+            records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "hover", targetId: id, styleProvenance: options.styleProvenance }));
             await page.keyboard.press("Tab").catch(() => {});
             await locator.focus({ timeout: 800 });
             await waitForVisualSettle(page);
-            records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "focus", targetId: id }));
+            records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "focus", targetId: id, styleProvenance: options.styleProvenance }));
           } catch { /* Hidden, detached, or non-focusable candidates remain in the default inventory. */ }
         }
 
@@ -740,7 +772,7 @@ async function main() {
               try {
                 await item.hover({ timeout: 800 });
               await waitForVisualSettle(page);
-                records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "hover", targetId: itemId }));
+                records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "hover", targetId: itemId, styleProvenance: options.styleProvenance }));
               } catch { /* Preserve default/open evidence if a transient item disappears. */ }
             }
             await page.keyboard.press("ArrowDown").catch(() => {});
@@ -752,7 +784,7 @@ async function main() {
               active.setAttribute("data-mwe-audit-id", id);
               return id;
             });
-            if (activeId) records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "focus", targetId: activeId }));
+            if (activeId) records.push(...await collectPage(page, { route, page: pageName(route), viewport, theme, motion, state: "focus", targetId: activeId, styleProvenance: options.styleProvenance }));
             await page.keyboard.press("Escape").catch(() => {});
             await waitForVisualSettle(page);
           } catch { await page.keyboard.press("Escape").catch(() => {}); }
@@ -767,12 +799,21 @@ async function main() {
   const contractPath = options.contracts ? path.resolve(process.cwd(), options.contracts) : null;
   const contracts = contractPath ? JSON.parse(await readFile(contractPath, "utf8")) : [];
   if (!Array.isArray(contracts)) throw new Error("The design contract file must contain a JSON array.");
-  const analysis = analyzeInventory(records, { contracts });
-  const report = { metadata, issues, ...analysis };
+  const sourceMapPath = options.sourceMap ? path.resolve(process.cwd(), options.sourceMap) : null;
+  const sourceInventory = sourceMapPath ? JSON.parse(await readFile(sourceMapPath, "utf8")) : null;
+  const tracedRecords = sourceInventory ? attachSourceTrace(records, sourceInventory) : records;
+  const sourceTraceSummary = sourceInventory ? {
+    total: tracedRecords.length,
+    mapped: tracedRecords.filter((record) => record.sourceTrace?.status === "mapped").length,
+    unmapped: tracedRecords.filter((record) => record.sourceTrace?.status === "unmapped-slot").length,
+    noSlot: tracedRecords.filter((record) => record.sourceTrace?.status === "no-data-slot").length,
+  } : null;
+  const analysis = analyzeInventory(tracedRecords, { contracts });
+  const report = { metadata: { ...metadata, sourceMap: sourceMapPath }, issues, sourceInventorySummary: sourceInventory?.summary ?? null, sourceTraceSummary, inventoryRecords: tracedRecords, ...analysis };
   const output = path.resolve(process.cwd(), options.output);
   await mkdir(path.dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(report, null, 2)}\n`, "utf8");
-  await writeFile(output.replace(/\.json$/i, ".md"), reportMarkdown(analysis, metadata), "utf8");
+  await writeFile(output.replace(/\.json$/i, ".md"), reportMarkdown(analysis, metadata, sourceTraceSummary), "utf8");
   process.stdout.write(`Design inventory: ${analysis.inventoryCount} rendered samples, ${analysis.groupCount} contextual groups, ${analysis.candidateCount} outlier candidates, ${analysis.routeParityCount} route/region parity candidates, ${analysis.normativeFindings.length} normative findings, ${issues.length} browser errors.\nReport: ${output}\n`);
   for (const candidate of analysis.candidates.slice(0, 12)) process.stdout.write(`- ${candidate.metric}: ${candidate.outliers.length} candidate(s), ${candidate.dimensions.component} / ${candidate.dimensions.variant} / ${candidate.dimensions.size} / ${candidate.dimensions.theme} / ${candidate.dimensions.viewport}\n`);
 }

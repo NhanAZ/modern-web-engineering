@@ -2,6 +2,7 @@
 
 ## Component Foundation
 
+- Establish a short authority map before shared UI changes: `components.json` records the configured shadcn base/style; global theme CSS owns semantic token values and Tailwind mappings; editable shadcn component files own anatomy, variants, and primitive state styling; app-level composition owns layout; `DESIGN.md` records product intent and usage constraints, not a second copy of runtime token values. Express approved exceptions as explicit variants or scoped composition rather than route-local overrides of shared state behavior.
 - Inspect `components.json`, lockfile/dependency graph, Tailwind version, global CSS imports/layers, semantic tokens, local styles, and the actual primitive/component imports. Run `shadcn info --json` where the CLI is available. Installed packages or config labels alone do not prove runtime use.
 - Consult the current [official shadcn skill](https://ui.shadcn.com/docs/skills), CLI `docs`, component docs, and registry source for the configured base. Use `add --dry-run` and `add --diff` to compare same-base components. When the project has no clean parity source, generate an isolated reference with the official CLI and matching config. Never bulk-overwrite local source.
 - For substantive UI scope, trace material REUSE/ADOPT/COMPOSE/UPDATE/KEEP CUSTOM/BUILD CUSTOM decisions to an official candidate/source and verify its base, APIs, dependencies, and product fit. Reconcile the planned in-scope inventory with actual implementation before acceptance; keep AUDIT read-only.
