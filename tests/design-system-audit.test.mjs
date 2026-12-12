@@ -293,6 +293,16 @@ test("cross-context parity catches a two-route state mismatch across different r
   assert.match(candidate.interpretation, /confirm intentional/);
 });
 
+test("cross-context parity does not compare unlike component compositions", () => {
+  const records = [
+    makeRecord(0, { route: "/dashboard/", region: "header", composition: "label;icon-slot:none", metrics: { height: 32 } }),
+    makeRecord(1, { route: "/settings/", region: "main-content", composition: "label;icon-slot:leading", metrics: { height: 40 } }),
+  ];
+  const result = analyzeInventory(records);
+  assert.equal(result.candidateCount, 0, "different compositions are not equivalent peers even when all other labels match");
+  assert.equal(result.routeParityCount, 0);
+});
+
 test("normative contracts detect a consistently wrong common-mode measurement", () => {
   const records = Array.from({ length: 6 }, (_, index) => makeRecord(index, {
     route: index % 2 ? "/dashboard/" : "/",

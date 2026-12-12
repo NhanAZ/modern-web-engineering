@@ -8,7 +8,7 @@ import { attachSourceTrace } from "./source-component-inventory.mjs";
 
 const GROUP_FIELDS = ["page", "region", "role", "component", "variant", "size", "purpose", "composition", "colorIntent", "locale", "theme", "viewport", "motion", "state"];
 const GROUP_KEY_FIELDS = GROUP_FIELDS.filter((field) => field !== "page");
-const PARITY_FIELDS = ["role", "component", "variant", "size", "purpose", "colorIntent", "locale", "theme", "viewport", "motion", "state"];
+const PARITY_FIELDS = ["role", "component", "variant", "size", "purpose", "composition", "colorIntent", "locale", "theme", "viewport", "motion", "state"];
 const PARITY_METRICS = [
   "height", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "gap", "fontSize", "lineHeight", "borderRadius", "borderWidth",
   "contentInsetStart", "iconCenterDeltaX", "iconCenterDeltaY", "textRangeCenterDeltaY", "glyphInkCenterDeltaY",
